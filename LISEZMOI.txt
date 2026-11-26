@@ -1,0 +1,26 @@
+WIND SLOTS ! – mise en ligne
+============================
+
+Contenu du dossier
+- index.html             l'application
+- manifest.webmanifest   description de l'appli (nom, icônes, couleurs, plein écran)
+- sw.js                  mode hors ligne (garde l'appli et les dernières prévisions)
+- icon-*.png, apple-touch-icon.png, favicon-32.png   icônes
+
+Mise en ligne
+1. Dépose TOUS les fichiers de ce dossier, tels quels, à la racine (ou dans un sous-dossier) de ton hébergement.
+   Exemples : GitHub Pages, Netlify, OVH, o2switch, etc.
+2. Le site doit être servi en HTTPS (c'est le cas de tous les hébergeurs récents) :
+   sans HTTPS, le bouton « Installer l'appli » et le mode hors ligne ne fonctionnent pas.
+3. Ouvre l'adresse sur ton téléphone :
+   - Android (Chrome) : bouton « Installer l'appli » en haut de la page, ou menu ⋮ > Installer l'application.
+   - iPhone (Safari) : bouton « Installer l'appli », qui explique Partager > Sur l'écran d'accueil.
+
+Mettre à jour l'appli plus tard
+- Remplace les fichiers sur l'hébergement.
+- Dans sw.js, change la ligne  const VERSION = "ws-v1";  (ws-v2, ws-v3…)
+  pour que les téléphones récupèrent la nouvelle version.
+
+Crédits obligatoires
+Le pied de page crédite Open-Meteo (CC BY 4.0), OpenWindMap et les fonds de carte : ne le supprime pas.
+L'API gratuite d'Open-Meteo est réservée à un usage non commercial (pas de pub ni d'abonnement).

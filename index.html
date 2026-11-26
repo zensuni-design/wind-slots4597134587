@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Wing, windsurf, kite : les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.">
+<meta name="theme-color" content="#14123A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wind Slots">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Wind Slots !</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, technique, fin de journée au bord du lac
+   IDEA: le tableau de bord d'un anémomètre, la nuit
+   PICTURE: lignes de vent animées en fond de page, jauge de vent sur chaque créneau
+   COLOUR: nuit bleu-pétrole, aqua pour le vent, corail « voile » pour l'action
+   TYPE: voir le thème Pop ciel plus bas */
+:root{color-scheme:dark;
+  --bg:#0a1114;--bg2:#0e171b;--card:#121d22;--card2:#17252b;--line:#22343b;
+  --ink:#e7f0f1;--muted:#87a0a6;--wind:#4fd1c5;--wind2:#2a9d94;--sail:#ff6b4a;--gust:#ff7a45;
+  --ok:#4fd1c5;--warn:#f2b544;--far:#6b7f86}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 500px at 80% -10%,#123038 0%,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;position:relative;z-index:0}
+.windfield{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;transform:skewY(-5deg) scale(1.15);
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.5),#000 30%,#000 70%,rgba(0,0,0,.4));mask-image:linear-gradient(180deg,rgba(0,0,0,.5),#000 30%,#000 70%,rgba(0,0,0,.4))}
+.windfield polyline{fill:none;stroke:var(--wind);stroke-width:1.3;stroke-linecap:round;stroke-opacity:.22;animation:blow linear infinite}
+.windfield polyline.w{stroke:var(--gust);stroke-opacity:.2}
+.windfield polyline.base{stroke-opacity:.035;stroke-dasharray:none;animation:none}
+@keyframes blow{from{stroke-dashoffset:var(--L)}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.windfield polyline{animation:none}}
+body::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(900px 600px at 10% 110%,rgba(42,157,148,.18),transparent 60%),radial-gradient(700px 500px at 100% 40%,rgba(255,107,74,.06),transparent 60%)}
+header{position:relative;overflow:hidden;padding:34px 0 30px;border-bottom:1px solid var(--line)}
+@keyframes gust{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+.hwrap{position:relative;max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+h1{font:italic 700 clamp(32px,5.5vw,52px)/1.02 "Lilita One",sans-serif;margin:0 0 8px;letter-spacing:.2px}
+h1 span{color:var(--wind)}
+header p{margin:0;color:var(--muted);max-width:58ch}
+main{max-width:1100px;margin:0 auto;padding:24px max(4vw,14px) 56px;display:grid;gap:22px;grid-template-columns:minmax(0,330px) minmax(0,1fr);align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+aside.card{position:sticky;top:16px}
+@media(max-width:820px){aside.card{position:static}}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.panel{padding:18px 18px 16px;border:1px solid transparent;
+  background:linear-gradient(165deg,#18282f,#101a1e) padding-box,
+  conic-gradient(from var(--a),rgba(79,209,197,.7),rgba(79,209,197,.05) 25%,rgba(255,122,69,.6) 50%,rgba(79,209,197,.05) 75%,rgba(79,209,197,.7)) border-box;
+  animation:orbit 10s linear infinite;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)}
+@keyframes orbit{to{--a:360deg}}
+.ptitle{font:600 12px Nunito,sans-serif;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.ptitle::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.favs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border-radius:999px;font-size:14px;background:rgba(79,209,197,.1);border:1px solid rgba(79,209,197,.3);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.chip .x,.ghost{width:auto;min-height:0;margin:0;padding:0;background:none;box-shadow:none;color:var(--wind);font:600 14px Nunito,sans-serif}
+.chip .x{display:grid;place-items:center;width:28px;height:28px;border-radius:50%}
+.chip .x:hover{color:#ffd166;transform:none;box-shadow:none}
+.chip svg,.srow svg{width:18px;height:18px;flex:none}
+.ghost::after,.chip .x::after,.srow::after,.geo::after{display:none}
+.ghost:hover{transform:none;box-shadow:none;text-decoration:underline}
+#addspot{margin-bottom:14px;min-height:32px}
+dialog{width:min(560px,94vw);max-height:84vh;padding:18px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(170deg,#18282f,#0e171b);color:var(--ink);display:none;flex-direction:column;gap:10px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog[open]{display:flex;animation:pop .2s ease-out}
+dialog::backdrop{background:rgba(3,8,10,.65);backdrop-filter:blur(3px)}
+.dhead{display:flex;justify-content:space-between;align-items:center}
+.dhead h3{margin:0;font:400 28px "Lilita One",sans-serif}
+.close{font-size:20px;width:40px!important;height:40px;min-height:40px!important;color:var(--muted)}
+#q{width:100%;font:16px Nunito,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#spotlist{overflow:auto;min-height:200px;margin:0 -6px;padding:0 6px}
+.grp{font:600 12px Nunito,sans-serif;color:var(--muted);margin:12px 0 4px;position:sticky;top:0;background:#132126;padding:4px 0;z-index:1}
+.srow{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;margin:0;padding:6px 8px;border-radius:8px;background:none;box-shadow:none;color:var(--ink);font:500 15px Nunito,sans-serif;text-align:left}
+.srow small{margin-left:auto;color:var(--muted);font-size:12px}
+.srow svg{color:var(--muted)}
+.srow.on svg{color:#ffd166}
+.srow:hover{background:rgba(79,209,197,.08);transform:none;box-shadow:none}
+.geo{width:100%;min-height:42px;margin:4px 0;border-radius:8px;background:rgba(79,209,197,.1);box-shadow:none;color:var(--wind);font:600 15px Nunito,sans-serif;border:1px dashed rgba(79,209,197,.4)}
+.geo:hover{transform:none;box-shadow:none}
+.ctl{margin-bottom:12px}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:15px}
+.lbl output{font:400 19px "Lilita One",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;
+  background:linear-gradient(90deg,var(--wind),#9af3e8);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.gustc .lbl output{background-image:linear-gradient(90deg,#ffb347,var(--gust))}
+.lbl output.bump{animation:bump .25s ease-out}
+@keyframes bump{40%{transform:scale(1.18)}}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+/* curseurs : piste remplie en dégradé jusqu'à --p */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;--p:50%;--c1:var(--wind2);--c2:var(--wind)}
+.gustc input{--c1:#ffb347;--c2:var(--gust)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c1),var(--c2)) 0/var(--p) 100% no-repeat,#22343b}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#22343b}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c2) 55%);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--c2),0 0 12px var(--c2);transition:transform .15s,box-shadow .15s}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c2) 55%);border:2px solid var(--bg);box-shadow:0 0 10px var(--c2)}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18);box-shadow:0 0 0 1px var(--c2),0 0 20px var(--c2)}
+/* double curseur vent */
+.dual{position:relative;height:28px}
+.dual::before{content:"";position:absolute;left:0;right:0;top:11px;height:6px;border-radius:3px;background:#22343b}
+.dual .fill{position:absolute;top:11px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--wind2),var(--wind),#9af3e8,var(--wind2));background-size:200% 100%;animation:flow 3s linear infinite;box-shadow:0 0 10px rgba(79,209,197,.5)}
+@keyframes flow{to{background-position:-200% 0}}
+.dual input{position:absolute;inset:0;pointer-events:none}
+.dual input::-webkit-slider-runnable-track{background:transparent}
+.dual input::-moz-range-track{background:transparent}.dual input::-moz-range-progress{background:transparent}
+.dual input::-webkit-slider-thumb{pointer-events:auto;cursor:grab}
+.dual input::-moz-range-thumb{pointer-events:auto;cursor:grab}
+.hint{font-size:13px;color:var(--muted);margin:4px 0 0}
+button{position:relative;overflow:hidden;font:400 18px "Lilita One",sans-serif;letter-spacing:.3px;min-height:48px;width:100%;margin-top:4px;border:0;border-radius:12px;
+  background:linear-gradient(100deg,#ff8a4a,var(--sail) 45%,#ff4f6d);color:#1a0a05;cursor:pointer;box-shadow:0 8px 22px rgba(255,107,74,.28);transition:transform .15s,box-shadow .2s}
+button::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .6s}
+button:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(255,107,74,.4)}
+button:hover::after{left:120%}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--wind);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.panel,.dual .fill,.lbl output.bump{animation:none}button::after{display:none}}
+button.loading{display:flex;align-items:center;justify-content:center;gap:10px;cursor:progress;transform:none;filter:brightness(.92)}
+button.loading::before{content:"";width:20px;height:20px;border-radius:50%;border:3px solid rgba(26,10,5,.25);border-top-color:#1a0a05;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){button.loading::before{animation-duration:2s}}
+#results{transition:opacity .2s}#results.busy{opacity:.35;pointer-events:none}
+#status{font-size:13px;color:var(--muted);margin-top:10px;display:flex;gap:8px;align-items:center}
+.spot{margin-bottom:22px}
+.spot.card{background:linear-gradient(180deg,rgba(23,37,43,.62),rgba(18,29,34,.5));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border-color:rgba(79,209,197,.14)}
+.spot h2{font:700 28px/1.05 "Lilita One",sans-serif;margin:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.spot h2 small{font:500 14px Nunito,sans-serif;color:var(--muted)}
+.spothead{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.map{position:relative;flex:none;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#16323a;display:block;filter:saturate(.85) brightness(.9)}
+.map:hover{filter:none}
+.map img{position:absolute;width:256px;height:256px;max-width:none}
+.map .pin{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--sail);border:2px solid #fff;box-shadow:0 0 0 4px rgba(255,107,74,.35)}
+.map .osm{position:absolute;right:0;bottom:0;font-size:9px;line-height:1;padding:2px 3px;background:rgba(0,0,0,.55);color:#ddd}
+.day{margin:16px 0 8px;font:600 15px Nunito,sans-serif;color:var(--muted);text-transform:capitalize}
+.slot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:14px 16px;border-radius:12px;background:rgba(10,17,20,.45);margin-bottom:10px;border:1px solid var(--line);border-left:4px solid var(--ok);transition:border-color .2s}
+.slot{-webkit-tap-highlight-color:transparent;--nc:var(--ok);--ng:79,209,197;position:relative;transition:border-color .25s,box-shadow .25s,background .25s,transform .25s}
+.slot.c2{border-left-color:var(--warn);--nc:var(--warn);--ng:242,181,68}.slot.c3{border-left-color:var(--far);--nc:#9fb3ba;--ng:159,179,186}
+/* effet néon au survol, dans la couleur de fiabilité du créneau */
+.slot:hover,.slot:focus-visible,.slot.active{outline:none;border-color:var(--nc);background:rgba(var(--ng),.07);transform:translateY(-1px);
+  box-shadow:0 0 0 1px rgba(var(--ng),.55),0 0 10px rgba(var(--ng),.45),0 0 28px rgba(var(--ng),.25),inset 0 0 18px rgba(var(--ng),.12);
+  animation:neon 2.4s ease-in-out infinite}
+.slot:hover .time,.slot:focus-visible .time,.slot.active .time{text-shadow:0 0 6px rgba(var(--ng),.8),0 0 18px rgba(var(--ng),.45)}
+@keyframes neon{50%{box-shadow:0 0 0 1px rgba(var(--ng),.7),0 0 14px rgba(var(--ng),.55),0 0 38px rgba(var(--ng),.3),inset 0 0 22px rgba(var(--ng),.16)}}
+@media(prefers-reduced-motion:reduce){.slot:hover,.slot:focus-visible,.slot.active{animation:none;transform:none}}
+.time{font:400 24px "Lilita One",sans-serif;white-space:nowrap}
+.vals{font-variant-numeric:tabular-nums;color:var(--muted)}
+.vals b{font:400 20px "Lilita One",sans-serif;color:var(--ink)}
+.gauge{position:relative;height:6px;border-radius:3px;background:var(--line);margin:8px 22px 16px 0;max-width:260px}
+.gauge em,.tl em{position:absolute;top:100%;margin-top:3px;transform:translateX(-50%);font:500 11px/1 Nunito,sans-serif;font-style:normal;color:var(--muted)}
+.gauge em.unit{left:100%;transform:none;margin-left:6px;top:-3px;margin-top:0}
+.tl{order:1;grid-column:1/-1;position:relative;height:14px;border-radius:7px;background:var(--line);margin:2px 0 16px;overflow:visible}
+.tl .night{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#0a1114 0 4px,#16242a 4px 8px);border-radius:7px}
+.tl .win{position:absolute;top:-2px;bottom:-2px;border-radius:8px;background:linear-gradient(90deg,var(--wind2),var(--wind));box-shadow:0 0 12px rgba(79,209,197,.45)}
+.tl b{position:absolute;bottom:0;width:1px;height:4px;background:rgba(231,240,241,.25)}
+.tl b.maj{height:14px;background:rgba(231,240,241,.18)}
+.gauge s{position:absolute;top:0;bottom:0;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#ffb347,var(--gust));box-shadow:0 0 8px rgba(255,122,69,.45)}
+.gust{color:var(--gust);font-weight:600}
+.gauge u{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--wind2),var(--wind))}
+.side{display:flex;align-items:center;gap:14px}
+.wx{display:flex;align-items:center;gap:6px;white-space:nowrap;font:700 22px/1 "Lilita One",sans-serif;color:var(--ink)}
+.wx svg{width:38px;height:40px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.wx span{font-variant-numeric:tabular-nums}
+.slot:hover .wx svg,.slot.active .wx svg{animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-2px)}}
+.dir{display:flex;align-items:center;gap:8px;white-space:nowrap;font:700 24px/1 "Lilita One",sans-serif}
+.dir svg{width:42px;height:42px;transition:transform .3s}
+.slot:hover .dir svg,.slot.active .dir svg{transform:scale(1.08)}
+/* lignes de vent sur la mini-carte au survol d'un créneau */
+.map .flow{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .35s;background:rgba(6,14,17,.35);pointer-events:none}
+.map.blowing .flow{opacity:1}
+.map .flow div{position:absolute;left:-35%;top:-35%;width:170%;height:170%;transform:rotate(var(--rot,0deg));transition:transform .4s}
+.map .flow i{position:absolute;left:0;height:2px;width:34%;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);animation:streak 1.3s linear infinite;animation-duration:calc(var(--d,1.3) * var(--k,1) * 1s);animation-play-state:paused}
+.map.blowing .flow i{animation-play-state:running}
+@keyframes streak{from{transform:translateX(-110%)}to{transform:translateX(300%)}}
+@media(prefers-reduced-motion:reduce){.map .flow i{animation:none;left:33%}}
+.tag{order:2;grid-column:1/-1;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.cal a{font:600 14px Nunito,sans-serif;color:var(--wind);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;white-space:nowrap;display:inline-block}
+.cal a:hover{border-color:var(--wind);background:#173238}
+.new{background:var(--sail);color:#1a0a05;border-radius:6px;padding:1px 7px;font:600 12px Nunito,sans-serif;margin-left:8px;vertical-align:middle}
+.empty{color:var(--muted);padding:10px 0}
+.ov{margin-bottom:22px;padding:18px;background:linear-gradient(180deg,rgba(23,37,43,.62),rgba(18,29,34,.5));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border-color:rgba(79,209,197,.14)}
+.ovh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ovh h2{margin:0;font:italic 700 26px/1 "Lilita One",sans-serif}
+.ovh small{color:var(--muted);font-size:12px}
+.ovr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+.ovd{text-align:center;padding:6px 2px;border-radius:8px;color:var(--muted);line-height:1.15}
+.ovd b{display:block;font:600 13px Nunito,sans-serif;text-transform:capitalize}
+.ovd small{display:block;font:400 20px "Lilita One",sans-serif}
+.ovd i{display:block;font-style:normal;font-size:11px}
+.ovd.has{color:var(--ink);background:rgba(79,209,197,.08)}
+.ovd.has i{color:var(--wind)}
+.ovn{font:600 13px Nunito,sans-serif;color:var(--muted);margin:10px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ovc{position:relative;height:30px;border-radius:6px;background:repeating-linear-gradient(90deg,transparent 0 calc(18.75% - 1px),rgba(231,240,241,.07) calc(18.75% - 1px) 18.75%),rgba(10,17,20,.5);border:1px solid rgba(34,52,59,.8)}
+.seg{position:absolute;top:3px;bottom:3px;min-height:0;width:auto;margin:0;padding:0;border-radius:5px;background:linear-gradient(90deg,var(--wind2),var(--wind));box-shadow:0 0 10px rgba(79,209,197,.35);color:#062a27;font:700 12px/1 "Lilita One",sans-serif;display:grid;place-items:center;overflow:hidden;animation:grow .5s ease-out both;transform-origin:left}
+.seg.c2{background:linear-gradient(90deg,#c98a1c,var(--warn));box-shadow:0 0 10px rgba(242,181,68,.35);color:#2a1a00}
+.seg.c3{background:linear-gradient(90deg,#55676d,#8fa3a9);box-shadow:none;color:#0a1114}
+.seg::after{display:none}
+.seg:hover{transform:scaleY(1.15);box-shadow:0 0 16px rgba(79,209,197,.7);filter:brightness(1.1)}
+@keyframes grow{from{transform:scaleX(0);opacity:0}}
+/* le chiffre reste visible sur téléphone, sauf si la barre est trop étroite pour lui */
+.seg{container-type:inline-size}
+@container (max-width:16px){.seg span{display:none}}
+@media(max-width:480px){.ovc{height:34px}.seg{font-size:13px}.ovd small{font-size:17px}.ovd i{display:none}}
+@media(prefers-reduced-motion:reduce){.seg{animation:none}}
+.slot.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%,40%{box-shadow:0 0 0 2px var(--nc),0 0 30px rgba(var(--ng),.6)}}
+.none{color:var(--muted);font-size:14px;margin:-4px 0 14px}
+.intro{margin:clamp(24px,6vh,70px) 0;font:italic 700 clamp(38px,6vw,68px)/1.02 "Lilita One",sans-serif;color:var(--ink);text-wrap:balance}
+.intro span{white-space:nowrap;background:linear-gradient(90deg,var(--wind),#9af3e8 50%,var(--gust));-webkit-background-clip:text;background-clip:text;color:transparent}
+.err{color:var(--sail)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:14px}
+.legend em{font-style:normal;opacity:.8}
+.cf{font-weight:600;color:var(--nc)}
+.mdl{color:var(--muted)}
+.src{color:var(--ink);opacity:.8}
+.legend .note{flex-basis:100%;font-style:normal;opacity:.75;margin-top:-6px}
+.mdl .det{opacity:0;transition:opacity .25s}
+.slot:hover .mdl .det,.slot:focus-visible .mdl .det,.slot.active .mdl .det{opacity:1}
+@media(max-width:600px){.slot:not(.active) .mdl .det{display:none}}
+.legend .note::before{display:none}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+@media(max-width:480px){.slot{grid-template-columns:minmax(0,1fr) auto}.side{grid-column:1/-1;order:1;justify-content:space-between}.vals{grid-column:1/-1;order:3}.tl{order:4}.tag{order:5}.map{width:88px!important;height:88px!important}.map img{transform:translate(-16px,-16px)}}
+
+/* --- version compacte : libellé, curseur et valeur sur une seule ligne --- */
+.panel{padding:12px 14px}
+.favrow{display:flex;align-items:flex-start;gap:6px;margin-bottom:6px}
+.favrow .favs{flex:1;margin:0;gap:4px}
+.chip{font-size:13px;padding:1px 2px 1px 9px}
+.chip .x{width:24px;height:24px}
+.chip svg{width:15px;height:15px}
+#addspot{flex:none;margin:0;min-height:28px;padding:0 10px;border:1px dashed rgba(79,209,197,.45);border-radius:999px;text-decoration:none;font-size:13px}
+.ctl{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:8px;margin:0}
+.ctl .lbl{display:contents}
+.ctl .lbl>:first-child{font-size:14px;grid-column:1;grid-row:1}
+.ctl .lbl output{grid-column:3;grid-row:1;font-size:17px;min-width:4.2em;text-align:right}
+.ctl>input,.ctl>.dual{grid-column:2;grid-row:1}
+.row2{display:block}
+.dual{height:28px}
+#go{min-height:44px;margin-top:8px;font-size:17px}
+#status{margin-top:6px}
+@media(max-width:380px){.row2{grid-template-columns:minmax(0,1fr)}}
+
+/* bouton réduire / restaurer les critères */
+.tog{flex:none;width:30px;height:30px;min-height:0;margin:0;padding:0;border-radius:8px;display:grid;place-items:center;background:rgba(79,209,197,.1);border:1px solid rgba(79,209,197,.35);color:var(--wind);box-shadow:none}
+.tog::after{display:none}
+.tog svg{width:18px;height:18px;transition:transform .3s}
+.tog:hover{transform:none;box-shadow:0 0 10px rgba(79,209,197,.4)}
+.panel.min .tog svg{transform:rotate(180deg)}
+.pbody{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s ease,opacity .3s}
+.pbody>div{min-height:0;overflow:hidden}
+.panel.min .pbody{grid-template-rows:0fr;opacity:0}
+.psum{display:none;flex:1;min-width:0;align-self:center;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psum b{font:400 17px "Lilita One",sans-serif;color:var(--wind)}
+.panel.min .psum{display:block}
+.panel.min .favs,.panel.min #addspot{display:none}
+.panel.min .favrow{margin-bottom:0;align-items:center}
+
+/* ================= Thème « Nuit électrique » (C2) =================
+   VOICE: pop, arcade, très contrasté, lisible de jour comme le soir
+   IDEA: autocollants fluo sur une nuit violette
+   COLOUR: nuit #14123A, encarts indigo/violet, contours noirs, ombres décalées colorées (cyan, jaune, rose), créneaux bleu électrique
+   TYPE: Lilita One pour titres et chiffres, Nunito pour le texte */
+:root{color-scheme:dark;--bg:#14123A;--bg2:#1B1848;--card:#221F5C;--card2:#221F5C;--line:#000;--ink:#fff;--muted:#B9B4FF;
+  --violet:#7B5CFF;--cyan:#00E5FF;--yel:#FFE14D;--pink:#FF3D7F;--orange:#2F5BFF;--blk:#000;
+  --wind:var(--yel);--wind2:#E0B800;--gust:var(--pink);--sail:var(--pink);--ok:var(--cyan);--warn:var(--yel);--far:#8C88B8}
+body{background:var(--bg);color:#fff}
+body::after{background:radial-gradient(900px 600px at 0% 100%,rgba(123,92,255,.35),transparent 60%),radial-gradient(700px 500px at 100% 0%,rgba(255,61,127,.18),transparent 60%)}
+.windfield polyline{stroke:var(--cyan);stroke-opacity:.35;stroke-width:1.5}
+.windfield polyline.w{stroke:var(--pink);stroke-opacity:.4}
+.windfield polyline.base{stroke:var(--violet);stroke-opacity:.12}
+header{border-bottom:0}
+h1{font:400 clamp(42px,7.5vw,64px)/.92 "Lilita One",sans-serif;color:#fff;letter-spacing:.5px}
+h1 span{color:var(--pink)}
+header p{color:var(--muted);font-weight:800}
+.card,.spot.card,.ov{background:var(--card);border:3px solid var(--blk);border-radius:18px;box-shadow:5px 5px 0 var(--cyan);-webkit-backdrop-filter:none;backdrop-filter:none}
+.panel{background:var(--violet);border:3px solid var(--blk);animation:none;box-shadow:5px 5px 0 var(--cyan)}
+.lbl output{background:none;color:var(--yel);-webkit-text-fill-color:currentColor}
+.gustc .lbl output{background:none;color:#fff}
+.ctl .lbl>:first-child{font-weight:900;color:#fff}
+input[type=range]{--c1:var(--yel);--c2:var(--yel)}
+.gustc input{--c1:var(--pink);--c2:var(--pink)}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(var(--c2),var(--c2)) 0/var(--p) 100% no-repeat,var(--bg);box-shadow:inset 0 0 0 2px var(--blk)}
+input[type=range]::-moz-range-track{height:8px;background:var(--bg);border:2px solid var(--blk)}
+input[type=range]::-moz-range-progress{height:8px;background:var(--c2)}
+input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-7px;background:#fff;border:3px solid var(--blk);box-shadow:2px 2px 0 var(--blk)}
+input[type=range]::-moz-range-thumb{background:#fff;border:3px solid var(--blk);box-shadow:2px 2px 0 var(--blk)}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:active::-webkit-slider-thumb{box-shadow:2px 2px 0 var(--blk);background:var(--c2)}
+.dual::before{height:8px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--blk)}
+.dual .fill{height:8px;background:var(--yel);animation:none;box-shadow:none}
+.dual input::-webkit-slider-runnable-track{background:transparent;box-shadow:none}
+.dual input::-moz-range-track{background:transparent;border:0}
+button,#go{background:var(--pink);color:#fff;border:3px solid var(--blk);box-shadow:4px 4px 0 var(--yel);font:400 19px "Lilita One",sans-serif;letter-spacing:.5px}
+button:hover,#go:hover{box-shadow:6px 6px 0 var(--yel);transform:translate(-1px,-1px)}
+button:active,#go:active{box-shadow:1px 1px 0 var(--yel);transform:translate(2px,2px)}
+button.loading::before{border-color:rgba(255,255,255,.35);border-top-color:#fff}
+.chip{background:var(--bg);border:2px solid var(--blk);color:#fff;font-weight:800;animation:pop .25s ease-out}
+.chip>span{white-space:nowrap}
+.chip .x{background:none;border:0;box-shadow:none;width:26px;height:26px;color:var(--yel)}
+.chip .x:hover{box-shadow:none;transform:scale(1.1)}
+.chip .x svg path{stroke:var(--blk)}
+#addspot{border:2px dashed #fff;color:#fff;font-weight:800;background:transparent;box-shadow:none}
+.tog{background:var(--bg);border:2px solid var(--blk);color:var(--yel);box-shadow:none}
+.tog:hover{box-shadow:none}
+.psum{color:#fff;font-weight:800}
+.psum b{font:400 19px "Lilita One",sans-serif;color:var(--yel)}
+#status{color:#E3DEFF;font-weight:800}
+.legend{color:#fff;font-weight:800}
+.legend span::before{border:2px solid var(--blk)}
+.intro{font:400 clamp(40px,7vw,72px)/1 "Lilita One",sans-serif;color:#fff}
+.intro span{background:none;color:var(--pink);-webkit-text-fill-color:currentColor}
+.none,.empty{color:var(--muted);font-weight:800}
+/* vue d'ensemble */
+.ovh h2{font:400 26px "Lilita One",sans-serif;color:#fff}
+.ovh small{color:var(--muted)}
+.ovd{color:var(--muted)}
+.ovd small{font:400 22px "Lilita One",sans-serif}
+.ovd.has{background:var(--violet);color:#fff;border:2px solid var(--blk)}
+.ovd.has i{color:var(--yel);font-weight:900}
+.ovn{color:#fff;font-weight:900}
+.ovc{background:repeating-linear-gradient(90deg,transparent 0 calc(18.75% - 1px),rgba(185,180,255,.14) calc(18.75% - 1px) 18.75%),var(--bg);border:2px solid var(--blk)}
+.seg{background:var(--cyan);color:var(--blk);box-shadow:none;border:2px solid var(--blk);font:400 13px/1 "Lilita One",sans-serif}
+.seg.c2{background:var(--yel);color:var(--blk);box-shadow:none}
+.seg.c3{background:var(--far);color:var(--blk)}
+.seg:hover{box-shadow:2px 2px 0 var(--pink);filter:none}
+/* spots */
+.spot h2{font:400 28px "Lilita One",sans-serif;color:#fff}
+.spot h2 small{color:var(--muted);font-weight:800}
+.map{border:3px solid var(--blk);box-shadow:3px 3px 0 var(--pink);filter:none}
+.map .pin{background:var(--pink);box-shadow:0 0 0 4px rgba(255,61,127,.35)}
+.day{color:var(--yel);font-weight:900}
+/* créneaux : autocollants bleu électrique à ombre rose */
+.slot{--wind:#fff;--nc:var(--cyan);--ng:0,229,255;background:var(--orange);color:#fff;border:3px solid var(--blk);border-left:3px solid var(--blk);border-radius:16px;box-shadow:4px 4px 0 var(--pink)}
+.slot.c2{--nc:var(--yel);--ng:255,225,77}.slot.c3{--nc:var(--far);--ng:140,136,184}
+.slot.c1,.slot.c2,.slot.c3{border-left-color:var(--blk)}
+.slot::before{display:none}
+.slot:hover,.slot:focus-visible,.slot.active{animation:none;background:#4069FF;border-color:var(--blk);transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--pink)}
+.slot:hover .time,.slot:focus-visible .time,.slot.active .time{text-shadow:none}
+.time{font:400 26px "Lilita One",sans-serif;color:#fff}
+.vals{color:rgba(255,255,255,.9);font-weight:800}
+.vals b{font:400 21px "Lilita One",sans-serif;color:#fff}
+.gust{color:var(--yel)}
+.gauge{background:rgba(0,0,0,.35)}
+.gauge u{background:#fff}
+.gauge s{background:var(--yel);box-shadow:none}
+.gauge em,.tl em{color:rgba(255,255,255,.9);font-weight:800}
+.tl{background:rgba(255,255,255,.2);border:2px solid var(--blk)}
+.tl .night{background:repeating-linear-gradient(135deg,rgba(20,18,58,.8) 0 4px,rgba(20,18,58,.5) 4px 8px)}
+.tl .win{background:#fff;box-shadow:none;border:2px solid var(--blk)}
+.tl b{background:rgba(0,0,0,.35)}
+.dir{color:#fff}
+.dir svg circle{stroke:#fff;stroke-opacity:.7}
+.wx{color:#fff}
+.wx svg{filter:drop-shadow(1px 1px 0 rgba(0,0,0,.5))}
+.tag{color:rgba(255,255,255,.9);font-weight:800}
+.cf{color:var(--blk);background:var(--nc);border:2px solid var(--blk);border-radius:999px;padding:0 8px;font-weight:900}
+.mdl,.src{color:rgba(255,255,255,.9)}
+.cal a{background:var(--bg);color:#fff;border:2px solid var(--blk);box-shadow:2px 2px 0 var(--yel);font-weight:800;border-radius:999px}
+.cal a:hover{background:var(--violet);border-color:var(--blk)}
+.slot.flash{animation:flashc 1.2s ease-out}
+@keyframes flashc{0%,40%{box-shadow:0 0 0 4px var(--yel),7px 7px 0 4px var(--pink)}}
+/* fenêtre des spots */
+dialog{background:var(--card);color:#fff;border:3px solid var(--blk);box-shadow:6px 6px 0 var(--cyan)}
+dialog::backdrop{background:rgba(10,8,30,.7)}
+.dhead h3{font:400 30px "Lilita One",sans-serif}
+.close{color:#fff;background:none;border:0;box-shadow:none}
+#q{background:var(--bg);color:#fff;border:2px solid var(--blk)}
+.grp{background:var(--card);color:var(--yel);font-weight:900}
+.srow{color:#fff;background:none;border:0;box-shadow:none}
+.srow:hover{background:rgba(123,92,255,.35)}
+.srow.on svg{color:var(--yel)}
+.geo{background:var(--bg);color:var(--cyan);border:2px dashed var(--cyan);box-shadow:none;font-weight:900}
+.hint{color:var(--muted)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--yel)}
+
+/* ressenti, orage, mer, direct */
+.feel{display:block;font:800 11px Nunito,sans-serif;opacity:.85;margin-top:2px;text-align:left}
+.wx span{display:flex;flex-direction:column;line-height:1}
+.storm{display:inline-block;font-weight:900;border:2px solid var(--blk);border-radius:999px;padding:0 8px;margin-left:4px;color:var(--blk)}
+.storm.s1{background:var(--yel)}
+.storm.s2{background:var(--pink);color:#fff}
+.sea{grid-column:1/-1;order:1;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#fff;background:rgba(20,18,58,.35);border:2px solid var(--blk);border-radius:10px;padding:5px 10px}
+.sea svg{width:20px;height:20px;flex:none;color:var(--cyan)}
+.sea b{color:var(--yel)}
+.live{margin:4px 0 0;font-size:13px;font-weight:800;color:#fff;line-height:1.3}
+.live b{color:var(--cyan)}
+.live small{color:var(--muted);font-size:11px}
+.live.off{color:var(--muted);font-size:12px}
+.live .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cyan);margin-right:6px;animation:blink 1.6s ease-in-out infinite;vertical-align:1px}
+@keyframes blink{50%{opacity:.25}}
+@media(max-width:480px){.sea{order:4}}
+.cal{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#fff}
+.cal .ci{width:16px;height:16px;flex:none;color:var(--yel)}
+.cal a,.cal a:hover{display:inline;padding:0;margin:0;background:none;border:0;box-shadow:none;border-radius:0;color:var(--yel);font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.cal a:hover{color:#fff}
+
+.wavec input{--c1:var(--cyan);--c2:var(--cyan)}
+.wavec .lbl output{color:var(--cyan)}
+.tidec{grid-template-columns:62px minmax(0,1fr);margin-top:4px}
+.tl0{font-size:14px;font-weight:900;color:#fff}
+.seg3{display:flex;border:2px solid var(--blk);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg3 label{flex:1;position:relative;cursor:pointer}
+.seg3 input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg3 span{display:block;text-align:center;font:800 13px Nunito,sans-serif;color:#fff;padding:5px 0;border-left:2px solid var(--blk)}
+.seg3 label:first-child span{border-left:0}
+.seg3 input:checked+span{background:var(--cyan);color:var(--blk)}
+.seg3 input:focus-visible+span{outline:3px solid var(--yel);outline-offset:-3px}
+.seanote{margin:6px 0 2px;font-size:11px;font-weight:800;color:#E3DEFF;opacity:.85}
+
+/* appli installable : en-tête sous la barre d'état iPhone, bouton Installer, pied de page */
+header{padding-top:max(34px,calc(env(safe-area-inset-top) + 16px))}
+.install{position:absolute;right:max(4vw,14px);top:0;display:inline-flex;align-items:center;gap:6px;width:auto;min-height:38px;padding:0 14px;margin:0;font:400 15px "Lilita One",sans-serif;background:var(--cyan);color:var(--blk);border:2.5px solid var(--blk);box-shadow:3px 3px 0 var(--pink);border-radius:12px}
+.install svg{width:18px;height:18px}
+.install[hidden]{display:none}
+.hwrap{position:relative}
+@media(max-width:480px){.install{position:static;margin-bottom:12px}}
+.credits{max-width:1100px;margin:0 auto;padding:10px max(4vw,14px) max(28px,env(safe-area-inset-bottom));font-size:12px;line-height:1.5;color:var(--muted)}
+.credits p{margin:0 0 6px}
+.credits b{color:#fff}
+.credits a{color:var(--cyan)}
+.iossteps{margin:0;padding-left:22px;font-size:15px;line-height:1.6}
+.iossteps li{margin-bottom:8px}
+.iossteps svg{width:18px;height:18px;vertical-align:-3px;color:var(--cyan)}
+#iosdlg{width:min(420px,92vw)}
+</style>
+</head>
+<body>
+<svg class="windfield" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><polyline class="" points="-100,11 -50,6 0,2 50,0 100,0 150,2 200,5 250,9 300,12 350,14 400,14 450,13 500,12 550,11 600,12 650,14 700,18 750,22 800,27 850,30 900,32 950,32 1000,29 1050,26 1100,21 1150,18 1200,16 1250,16 1300,16 1350,18 1400,18 1450,18 1500,16 1550,12 1600,8 1650,4 1700,0" style="stroke-dasharray:217 996;--L:1213;animation-duration:13.0s;animation-delay:-0.8s"/><polyline class="base" points="-100,11 -50,6 0,2 50,0 100,0 150,2 200,5 250,9 300,12 350,14 400,14 450,13 500,12 550,11 600,12 650,14 700,18 750,22 800,27 850,30 900,32 950,32 1000,29 1050,26 1100,21 1150,18 1200,16 1250,16 1300,16 1350,18 1400,18 1450,18 1500,16 1550,12 1600,8 1650,4 1700,0"/><polyline class="" points="-100,78 -50,76 0,72 50,67 100,63 150,59 200,57 250,57 300,59 350,61 400,63 450,64 500,63 550,61 600,58 650,56 700,55 750,55 800,58 850,62 900,67 950,72 1000,75 1050,77 1100,76 1150,74 1200,72 1250,70 1300,69 1350,69 1400,71 1450,73 1500,76 1550,77 1600,76 1650,73 1700,69" style="stroke-dasharray:141 992;--L:1133;animation-duration:15.1s;animation-delay:-0.9s"/><polyline class="" points="-100,114 -50,102 0,91 50,84 100,83 150,87 200,96 250,107 300,119 350,130 400,137 450,140 500,138 550,133 600,125 650,116 700,108 750,102 800,97 850,95 900,94 950,96 1000,100 1050,105 1100,112 1150,119 1200,126 1250,132 1300,136 1350,137 1400,134 1450,128 1500,119 1550,108 1600,97 1650,88 1700,84" style="stroke-dasharray:95 1490;--L:1585;animation-duration:15.4s;animation-delay:-0.8s"/><polyline class="base" points="-100,114 -50,102 0,91 50,84 100,83 150,87 200,96 250,107 300,119 350,130 400,137 450,140 500,138 550,133 600,125 650,116 700,108 750,102 800,97 850,95 900,94 950,96 1000,100 1050,105 1100,112 1150,119 1200,126 1250,132 1300,136 1350,137 1400,134 1450,128 1500,119 1550,108 1600,97 1650,88 1700,84"/><polyline class="w" points="-100,154 -50,162 0,169 50,174 100,175 150,173 200,168 250,162 300,155 350,150 400,145 450,143 500,141 550,141 600,140 650,139 700,138 750,137 800,137 850,139 900,143 950,148 1000,156 1050,163 1100,170 1150,174 1200,175 1250,173 1300,168 1350,161 1400,154 1450,146 1500,141 1550,138 1600,137 1650,137 1700,138" style="stroke-dasharray:116 1453;--L:1569;animation-duration:10.3s;animation-delay:-3.2s"/><polyline class="" points="-100,218 -50,211 0,203 50,197 100,195 150,195 200,199 250,206 300,212 350,219 400,223 450,225 500,224 550,221 600,217 650,213 700,209 750,207 800,206 850,206 900,206 950,206 1000,207 1050,207 1100,208 1150,209 1200,211 1250,215 1300,218 1350,222 1400,224 1450,223 1500,221 1550,216 1600,209 1650,203 1700,198" style="stroke-dasharray:128 1281;--L:1409;animation-duration:10.1s;animation-delay:-7.2s"/><polyline class="base" points="-100,218 -50,211 0,203 50,197 100,195 150,195 200,199 250,206 300,212 350,219 400,223 450,225 500,224 550,221 600,217 650,213 700,209 750,207 800,206 850,206 900,206 950,206 1000,207 1050,207 1100,208 1150,209 1200,211 1250,215 1300,218 1350,222 1400,224 1450,223 1500,221 1550,216 1600,209 1650,203 1700,198"/><polyline class="" points="-100,271 -50,263 0,252 50,242 100,233 150,228 200,228 250,231 300,239 350,248 400,257 450,264 500,269 550,270 600,269 650,265 700,259 750,254 800,249 850,245 900,241 950,239 1000,238 1050,238 1100,240 1150,243 1200,247 1250,253 1300,259 1350,265 1400,270 1450,272 1500,270 1550,265 1600,257 1650,248 1700,238" style="stroke-dasharray:189 1221;--L:1410;animation-duration:14.1s;animation-delay:-13.0s"/><polyline class="" points="-100,301 -50,306 0,309 50,311 100,310 150,307 200,303 250,299 300,296 350,294 400,294 450,295 500,296 550,296 600,294 650,292 700,287 750,282 800,278 850,275 900,274 950,276 1000,279 1050,283 1100,288 1150,291 1200,293 1250,293 1300,293 1350,292 1400,292 1450,293 1500,296 1550,300 1600,304 1650,308 1700,311" style="stroke-dasharray:100 1488;--L:1588;animation-duration:12.3s;animation-delay:-6.1s"/><polyline class="base" points="-100,301 -50,306 0,309 50,311 100,310 150,307 200,303 250,299 300,296 350,294 400,294 450,295 500,296 550,296 600,294 650,292 700,287 750,282 800,278 850,275 900,274 950,276 1000,279 1050,283 1100,288 1150,291 1200,293 1250,293 1300,293 1350,292 1400,292 1450,293 1500,296 1550,300 1600,304 1650,308 1700,311"/><polyline class="" points="-100,336 -50,330 0,324 50,320 100,318 150,319 200,321 250,324 300,327 350,330 400,331 450,331 500,331 550,331 600,331 650,334 700,338 750,343 800,349 850,355 900,358 950,359 1000,358 1050,356 1100,352 1150,348 1200,345 1250,343 1300,343 1350,343 1400,343 1450,342 1500,340 1550,336 1600,330 1650,325 1700,320" style="stroke-dasharray:110 1424;--L:1534;animation-duration:13.6s;animation-delay:-10.3s"/><polyline class="" points="-100,366 -50,375 0,385 50,394 100,400 150,402 200,400 250,394 300,386 350,377 400,370 450,364 500,362 550,363 600,367 650,372 700,377 750,382 800,385 850,388 900,390 950,390 1000,390 1050,389 1100,388 1150,385 1200,381 1250,376 1300,370 1350,366 1400,363 1450,363 1500,365 1550,371 1600,379 1650,388 1700,396" style="stroke-dasharray:99 1471;--L:1570;animation-duration:15.3s;animation-delay:-13.4s"/><polyline class="base" points="-100,366 -50,375 0,385 50,394 100,400 150,402 200,400 250,394 300,386 350,377 400,370 450,364 500,362 550,363 600,367 650,372 700,377 750,382 800,385 850,388 900,390 950,390 1000,390 1050,389 1100,388 1150,385 1200,381 1250,376 1300,370 1350,366 1400,363 1450,363 1500,365 1550,371 1600,379 1650,388 1700,396"/><polyline class="" points="-100,436 -50,425 0,415 50,407 100,403 150,405 200,411 250,420 300,430 350,439 400,447 450,450 500,450 550,447 600,442 650,435 700,428 750,423 800,418 850,416 900,415 950,415 1000,417 1050,420 1100,424 1150,429 1200,435 1250,441 1300,446 1350,449 1400,449 1450,446 1500,439 1550,431 1600,421 1650,412 1700,406" style="stroke-dasharray:196 970;--L:1166;animation-duration:18.2s;animation-delay:-17.2s"/><polyline class="w" points="-100,468 -50,478 0,489 50,498 100,504 150,505 200,501 250,494 300,484 350,474 400,466 450,461 500,459 550,461 600,465 650,471 700,477 750,483 800,488 850,491 900,493 950,493 1000,493 1050,491 1100,487 1150,483 1200,477 1250,471 1300,466 1350,461 1400,459 1450,461 1500,466 1550,473 1600,483 1650,493 1700,500" style="stroke-dasharray:159 1562;--L:1721;animation-duration:15.4s;animation-delay:-10.5s"/><polyline class="base" points="-100,468 -50,478 0,489 50,498 100,504 150,505 200,501 250,494 300,484 350,474 400,466 450,461 500,459 550,461 600,465 650,471 700,477 750,483 800,488 850,491 900,493 950,493 1000,493 1050,491 1100,487 1150,483 1200,477 1250,471 1300,466 1350,461 1400,459 1450,461 1500,466 1550,473 1600,483 1650,493 1700,500"/><polyline class="" points="-100,499 -50,501 0,507 50,515 100,524 150,533 200,540 250,544 300,546 350,545 400,542 450,539 500,535 550,532 600,529 650,527 700,523 750,519 800,515 850,509 900,505 950,502 1000,501 1050,504 1100,509 1150,517 1200,527 1250,536 1300,543 1350,548 1400,549 1450,547 1500,543 1550,538 1600,532 1650,528 1700,524" style="stroke-dasharray:85 1372;--L:1457;animation-duration:12.9s;animation-delay:-7.9s"/><polyline class="" points="-100,586 -50,589 0,589 50,586 100,579 150,572 200,564 250,559 300,556 350,557 400,560 450,565 500,571 550,576 600,580 650,581 700,581 750,580 800,578 850,576 900,574 950,573 1000,571 1050,570 1100,568 1150,565 1200,563 1250,562 1300,563 1350,565 1400,569 1450,574 1500,580 1550,585 1600,587 1650,587 1700,584" style="stroke-dasharray:143 1307;--L:1450;animation-duration:13.3s;animation-delay:-11.6s"/><polyline class="base" points="-100,586 -50,589 0,589 50,586 100,579 150,572 200,564 250,559 300,556 350,557 400,560 450,565 500,571 550,576 600,580 650,581 700,581 750,580 800,578 850,576 900,574 950,573 1000,571 1050,570 1100,568 1150,565 1200,563 1250,562 1300,563 1350,565 1400,569 1450,574 1500,580 1550,585 1600,587 1650,587 1700,584"/><polyline class="" points="-100,614 -50,608 0,601 50,596 100,592 150,590 200,590 250,592 300,595 350,597 400,599 450,599 500,598 550,597 600,597 650,598 700,601 750,606 800,611 850,618 900,623 950,626 1000,628 1050,627 1100,624 1150,621 1200,618 1250,616 1300,615 1350,616 1400,616 1450,616 1500,615 1550,612 1600,607 1650,601 1700,596" style="stroke-dasharray:190 1463;--L:1653;animation-duration:12.1s;animation-delay:-5.0s"/><polyline class="" points="-100,640 -50,645 0,653 50,661 100,668 150,674 200,678 250,680 300,680 350,679 400,679 450,678 500,679 550,681 600,682 650,682 700,681 750,677 800,671 850,664 900,656 950,649 1000,643 1050,639 1100,638 1150,639 1200,640 1250,642 1300,643 1350,643 1400,642 1450,642 1500,642 1550,644 1600,648 1650,655 1700,662" style="stroke-dasharray:101 1080;--L:1181;animation-duration:10.7s;animation-delay:-7.0s"/><polyline class="base" points="-100,640 -50,645 0,653 50,661 100,668 150,674 200,678 250,680 300,680 350,679 400,679 450,678 500,679 550,681 600,682 650,682 700,681 750,677 800,671 850,664 900,656 950,649 1000,643 1050,639 1100,638 1150,639 1200,640 1250,642 1300,643 1350,643 1400,642 1450,642 1500,642 1550,644 1600,648 1650,655 1700,662"/><polyline class="" points="-100,711 -50,719 0,725 50,727 100,726 150,721 200,714 250,706 300,698 350,691 400,686 450,683 500,682 550,682 600,681 650,681 700,682 750,683 800,685 850,690 900,696 950,704 1000,712 1050,720 1100,725 1150,727 1200,725 1250,720 1300,712 1350,703 1400,694 1450,686 1500,681 1550,678 1600,678 1650,679 1700,681" style="stroke-dasharray:81 1049;--L:1130;animation-duration:13.6s;animation-delay:-5.0s"/><polyline class="" points="-100,747 -50,736 0,729 50,727 100,730 150,738 200,750 250,762 300,774 350,781 400,785 450,783 500,778 550,770 600,761 650,752 700,745 750,740 800,738 850,738 900,740 950,744 1000,750 1050,756 1100,763 1150,770 1200,775 1250,779 1300,780 1350,778 1400,772 1450,763 1500,753 1550,742 1600,733 1650,729 1700,729" style="stroke-dasharray:93 1367;--L:1460;animation-duration:18.9s;animation-delay:-14.7s"/><polyline class="base" points="-100,747 -50,736 0,729 50,727 100,730 150,738 200,750 250,762 300,774 350,781 400,785 450,783 500,778 550,770 600,761 650,752 700,745 750,740 800,738 850,738 900,740 950,744 1000,750 1050,756 1100,763 1150,770 1200,775 1250,779 1300,780 1350,778 1400,772 1450,763 1500,753 1550,742 1600,733 1650,729 1700,729"/><polyline class="w" points="-100,838 -50,835 0,829 50,820 100,810 150,801 200,794 250,790 300,788 350,789 400,792 450,796 500,800 550,803 600,806 650,810 700,813 750,818 800,823 850,828 900,833 950,836 1000,836 1050,833 1100,826 1150,818 1200,808 1250,799 1300,791 1350,786 1400,785 1450,787 1500,791 1550,797 1600,803 1650,808 1700,813" style="stroke-dasharray:180 1006;--L:1186;animation-duration:14.3s;animation-delay:-5.7s"/><polyline class="" points="-100,864 -50,859 0,852 50,844 100,836 150,829 200,825 250,822 300,821 350,821 400,821 450,821 500,820 550,819 600,817 650,816 700,817 750,821 800,826 850,834 900,842 950,850 1000,857 1050,861 1100,863 1150,863 1200,862 1250,861 1300,860 1350,860 1400,861 1450,862 1500,862 1550,860 1600,856 1650,850 1700,842" style="stroke-dasharray:167 1515;--L:1682;animation-duration:9.6s;animation-delay:-0.0s"/><polyline class="base" points="-100,864 -50,859 0,852 50,844 100,836 150,829 200,825 250,822 300,821 350,821 400,821 450,821 500,820 550,819 600,817 650,816 700,817 750,821 800,826 850,834 900,842 950,850 1000,857 1050,861 1100,863 1150,863 1200,862 1250,861 1300,860 1350,860 1400,861 1450,862 1500,862 1550,860 1600,856 1650,850 1700,842"/><polyline class="" points="-100,900 -50,900 0,898 50,893 100,889 150,884 200,880 250,879 300,879 350,880 400,882 450,883 500,883 550,881 600,879 650,875 700,873 750,872 800,872 850,875 900,880 950,885 1000,889 1050,893 1100,894 1150,894 1200,893 1250,891 1300,889 1350,889 1400,890 1450,893 1500,896 1550,898 1600,899 1650,898 1700,894" style="stroke-dasharray:98 1112;--L:1210;animation-duration:15.8s;animation-delay:-2.3s"/><polyline class="" points="-100,953 -50,952 0,949 50,945 100,939 150,933 200,929 250,927 300,926 350,926 400,927 450,928 500,927 550,925 600,923 650,919 700,917 750,916 800,917 850,921 900,926 950,932 1000,938 1050,942 1100,944 1150,945 1200,944 1250,943 1300,942 1350,942 1400,943 1450,946 1500,948 1550,950 1600,950 1650,949 1700,945" style="stroke-dasharray:109 1399;--L:1508;animation-duration:19.9s;animation-delay:-9.3s"/><polyline class="base" points="-100,953 -50,952 0,949 50,945 100,939 150,933 200,929 250,927 300,926 350,926 400,927 450,928 500,927 550,925 600,923 650,919 700,917 750,916 800,917 850,921 900,926 950,932 1000,938 1050,942 1100,944 1150,945 1200,944 1250,943 1300,942 1350,942 1400,943 1450,946 1500,948 1550,950 1600,950 1650,949 1700,945"/><polyline class="" points="-100,983 -50,989 0,995 50,999 100,1001 150,1000 200,997 250,992 300,988 350,984 400,981 450,981 500,981 550,982 600,983 650,982 700,981 750,979 800,977 850,976 900,977 950,979 1000,984 1050,989 1100,994 1150,999 1200,1001 1250,1001 1300,998 1350,993 1400,988 1450,983 1500,979 1550,977 1600,977 1650,979 1700,980" style="stroke-dasharray:147 1390;--L:1537;animation-duration:18.1s;animation-delay:-2.9s"/></svg>
+<header>
+  <div class="hwrap">
+    <button type="button" class="install" id="install" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Installer l'appli</button>
+    <h1>Wind <span>Slots&nbsp;!</span></h1>
+    <p>Wing, windsurf, kite : trouve les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.</p>
+  </div>
+</header>
+<main>
+  <aside class="card panel" aria-label="Réglages">
+    <div class="favrow">
+      <div class="favs" id="favs"></div>
+      <div class="psum" id="psum"></div>
+      <button type="button" class="ghost" id="addspot" aria-label="Ajouter des spots">+ Spot</button>
+      <button type="button" class="tog" id="tog" aria-expanded="true" aria-controls="pbody" title="Réduire les critères">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="pbody" id="pbody"><div>
+    <div class="ctl">
+      <div class="lbl"><span>Vent</span><output id="o-wind"></output></div>
+      <div class="dual" id="dual">
+        <span class="fill"></span>
+        <input type="range" id="wmin" min="4" max="40" step="1" aria-label="Vent minimal">
+        <input type="range" id="wmax" min="4" max="40" step="1" aria-label="Vent maximal">
+      </div>
+    </div>
+    <div class="ctl gustc">
+      <div class="lbl"><label for="gmax" title="Rafales maximales">Rafales</label><output id="o-gmax"></output></div>
+      <input type="range" id="gmax" min="8" max="50" step="1">
+    </div>
+    <div class="row2">
+      <div class="ctl"><div class="lbl"><label for="dmin" title="Durée minimale d'un créneau">Durée</label><output id="o-dmin"></output></div><input type="range" id="dmin" min="1" max="6" step="1"></div>
+      <div class="ctl"><div class="lbl"><label for="days">Jours</label><output id="o-days"></output></div><input type="range" id="days" min="1" max="7" step="1"></div>
+    </div>
+    <p class="seanote">Pour les spots en mer uniquement (marée : hors Méditerranée) :</p>
+    <div class="ctl wavec"><div class="lbl"><label for="wave" title="Hauteur maximale des vagues (spots en mer uniquement)">Vagues</label><output id="o-wave"></output></div><input type="range" id="wave" min="0.5" max="4.5" step="0.5"></div>
+    <div class="ctl tidec" role="radiogroup" aria-label="Marée (spots en mer uniquement)"><span class="tl0" title="Spots en mer uniquement">Marée</span>
+      <div class="seg3"><label><input type="radio" name="tide" value="any"><span>Toutes</span></label><label><input type="radio" name="tide" value="high"><span>Haute</span></label><label><input type="radio" name="tide" value="low"><span>Basse</span></label></div>
+    </div>
+    </div></div>
+    <button id="go"><span>Chercher les créneaux</span></button>
+    <div id="status" aria-live="polite"></div>
+  </aside>
+  <section aria-label="Résultats">
+    <div class="legend"><span style="--c:var(--ok)">Fiable</span><span style="--c:var(--warn)">Probable</span><span style="--c:var(--far)">À confirmer</span><em>selon l'accord entre 4 modèles météo</em><span class="note" style="--c:transparent">Créneaux calculés avec Météo-France (AROME, puis ARPEGE) jusqu'à J+3 environ, puis avec le Best Match d'Open-Meteo. Fiabilité : Météo-France, ECMWF, ICON et UKMO comparés.</span></div>
+    <div id="results"><p class="intro">Règle ta fourchette<br>puis lance <span>la recherche.</span></p></div>
+  </section>
+</main>
+<footer class="credits">
+  <p><b>Wind Slots !</b> · prévisions indicatives : vérifie toujours les conditions sur place avant d'aller sur l'eau.</p>
+  <p>Prévisions météo et marines : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, données sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a> (modèles Météo-France, ECMWF, DWD, Met Office).
+  Vent en direct : © contributeurs du réseau <a href="https://openwindmap.org" target="_blank" rel="noopener">OpenWindMap</a>.
+  Fonds de carte : Esri, Maxar, Earthstar Geographics et la communauté des utilisateurs SIG ; lieux © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (recherche de communes via Open-Meteo / GeoNames).</p>
+</footer>
+<dialog id="iosdlg" aria-labelledby="iost">
+  <div class="dhead"><h3 id="iost">Installer sur iPhone</h3><button type="button" class="ghost close" id="iosclose" aria-label="Fermer">✕</button></div>
+  <ol class="iossteps">
+    <li>Touche le bouton <b>Partager</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M12 3l-4 4M12 3l4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> en bas de Safari.</li>
+    <li>Fais défiler et choisis <b>« Sur l'écran d'accueil »</b>.</li>
+    <li>Touche <b>Ajouter</b> : l'icône Wind Slots apparaît avec tes autres applis.</li>
+  </ol>
+</dialog>
+<dialog id="spotdlg" aria-labelledby="dlgt">
+  <div class="dhead"><h3 id="dlgt">Spots</h3><button type="button" class="ghost close" id="closedlg" aria-label="Fermer">✕</button></div>
+  <p class="hint">Touche l'étoile pour mettre un spot en favori : seuls tes favoris sont vérifiés.</p>
+  <input id="q" type="search" placeholder="Rechercher un spot, une région, une commune…" autocomplete="off">
+  <div id="spotlist"></div>
+</dialog>
+<script>
+{
+// Spots connus : [région, nom, lat, lon] — coordonnées approximatives (centre du plan d'eau ou de la plage)
+const SPOT_DB = [
+  ["Nouvelle-Aquitaine","Lac de Lacanau",44.985,-1.12],
+  ["Nouvelle-Aquitaine","Lac de Carcans-Hourtin",45.13,-1.14],
+  ["Nouvelle-Aquitaine","Lac de Cazaux-Sanguinet",44.49,-1.17],
+  ["Nouvelle-Aquitaine","Lac de Biscarrosse-Parentis",44.37,-1.19],
+  ["Nouvelle-Aquitaine","Lac d'Hossegor",43.665,-1.443],
+  ["Nouvelle-Aquitaine","Bassin d'Arcachon – Arès",44.77,-1.14],
+  ["Nouvelle-Aquitaine","Bassin d'Arcachon – Andernos",44.74,-1.1],
+  ["Nouvelle-Aquitaine","Bassin d'Arcachon – Pyla",44.6,-1.21],
+  ["Nouvelle-Aquitaine","Lacanau Océan",45.0,-1.21],
+  ["Nouvelle-Aquitaine","Biscarrosse Plage",44.45,-1.26],
+  ["Nouvelle-Aquitaine","Seignosse",43.69,-1.45],
+  ["Nouvelle-Aquitaine","Hendaye",43.375,-1.775],
+  ["Nouvelle-Aquitaine","Saint-Jean-de-Luz – Socoa",43.395,-1.68],
+  ["Nouvelle-Aquitaine","Lac de Vassivière",45.8,1.86],
+  ["Nouvelle-Aquitaine","Île de Ré – Rivedoux",46.16,-1.27],
+  ["Nouvelle-Aquitaine","Île de Ré – Les Portes",46.25,-1.5],
+  ["Nouvelle-Aquitaine","La Rochelle – Les Minimes",46.145,-1.17],
+  ["Nouvelle-Aquitaine","Châtelaillon-Plage",46.07,-1.09],
+  ["Nouvelle-Aquitaine","Fouras",45.99,-1.1],
+  ["Nouvelle-Aquitaine","Île d'Oléron – Boyardville",45.97,-1.24],
+  ["Pays de la Loire","La Baule",47.28,-2.38],
+  ["Pays de la Loire","Pornichet",47.26,-2.34],
+  ["Pays de la Loire","Noirmoutier – Barbâtre",46.94,-2.17],
+  ["Pays de la Loire","Saint-Gilles-Croix-de-Vie",46.69,-1.94],
+  ["Pays de la Loire","Les Sables-d'Olonne",46.49,-1.79],
+  ["Pays de la Loire","La Tranche-sur-Mer",46.34,-1.44],
+  ["Bretagne","Quiberon – Penthièvre",47.53,-3.13],
+  ["Bretagne","Carnac",47.57,-3.07],
+  ["Bretagne","La Trinité-sur-Mer",47.58,-3.03],
+  ["Bretagne","Golfe du Morbihan – Arradon",47.62,-2.83],
+  ["Bretagne","Brest – Moulin Blanc",48.4,-4.43],
+  ["Bretagne","Crozon – Morgat",48.22,-4.5],
+  ["Bretagne","La Torche",47.84,-4.35],
+  ["Bretagne","Bénodet",47.87,-4.1],
+  ["Bretagne","Concarneau",47.87,-3.92],
+  ["Bretagne","Carantec",48.67,-3.92],
+  ["Bretagne","Plouescat",48.66,-4.17],
+  ["Bretagne","Perros-Guirec",48.82,-3.45],
+  ["Bretagne","Sables-d'Or-les-Pins",48.64,-2.4],
+  ["Bretagne","Saint-Cast-le-Guildo",48.63,-2.25],
+  ["Bretagne","Lancieux",48.61,-2.15],
+  ["Bretagne","Saint-Malo",48.65,-2.02],
+  ["Bretagne","Lac de Guerlédan",48.2,-3.02],
+  ["Normandie","Granville",48.84,-1.6],
+  ["Normandie","Agon-Coutainville",49.04,-1.6],
+  ["Normandie","Siouville",49.56,-1.85],
+  ["Normandie","Cherbourg",49.65,-1.62],
+  ["Normandie","Courseulles-sur-Mer",49.34,-0.46],
+  ["Normandie","Ouistreham",49.29,-0.25],
+  ["Normandie","Cabourg",49.29,-0.12],
+  ["Normandie","Deauville – Trouville",49.36,0.07],
+  ["Normandie","Le Havre",49.5,0.09],
+  ["Normandie","Dieppe",49.93,1.08],
+  ["Hauts-de-France","Le Crotoy",50.21,1.62],
+  ["Hauts-de-France","Berck-sur-Mer",50.4,1.56],
+  ["Hauts-de-France","Le Touquet",50.52,1.58],
+  ["Hauts-de-France","Hardelot",50.63,1.58],
+  ["Hauts-de-France","Le Portel",50.71,1.57],
+  ["Hauts-de-France","Wimereux",50.77,1.6],
+  ["Hauts-de-France","Wissant",50.89,1.66],
+  ["Hauts-de-France","Dunkerque",51.05,2.37],
+  ["Occitanie","Canet-en-Roussillon",42.7,3.04],
+  ["Occitanie","Saint-Cyprien",42.62,3.04],
+  ["Occitanie","Étang de Leucate",42.86,3.0],
+  ["Occitanie","Leucate – La Franqui",42.91,3.04],
+  ["Occitanie","Port-la-Nouvelle",43.02,3.07],
+  ["Occitanie","Gruissan",43.1,3.1],
+  ["Occitanie","Narbonne-Plage",43.16,3.18],
+  ["Occitanie","Étang de Thau",43.42,3.62],
+  ["Occitanie","Palavas-les-Flots",43.52,3.93],
+  ["Occitanie","Carnon",43.55,3.97],
+  ["Occitanie","La Grande-Motte",43.56,4.08],
+  ["Occitanie","Lac du Salagou",43.65,3.38],
+  ["Occitanie","Lac de Pareloup",44.21,2.76],
+  ["Provence-Alpes-Côte d'Azur","Les Saintes-Maries-de-la-Mer",43.45,4.43],
+  ["Provence-Alpes-Côte d'Azur","Beauduc",43.38,4.59],
+  ["Provence-Alpes-Côte d'Azur","Port-Saint-Louis – Napoléon",43.37,4.8],
+  ["Provence-Alpes-Côte d'Azur","Étang de Berre",43.48,5.12],
+  ["Provence-Alpes-Côte d'Azur","Marseille – Pointe Rouge",43.24,5.37],
+  ["Provence-Alpes-Côte d'Azur","Six-Fours – Le Brusc",43.07,5.8],
+  ["Provence-Alpes-Côte d'Azur","Hyères – L'Almanarre",43.06,6.12],
+  ["Provence-Alpes-Côte d'Azur","Hyères – L'Ayguade",43.11,6.18],
+  ["Provence-Alpes-Côte d'Azur","Fréjus",43.42,6.75],
+  ["Provence-Alpes-Côte d'Azur","Lac de Saint-Cassien",43.57,6.79],
+  ["Provence-Alpes-Côte d'Azur","Lac de Sainte-Croix",43.77,6.18],
+  ["Provence-Alpes-Côte d'Azur","Lac de Serre-Ponçon",44.5,6.33],
+  ["Corse","Bonifacio – Piantarella",41.37,9.22],
+  ["Corse","Porto-Pollo",41.71,8.8],
+  ["Corse","Calvi",42.56,8.76],
+  ["Corse","Saint-Florent",42.68,9.3],
+  ["Auvergne-Rhône-Alpes","Lac du Bourget",45.73,5.87],
+  ["Auvergne-Rhône-Alpes","Lac d'Annecy",45.85,6.17],
+  ["Auvergne-Rhône-Alpes","Lac Léman – Thonon",46.4,6.55],
+  ["Auvergne-Rhône-Alpes","Lac d'Aiguebelette",45.55,5.8],
+  ["Auvergne-Rhône-Alpes","Lac de Paladru",45.46,5.53],
+  ["Auvergne-Rhône-Alpes","Lac de Monteynard",44.94,5.68],
+  ["Bourgogne-Franche-Comté","Lac de Vouglans",46.39,5.66],
+  ["Bourgogne-Franche-Comté","Lac des Settons",47.19,4.06],
+  ["Grand Est","Lac du Der",48.57,4.75],
+  ["Grand Est","Lac d'Orient",48.27,4.36],
+  ["Grand Est","Lac de Madine",48.93,5.73],
+  ["Grand Est","Lac de Gérardmer",48.07,6.86],
+  ["Île-de-France","Base de loisirs de Jablines",48.91,2.73],
+  ["Île-de-France","Étang de Saint-Quentin-en-Yvelines",48.79,2.04]
+];
+const slug = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const BASE = SPOT_DB.map(([region, name, lat, lon]) => ({id: slug(name), name, region, lat, lon}));
+// Réglages par défaut à la première ouverture
+const DEF_CUSTOM = [
+  {id: "geo-perpignan", name: "Perpignan", region: "Mes lieux ajoutés", lat: 42.699, lon: 2.895},
+  {id: "geo-nancy",     name: "Nancy",     region: "Mes lieux ajoutés", lat: 48.692, lon: 6.184}
+];
+const DEF_FAVS = ["etang-de-leucate", "geo-perpignan", "la-torche", "geo-nancy"];
+const DEF = {wmin:12, wmax:25, gmax:30, dmin:2, days:4, wave:4.5, tide:"any"};
+const KEY = "creneaux-vent-v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Tout est gardé dans le stockage local du navigateur : réglages, favoris, lieux ajoutés
+function load(){ try { return {...DEF, favs: [...DEF_FAVS], custom: DEF_CUSTOM.map(s => ({...s})), ...JSON.parse(localStorage.getItem(KEY) || "{}")}; } catch(e){ return {...DEF, favs: [...DEF_FAVS], custom: DEF_CUSTOM.map(s => ({...s}))}; } }
+function save(part){ try { localStorage.setItem(KEY, JSON.stringify({...load(), ...part})); } catch(e){} }
+let store = load();
+const allSpots = () => [...BASE, ...store.custom];
+const favSpots = () => store.favs.map(id => allSpots().find(s => s.id === id)).filter(Boolean);
+function toggleFav(spot){
+  if (!allSpots().some(s => s.id === spot.id)) store.custom.push(spot);
+  const i = store.favs.indexOf(spot.id);
+  if (i >= 0) store.favs.splice(i, 1); else store.favs.push(spot.id);
+  // un lieu ajouté par recherche et retiré des favoris n'est plus gardé
+  store.custom = store.custom.filter(s => store.favs.includes(s.id));
+  save({favs: store.favs, custom: store.custom});
+  renderFavs(); renderList();
+}
+function read(){ return {wmin:+$("wmin").value, wmax:+$("wmax").value, gmax:+$("gmax").value, dmin:+$("dmin").value, days:+$("days").value,
+  wave:+$("wave").value, tide:(document.querySelector("input[name=tide]:checked") || {}).value || "any"}; }
+const NOWAVE = 4.5; // curseur au maximum = pas de limite de vagues
+const TIDE = {any: "toutes", high: "haute", low: "basse"};
+
+function pct(el){ return (el.value - el.min) / (el.max - el.min) * 100; }
+function labels(changed){
+  const s = read();
+  const set = (id, txt) => { const o = $(id); if (o.textContent !== txt) { o.textContent = txt; if (changed) { o.classList.remove("bump"); void o.offsetWidth; o.classList.add("bump"); } } };
+  set("o-wind", `${s.wmin}–${s.wmax} nds`);
+  set("o-gmax", "≤ " + s.gmax + " nds");
+  set("o-dmin", "≥ " + s.dmin + " h");
+  set("o-days", s.days + (s.days > 1 ? " jours" : " jour"));
+  set("o-wave", s.wave >= NOWAVE ? "toutes" : "≤ " + String(s.wave).replace(".", ",") + " m");
+  for (const k of ["gmax","dmin","days","wave"]) $(k).style.setProperty("--p", pct($(k)) + "%");
+  const f = $("dual").querySelector(".fill"), a = pct($("wmin")), b = pct($("wmax"));
+  // décalage pour aligner le remplissage sur le centre des poignées (20 px)
+  f.style.left = `calc(${a}% + ${10 - a * 0.2}px)`; f.style.width = `calc(${b - a}% - ${(b - a) * 0.2}px)`;
+}
+function setMin(on){
+  const p = document.querySelector(".panel");
+  p.classList.toggle("min", on);
+  $("tog").setAttribute("aria-expanded", String(!on));
+  $("tog").title = on ? "Afficher les critères" : "Réduire les critères";
+  $("tog").setAttribute("aria-label", $("tog").title);
+  // champs masqués : hors de la navigation clavier
+  for (const el of $("pbody").querySelectorAll("input")) el.tabIndex = on ? -1 : 0;
+  if (on) {
+    const s = read();
+    $("psum").innerHTML = `<b>${s.wmin}–${s.wmax} nds</b> · raf. ≤ ${s.gmax} · ≥ ${s.dmin} h · ${s.days} j${s.wave < NOWAVE ? " · vagues ≤ " + String(s.wave).replace(".", ",") + " m" : ""}${s.tide !== "any" ? " · marée " + TIDE[s.tide] : ""} · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
+  }
+  save({min: on});
+}
+function init(){
+  const s = load();
+  for (const k of ["wmin","wmax","gmax","dmin","days","wave"]) $(k).value = s[k];
+  (document.querySelector(`input[name=tide][value="${s.tide}"]`) || document.querySelector("input[name=tide]")).checked = true;
+  for (const r of document.querySelectorAll("input[name=tide]")) r.addEventListener("change", () => save(read()));
+  labels(false);
+  for (const k of ["wmin","wmax","gmax","dmin","days","wave"]) $(k).addEventListener("input", () => {
+    if (+$("wmin").value > +$("wmax").value) { if (k === "wmin") $("wmax").value = $("wmin").value; else $("wmin").value = $("wmax").value; }
+    // la poignée active passe au-dessus pour rester attrapable quand elles se touchent
+    if (k === "wmin" || k === "wmax") { $("wmin").style.zIndex = k === "wmin" ? 2 : 1; $("wmax").style.zIndex = k === "wmax" ? 2 : 1; }
+    labels(true); save(read());
+  });
+  $("go").addEventListener("click", async () => {
+    // Sur téléphone : comme une ancre, on descend jusqu'aux créneaux (les critères restent au-dessus)
+    const mobile = matchMedia("(max-width:820px)").matches;
+    await check();
+    if (mobile) {
+      const y = $("results").getBoundingClientRect().top + scrollY - 12;
+      scrollTo({top: y, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
+    }
+  });
+  initSpots();
+  $("tog").addEventListener("click", () => setMin(!document.querySelector(".panel").classList.contains("min")));
+  setMin(!!store.min);
+  // clic sur une session de la vue d'ensemble : on descend jusqu'au créneau et on le fait briller
+  $("results").addEventListener("click", e => {
+    const b = e.target.closest(".seg"); if (!b) return;
+    const el = document.getElementById(b.dataset.go); if (!el) return;
+    el.scrollIntoView({behavior: "smooth", block: "center"});
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  });
+  // recherche lancée tout de suite avec les préférences enregistrées
+  if (favSpots().length) check();
+  const R = $("results");
+  R.addEventListener("mouseover", e => { const s = e.target.closest(".slot"); if (s && !s.contains(e.relatedTarget)) blow(s, true); });
+  R.addEventListener("mouseout", e => { const s = e.target.closest(".slot"); if (s && !s.contains(e.relatedTarget) && s !== active) blow(s, false); });
+  // Écran tactile : pas de survol, donc un toucher sélectionne le créneau (néon + vent sur la carte),
+  // un autre toucher sur le même créneau ou ailleurs le désélectionne.
+  let active = null;
+  const setActive = s => {
+    if (active && active !== s) { active.classList.remove("active"); blow(active, false); }
+    active = s;
+    if (s) { s.classList.add("active"); blow(s, true); }
+  };
+  document.addEventListener("pointerup", e => {
+    if (e.pointerType === "mouse") return;
+    if (e.target.closest("a, button")) return;
+    const s = e.target.closest(".slot");
+    setActive(s && s !== active ? s : null);
+  });
+  R.addEventListener("focusin", e => { const s = e.target.closest(".slot"); if (s) blow(s, true); });
+  R.addEventListener("focusout", e => { const s = e.target.closest(".slot"); if (s && s !== active) blow(s, false); });
+}
+
+
+const STAR = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+function renderFavs(){
+  const f = favSpots();
+  $("favs").innerHTML = f.length ? f.map(s => `<span class="chip"><span>${esc(s.name)}</span><button type="button" class="x" data-id="${esc(s.id)}" aria-label="Retirer ${esc(s.name)} des favoris">${STAR(true)}</button></span>`).join("")
+    : `<span class="hint">Aucun favori pour l'instant.</span>`;
+}
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+let geoHits = [];
+function row(s){
+  const on = store.favs.includes(s.id);
+  return `<button type="button" class="srow${on ? " on" : ""}" data-id="${esc(s.id)}" aria-pressed="${on}">${STAR(on)}<span>${esc(s.name)}</span>${s.sub ? `<small>${esc(s.sub)}</small>` : ""}</button>`;
+}
+function renderList(){
+  if (!$("spotdlg").open) return;
+  const q = norm($("q").value.trim());
+  const list = allSpots().filter(s => !q || norm(s.name + " " + s.region).includes(q));
+  const groups = {};
+  for (const s of list) (groups[s.region] = groups[s.region] || []).push(s);
+  let html = Object.keys(groups).map(r => `<div class="grp">${esc(r)}</div>` + groups[r].map(row).join("")).join("");
+  if (!list.length) html = `<p class="hint">Aucun spot de la liste ne correspond.</p>`;
+  if (q.length >= 2) html += `<div class="grp">Ailleurs en France</div>` + (geoHits.length ? geoHits.map(row).join("") : `<button type="button" class="geo" id="geobtn">Chercher « ${esc($("q").value.trim())} » parmi toutes les communes</button>`);
+  $("spotlist").innerHTML = html;
+}
+async function geoSearch(){
+  const q = $("q").value.trim();
+  $("geobtn").textContent = "Recherche…";
+  try {
+    const u = "https://geocoding-api.open-meteo.com/v1/search?" + new URLSearchParams({name: q, count: 8, language: "fr", countryCode: "FR"});
+    const r = await (await fetchRetry(u, 3)).json();
+    geoHits = (r.results || []).map(g => ({id: "geo-" + g.id, name: g.name, region: "Mes lieux ajoutés", sub: [g.admin2, g.admin1].filter(Boolean).join(", "), lat: +(+g.latitude).toFixed(3), lon: +(+g.longitude).toFixed(3)}));
+    if (!geoHits.length) { $("geobtn").textContent = "Aucune commune trouvée"; return; }
+  } catch(e) { $("geobtn").textContent = "Recherche impossible (connexion ?)"; return; }
+  renderList();
+}
+function initSpots(){
+  renderFavs();
+  $("addspot").addEventListener("click", () => { $("spotdlg").showModal(); $("q").value = ""; geoHits = []; renderList(); $("q").focus(); });
+  $("closedlg").addEventListener("click", () => $("spotdlg").close());
+  $("spotdlg").addEventListener("click", e => { if (e.target === $("spotdlg")) $("spotdlg").close(); });
+  $("q").addEventListener("input", () => { geoHits = []; renderList(); });
+  $("spotlist").addEventListener("click", e => {
+    if (e.target.closest("#geobtn")) return geoSearch();
+    const b = e.target.closest(".srow"); if (!b) return;
+    const s = allSpots().find(x => x.id === b.dataset.id) || geoHits.find(x => x.id === b.dataset.id);
+    if (s) { const {sub, ...clean} = s; toggleFav(clean); }
+  });
+  $("favs").addEventListener("click", e => { const b = e.target.closest(".x"); if (b) toggleFav(allSpots().find(s => s.id === b.dataset.id)); });
+}
+
+const DIRS = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
+const dirName = d => DIRS[Math.round(d / 22.5) % 16];
+const arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-opacity=".25"/><path d="M12 4 L16 17 L12 14 L8 17 Z" fill="var(--wind)" transform="rotate(${(d + 180) % 360} 12 12)"/></svg>`;
+const hhmm = t => t.slice(11, 16).replace(":", "h");
+
+// Réessaie automatiquement en cas de limite de débit (429), d'erreur serveur (5xx) ou de coupure réseau :
+// jusqu'à 5 tentatives, avec une attente qui double à chaque fois (0,8 s, 1,6 s, 3,2 s, 6,4 s) + un peu de hasard.
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function fetchRetry(u, tries = 5){
+  if (!navigator.onLine) tries = 1; // hors ligne : pas d'attente inutile, le cache répond
+  for (let k = 0; ; k++) {
+    let r = null;
+    try { r = await fetch(u); } catch(e) { if (k >= tries - 1) throw e; }
+    if (r && (r.ok || (r.status !== 429 && r.status < 500))) return r;
+    if (k >= tries - 1) return r;
+    const wait = Number(r?.headers.get("Retry-After")) * 1000 || 800 * 2 ** k;
+    $("status").textContent = `Serveur météo saturé, nouvel essai dans ${Math.ceil(wait / 1000)} s…`;
+    await sleep(wait + Math.random() * 300);
+  }
+}
+// Lance les tâches par petits groupes pour ne pas envoyer toutes les demandes d'un coup
+async function pool(items, n, fn){
+  const out = new Array(items.length); let next = 0;
+  await Promise.all(Array.from({length: Math.min(n, items.length)}, async () => {
+    while (next < items.length) { const i = next++; out[i] = await fn(items[i]); }
+  }));
+  return out;
+}
+async function fetchSpot(spot, days){
+  const u = new URL("https://api.open-meteo.com/v1/forecast");
+  u.search = new URLSearchParams({
+    latitude: spot.lat, longitude: spot.lon,
+    hourly: "wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,weather_code,apparent_temperature,cape",
+    daily: "sunrise,sunset", models: "meteofrance_seamless,best_match",
+    wind_speed_unit: "kn", timezone: "Europe/Paris", forecast_days: days
+  });
+  const r = await fetchRetry(u);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+// Comparaison de modèles pour l'indice de fiabilité (requête séparée : si elle échoue, on garde l'indice par échéance)
+const MODELS = [
+  {id:"meteofrance_seamless", lbl:"Météo-France"},
+  {id:"ecmwf_ifs025",         lbl:"ECMWF"},
+  {id:"icon_seamless",        lbl:"ICON"},
+  {id:"ukmo_seamless",        lbl:"UKMO"}
+];
+async function fetchModels(spot, days){
+  try {
+    const u = new URL("https://api.open-meteo.com/v1/forecast");
+    u.search = new URLSearchParams({
+      latitude: spot.lat, longitude: spot.lon, hourly: "wind_speed_10m,wind_direction_10m",
+      models: MODELS.map(m => m.id).join(","), wind_speed_unit: "kn", timezone: "Europe/Paris", forecast_days: days
+    });
+    const r = await fetchRetry(u);
+    if (!r.ok) return null;
+    const j = await r.json(), idx = {};
+    j.hourly.time.forEach((t, i) => idx[t] = i);
+    return {h: j.hourly, idx};
+  } catch(e) { return null; }
+}
+const angDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+// Accord des modèles sur un créneau : écart de vitesse (max-min) et de direction, moyennés sur les heures
+function agreement(hours, mdl){
+  if (!mdl) return null;
+  const per = MODELS.map(() => []);
+  let sp = 0, dd = 0, n = 0, nd = 0;
+  for (const x of hours) {
+    const i = mdl.idx[x.t]; if (i == null) continue;
+    const vals = [];
+    MODELS.forEach((m, k) => {
+      const w = mdl.h["wind_speed_10m_" + m.id]?.[i], d = mdl.h["wind_direction_10m_" + m.id]?.[i];
+      if (w != null) { vals.push({w, d}); per[k].push(w); }
+    });
+    if (vals.length < 2) continue;
+    const ws = vals.map(v => v.w);
+    sp += Math.max(...ws) - Math.min(...ws); n++;
+    // la direction n'a de sens que s'il y a du vent
+    const ds = vals.filter(v => v.d != null && v.w >= 5).map(v => v.d);
+    if (ds.length >= 2) { let m = 0; for (const a of ds) for (const b of ds) m = Math.max(m, angDiff(a, b)); dd += m; nd++; }
+  }
+  if (!n) return null;
+  const used = per.map((a, k) => a.length ? {lbl: MODELS[k].lbl, w: Math.round(a.reduce((p, q) => p + q, 0) / a.length)} : null).filter(Boolean);
+  return {sp: sp / n, dd: nd ? dd / nd : 0, models: used};
+}
+// Valeur AROME/ARPEGE (Météo-France) si dispo, sinon meilleur modèle global
+function pick(h, base, i){
+  const a = h[base + "_meteofrance_seamless"], b = h[base + "_best_match"], c = h[base];
+  for (const arr of [a, b, c]) if (arr && arr[i] != null) return arr[i];
+  return null;
+}
+
+
+// Filtres « mer » (vagues max, marée haute/basse), appliqués heure par heure aux seuls spots en mer.
+// Marée haute = niveau au-dessus de la moyenne des ±6 h (≈ un cycle de marée), basse = en dessous.
+function seaFilter(sea, s){
+  if (!sea || (s.wave >= NOWAVE && s.tide === "any")) return () => true;
+  const H = sea.h, lv = H.sea_level_height_msl, hs = H.wave_height;
+  return t => {
+    const i = sea.idx[t]; if (i == null) return true;
+    if (s.wave < NOWAVE && hs && hs[i] != null && hs[i] > s.wave) return false;
+    if (s.tide !== "any" && lv && lv[i] != null) {
+      const win = lv.slice(Math.max(0, i - 6), i + 7).filter(v => v != null);
+      const mean = win.reduce((a, b) => a + b, 0) / win.length;
+      if (s.tide === "high" ? lv[i] < mean : lv[i] > mean) return false;
+    }
+    return true;
+  };
+}
+function findSlots(data, s, mdl, sea){
+  const seaOk = seaFilter(sea, s);
+  const h = data.hourly, d = data.daily, out = [];
+  // avec plusieurs modèles, l'API suffixe aussi les champs journaliers
+  const dk = base => d[base] || d[base + "_best_match"] || d[base + "_meteofrance_seamless"] || [];
+  const rises = dk("sunrise"), sets = dk("sunset");
+  if (!h || !h.time || !d || !d.time) throw new Error("réponse inattendue de l'API");
+  const sun = {}; d.time.forEach((day, i) => { if (rises[i] && sets[i]) sun[day] = [rises[i], sets[i]]; });
+  let cur = null;
+  const close = () => { if (cur && cur.hours.length >= s.dmin) out.push(cur); cur = null; };
+  h.time.forEach((t, i) => {
+    const day = t.slice(0, 10), [rise, set] = sun[day] || [];
+    const w = pick(h, "wind_speed_10m", i), g = pick(h, "wind_gusts_10m", i), dir = pick(h, "wind_direction_10m", i), tp = pick(h, "temperature_2m", i), wc = pick(h, "weather_code", i), at = pick(h, "apparent_temperature", i), cp = pick(h, "cape", i), src = h["wind_speed_10m_meteofrance_seamless"]?.[i] != null ? "mf" : "bm";
+    // heure exploitable si elle commence après le lever et au moins 30 min avant le coucher
+    const daylight = rise && t >= rise.slice(0, 13) + ":00" && t <= addMin(set, -30);
+    const good = daylight && w != null && w >= s.wmin && w <= s.wmax && (g == null || g <= s.gmax) && seaOk(t);
+    if (good && cur && cur.day === day && cur.next === i) { cur.hours.push({t, w, g, dir, tp, wc, src, at, cp}); cur.next = i + 1; }
+    else { close(); if (good) cur = {day, next: i + 1, hours: [{t, w, g, dir, tp, wc, src, at, cp}]}; }
+  });
+  close();
+  const today = h.time[0].slice(0, 10);
+  return out.map(c => {
+    const ws = c.hours.map(x => x.w), gs = c.hours.map(x => x.g).filter(x => x != null);
+    let sx = 0, sy = 0; c.hours.forEach(x => { if (x.dir != null) { sx += Math.sin(x.dir * Math.PI / 180); sy += Math.cos(x.dir * Math.PI / 180); } });
+    const dir = (Math.atan2(sx, sy) * 180 / Math.PI + 360) % 360;
+    const off = Math.round((new Date(c.day) - new Date(today)) / 864e5);
+    const endT = addMin(c.hours.at(-1).t, 60);
+    return {day: c.day, start: c.hours[0].t, end: endT, len: c.hours.length, rise: sun[c.day][0], set: sun[c.day][1],
+      wlo: Math.round(Math.min(...ws)), whi: Math.round(Math.max(...ws)),
+      wavg: Math.round(ws.reduce((a, b) => a + b, 0) / ws.length),
+      gmax: gs.length ? Math.round(Math.max(...gs)) : null, dir,
+      src: c.hours.every(x => x.src === "mf") ? "Météo-France" : c.hours.some(x => x.src === "mf") ? "Météo-France + Best Match" : "Best Match Open-Meteo",
+      ...weather(c.hours), ...confidence(off, agreement(c.hours, mdl))};
+  });
+}
+// Fiable : écart < 3 nds et < 30° ; à confirmer : > 6 nds ou > 60° ; probable entre les deux.
+// Au-delà de J+3, jamais « fiable » : les modèles peuvent s'accorder et se tromper ensemble.
+function confidence(off, ag){
+  if (!ag || ag.models.length < 2) return {conf: off <= 1 ? 1 : off === 2 ? 2 : 3, ag: null};
+  let conf = ag.sp < 3 && ag.dd < 30 ? 1 : ag.sp > 6 || ag.dd > 60 ? 3 : 2;
+  if (off >= 4) conf = Math.max(conf, 2);
+  return {conf, ag};
+}
+function addMin(t, m){
+  const d = new Date(t + ":00Z"); d.setUTCMinutes(d.getUTCMinutes() + m);
+  return d.toISOString().slice(0, 16);
+}
+const CONF = {1:"Fiable", 2:"Probable", 3:"À confirmer"};
+function agText(c){
+  if (!c.ag) return ` <span class="mdl">(selon l'échéance)</span>`;
+  const det = c.ag.models.map(m => `${m.lbl} ${m.w}`).join(" · ");
+  return ` <span class="mdl" title="Vent moyen du créneau selon chaque modèle (nds). Écart moyen entre modèles : ${c.ag.sp.toFixed(1)} nds, ${Math.round(c.ag.dd)}°.">· ${c.ag.models.length} modèles ±${Math.round(c.ag.sp / 2)} nds<span class="det"> — ${det}</span></span>`;
+}
+// Codes météo WMO -> catégorie. On garde la pire heure du créneau (s'il pleut une heure, on le montre).
+const WX = [
+  {k:"sun",    lbl:"Ensoleillé",        codes:[0]},
+  {k:"part",   lbl:"Éclaircies",        codes:[1, 2]},
+  {k:"cloud",  lbl:"Couvert",           codes:[3]},
+  {k:"fog",    lbl:"Brouillard",        codes:[45, 48]},
+  {k:"drizzle",lbl:"Bruine",            codes:[51, 53, 55, 56, 57]},
+  {k:"rain",   lbl:"Pluie",             codes:[61, 63, 65, 66, 67, 80, 81, 82]},
+  {k:"snow",   lbl:"Neige",             codes:[71, 73, 75, 77, 85, 86]},
+  {k:"storm",  lbl:"Orage",             codes:[95, 96, 99]}
+];
+function weather(hours){
+  const tps = hours.map(x => x.tp).filter(x => x != null);
+  let worst = -1;
+  for (const x of hours) { const i = WX.findIndex(w => w.codes.includes(x.wc)); if (i > worst) worst = i; }
+  const ats = hours.map(x => x.at).filter(x => x != null), cps = hours.map(x => x.cp).filter(x => x != null);
+  // Risque d'orage : code météo « orage » sur une heure, ou énergie convective (CAPE) élevée
+  const capeMax = cps.length ? Math.max(...cps) : 0, stormCode = hours.some(x => [95, 96, 99].includes(x.wc));
+  const storm = stormCode || capeMax >= 1000 ? 2 : capeMax >= 400 ? 1 : 0;
+  return {tlo: tps.length ? Math.round(Math.min(...tps)) : null, thi: tps.length ? Math.round(Math.max(...tps)) : null, wx: worst >= 0 ? WX[worst] : null,
+    feel: ats.length ? Math.round(Math.min(...ats)) : null, storm, cape: Math.round(capeMax)};
+}
+const CLOUD = (x, y, s, fill = "#d7e3e6") => `<path transform="translate(${x} ${y}) scale(${s})" d="M7 18h11a4.5 4.5 0 0 0 .6-8.96A6 6 0 0 0 7.1 9.6 4.2 4.2 0 0 0 7 18z" fill="${fill}"/>`;
+const SUN = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#ffc94a"/>${[0,45,90,135,180,225,270,315].map(a => `<line x1="0" y1="${-r - 2}" x2="0" y2="${-r - 4.5}" stroke="#ffc94a" stroke-width="1.8" stroke-linecap="round" transform="rotate(${a})"/>`).join("")}</g>`;
+const DROPS = (n, c = "#5ab8ff") => [7, 12, 17].slice(0, n).map((x, i) => `<line x1="${x + 1}" y1="${20 + (i % 2) * 1.5}" x2="${x - 1}" y2="${24 + (i % 2) * 1.5}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`).join("");
+const ICONS = {
+  sun: SUN(12, 12, 5),
+  part: SUN(9, 9, 4) + CLOUD(1, 3, 0.95),
+  cloud: CLOUD(3, -1, 0.85, "#8fa3a9") + CLOUD(0, 3, 1),
+  fog: CLOUD(0, -2, 1, "#9fb1b6") + `<g stroke="#c8d4d7" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="20" x2="20" y2="20"/><line x1="6" y1="23.5" x2="18" y2="23.5"/></g>`,
+  drizzle: CLOUD(0, -2, 1) + DROPS(2, "#8fd0ff"),
+  rain: CLOUD(0, -2, 1, "#aebdc1") + DROPS(3),
+  snow: CLOUD(0, -2, 1) + `<g fill="#fff">${[7, 12, 17].map((x, i) => `<circle cx="${x}" cy="${21 + (i % 2) * 2}" r="1.6"/>`).join("")}</g>`,
+  storm: CLOUD(0, -2, 1, "#7f9095") + `<path d="M12.5 15l-3 5h3l-1.5 4.5 4.5-6h-3l1.5-3.5z" fill="#ffd84a"/>`
+};
+function wxBadge(c){
+  if (!c.wx && c.tlo == null) return "";
+  const t = c.tlo == null ? "" : (c.tlo === c.thi ? `${c.tlo}°` : `${c.tlo}–${c.thi}°`);
+  const feel = c.feel != null ? `<small class="feel">ressenti ${c.feel}°</small>` : "";
+  return `<div class="wx" title="${c.wx ? esc(c.wx.lbl) : ""}${t ? " · " + t + "C" : ""}${c.feel != null ? " · ressenti " + c.feel + "°C" : ""}">${c.wx ? `<svg viewBox="0 0 24 26" role="img" aria-label="${esc(c.wx.lbl)}">${ICONS[c.wx.k]}</svg>` : ""}<span>${t}${feel}</span></div>`;
+}
+function stormTag(c){
+  if (!c.storm) return "";
+  return `<span class="storm s${c.storm}" title="Indice d'instabilité (CAPE) max : ${c.cape} J/kg">${c.storm === 2 ? "Risque d'orage" : "Orage possible"}</span>`;
+}
+// Jauge 0–35 nds : blanc = vent moyen du créneau, jaune = jusqu'aux rafales
+function gauge(c){
+  const pc = v => Math.max(0, Math.min(100, v / 35 * 100));
+  const ticks = [0, 10, 20, 30].map(v => `<em style="left:${pc(v)}%">${v}</em>`).join("");
+  const gust = c.gmax != null && c.gmax > c.whi ? `<s style="left:${pc(c.whi)}%;width:${pc(c.gmax) - pc(c.whi)}%"></s>` : "";
+  return `<div class="gauge" title="Vent moyen (blanc) et rafales (jaune), en nœuds">${gust}<u style="left:${pc(c.wlo)}%;width:${Math.max(2, pc(c.whi) - pc(c.wlo))}%"></u>${ticks}<em class="unit">nds</em></div>`;
+}
+// Frise de la journée 6h–22h : nuit grisée, créneau rempli, graduations horaires
+function timeline(c){
+  const H0 = 6, H1 = 22, hr = t => +t.slice(11, 13) + +t.slice(14, 16) / 60;
+  const pc = v => Math.max(0, Math.min(100, (v - H0) / (H1 - H0) * 100));
+  const rise = pc(hr(c.rise)), set = pc(hr(c.set)), a = pc(hr(c.start)), b = pc(hr(c.end) || 24);
+  let ticks = "";
+  for (let k = H0; k <= H1; k++) ticks += `<b style="left:${pc(k)}%"${k % 3 ? "" : ' class="maj"'}></b>` + (k % 3 ? "" : `<em style="left:${pc(k)}%">${k}h</em>`);
+  return `<div class="tl" title="Créneau dans la journée (zone grisée : nuit)">
+    <span class="night" style="left:0;width:${rise}%"></span><span class="night" style="left:${set}%;right:0"></span>
+    <span class="win" style="left:${a}%;width:${b - a}%"></span>${ticks}</div>`;
+}
+// Heures locales ("2026-11-26T09:00") -> UTC, pour que l'agenda place le RDV à la bonne heure
+const toUtc = t => new Date(t).toISOString();
+const CAL_ICO = `<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+function calLinks(spot, c){
+  const title = `Session wing/windsurf – ${spot.name}`;
+  const desc = `Vent ${c.wlo}–${c.whi} nds (moy. ${c.wavg})` + (c.gmax != null ? `, rafales ${c.gmax} nds` : "") + `, direction ${dirName(c.dir)}. Prévision : ${CONF[c.conf].toLowerCase()}.`;
+  const loc = `${spot.name} (${spot.lat}, ${spot.lon})`;
+  const s = toUtc(c.start), e = toUtc(c.end);
+  const g = "https://calendar.google.com/calendar/render?" + new URLSearchParams({
+    action: "TEMPLATE", text: title, details: desc, location: loc,
+    dates: s.replace(/[-:]/g, "").slice(0, 15) + "Z/" + e.replace(/[-:]/g, "").slice(0, 15) + "Z"});
+  // Calendrier Apple : fichier .ics (ouvert par Calendrier sur iPhone/Mac, et aussi par Outlook)
+  const icsEsc = v => String(v).replace(/\\/g, "\\\\").replace(/[,;]/g, m => "\\" + m).replace(/\n/g, "\\n");
+  const st = s.replace(/[-:]/g, "").slice(0, 15) + "Z", en = e.replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Wind Slots//FR", "BEGIN:VEVENT",
+    "UID:" + st + "-" + spot.id + "@windslots", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z",
+    "DTSTART:" + st, "DTEND:" + en, "SUMMARY:" + icsEsc(title), "DESCRIPTION:" + icsEsc(desc), "LOCATION:" + icsEsc(loc),
+    "GEO:" + spot.lat + ";" + spot.lon, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const a = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+  const fn = "windslots-" + spot.id + "-" + c.start.slice(0, 10) + ".ics";
+  return `<span class="cal">${CAL_ICO}<span>Ajouter au calendrier <a href="${esc(g)}" target="_blank" rel="noopener" title="Ouvre Google Agenda">Google</a> ou <a href="${esc(a)}" download="${esc(fn)}" title="Télécharge un fichier .ics pour Calendrier Apple ou Outlook">Apple / Outlook (ICS)</a></span></span>`;
+}
+// Lignes animées superposées à la mini-carte (orientées au survol d'un créneau)
+function flowLines(){
+  let s = "";
+  for (let k = 0; k < 11; k++) s += `<i style="top:${(8 + k * 8.5 + (k % 3) * 2).toFixed(1)}%;animation-delay:-${((k * 0.37) % 1.3).toFixed(2)}s;--d:${(1.1 + (k % 4) * 0.15).toFixed(2)}"></i>`;
+  return `<span class="flow"><div>${s}</div></span>`;
+}
+// Le vent "vient de" dir : il souffle vers dir+180. Les traits vont vers la droite (est) avant rotation, d'où +90°.
+function blow(slot, on){
+  const m = document.querySelector(`.map[data-spot="${slot.dataset.spot}"]`);
+  if (!m) return;
+  if (on) {
+    const f = m.querySelector(".flow div");
+    f.style.setProperty("--rot", (+slot.dataset.dir + 90) + "deg");
+    // durée inversement proportionnelle au vent moyen : 16 nds = vitesse de référence
+    f.style.setProperty("--k", Math.min(3, Math.max(0.35, 16 / Math.max(1, +slot.dataset.w))).toFixed(2));
+    m.classList.add("blowing");
+  }
+  else m.classList.remove("blowing");
+  windField(on ? +slot.dataset.w : null);
+}
+// Lignes du fond : vitesse calée sur le vent du créneau survolé (16 nds = vitesse normale), retour au calme sinon
+function windField(w){
+  const rate = w == null ? 1 : Math.min(3, Math.max(0.35, w / 16));
+  for (const a of document.querySelectorAll(".windfield polyline")) for (const an of a.getAnimations()) {
+    if (an.updatePlaybackRate) an.updatePlaybackRate(rate); else an.playbackRate = rate;
+  }
+}
+// Mini-carte : tuiles OpenStreetMap centrées sur le spot, avec un point
+function mapThumb(spot, z = 10, size = 120){
+  const n = 2 ** z, lr = spot.lat * Math.PI / 180;
+  const px = (spot.lon + 180) / 360 * n * 256;
+  const py = (1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2 * n * 256;
+  const tx = Math.floor(px / 256), ty = Math.floor(py / 256);
+  let imgs = "";
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+    const x = tx + dx, y = ty + dy;
+    // Vue satellite Esri (sans clé) ; si une tuile échoue, carte topo Esri
+    const fb = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}`;
+    imgs += `<img src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}" data-fb="${fb}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}" alt="" loading="lazy" style="left:${Math.round(x * 256 - px + size / 2)}px;top:${Math.round(y * 256 - py + size / 2)}px">`;
+  }
+  const link = `https://www.openstreetmap.org/?mlat=${spot.lat}&mlon=${spot.lon}#map=12/${spot.lat}/${spot.lon}`;
+  return `<a class="map" data-spot="${spot.id}" href="${link}" target="_blank" rel="noopener" title="Voir ${esc(spot.name)} sur la carte" style="width:${size}px;height:${size}px">${imgs}${flowLines()}<span class="pin"></span><span class="osm">© Esri</span></a>`;
+}
+const dayLabel = day => new Date(day + "T12:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
+
+// Vue d'ensemble : une ligne par spot, une colonne par jour (6h–22h), créneaux colorés selon la fiabilité
+const slotId = (spot, c) => "s-" + spot.id + "-" + c.start.replace(/[^0-9]/g, "");
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function overview(results){
+  const withSlots = results.filter(r => r.slots && r.slots.length);
+  if (!withSlots.length) return "";
+  const n = read().days, days = [];
+  for (let k = 0; k < n; k++) { const d = new Date(); d.setDate(d.getDate() + k); days.push(ymd(d)); }
+  const H0 = 6, H1 = 22, hr = t => +t.slice(11, 13) + +t.slice(14, 16) / 60, pc = v => Math.max(0, Math.min(100, (v - H0) / (H1 - H0) * 100));
+  const count = days.map(d => withSlots.reduce((a, r) => a + r.slots.filter(c => c.day === d).length, 0));
+  const head = days.map((d, k) => {
+    const dt = new Date(d + "T12:00");
+    const lbl = k === 0 ? "Auj." : k === 1 ? "Demain" : dt.toLocaleDateString("fr-FR", {weekday: "short"}).replace(".", "");
+    return `<div class="ovd${count[k] ? " has" : ""}"><b>${esc(lbl)}</b><small>${dt.getDate()}</small><i>${count[k] ? count[k] + " session" + (count[k] > 1 ? "s" : "") : "—"}</i></div>`;
+  }).join("");
+  const rows = withSlots.map(({spot, slots}) => `<div class="ovn">${esc(spot.name)}</div><div class="ovr" style="--n:${n}">` + days.map(d =>
+    `<div class="ovc">${slots.filter(c => c.day === d).map(c =>
+      `<button type="button" class="seg c${c.conf}" data-go="${slotId(spot, c)}" style="left:${pc(hr(c.start))}%;width:${Math.max(4, pc(hr(c.end) || 24) - pc(hr(c.start)))}%" title="${esc(spot.name)} · ${hhmm(c.start)}–${hhmm(c.end)} · ${c.wlo}–${c.whi} nds · ${CONF[c.conf]}"><span>${c.wavg}</span></button>`).join("")}</div>`).join("") + `</div>`).join("");
+  return `<section class="ov card" aria-label="Vue d'ensemble des sessions possibles">
+    <div class="ovh"><h2>Sessions possibles</h2><small>Chaque case = une journée de 6h à 22h · chiffre = vent moyen (nds)</small></div>
+    <div class="ovr ovdays" style="--n:${n}">${head}</div>${rows}</section>`;
+}
+
+// ---------- Mer : vagues, marée, température de l'eau (Open-Meteo Marine) ----------
+// Lacs, étangs et bases de loisirs n'ont ni houle ni marée : on ne les interroge pas.
+// Pour les autres (y compris les lieux ajoutés par recherche), on garde les données seulement
+// (voir le contrôle de distance dans fetchMarine).
+// Méditerranée (côte française et Corse) : marée quasi nulle, on ne l'affiche pas et on ignore le filtre marée.
+const isMed = spot => spot.lat < 44.5 && spot.lon > 2.5;
+// « Lac » doit être un mot entier : « Lacanau Océan » est bien un spot en mer
+const isSea = spot => spot.sea ?? !/^(Lacs?|Étangs?|Base de loisirs)(\s|$)/i.test(spot.name);
+async function fetchMarine(spot, days){
+  if (!isSea(spot)) return null;
+  try {
+    const u = new URL("https://marine-api.open-meteo.com/v1/marine");
+    u.search = new URLSearchParams({latitude: spot.lat, longitude: spot.lon,
+      hourly: "wave_height,wave_period,wave_direction,sea_surface_temperature,sea_level_height_msl",
+      cell_selection: "sea", timezone: "Europe/Paris", forecast_days: days});
+    const r = await fetchRetry(u, 3);
+    if (!r.ok) { console.info("Wind Slots – service mer en erreur", r.status, "pour", spot.name); return null; }
+    const j = await r.json(); if (!j.hourly) return null;
+    // Les spots de la liste sont tous en bord de mer : on leur fait confiance. Pour un lieu ajouté par recherche
+    // (souvent une ville), on écarte les données si la case de mer utilisée est à plus de 15 km.
+    const dist = j.latitude != null ? km(spot.lat, spot.lon, j.latitude, j.longitude) : 0;
+    if (String(spot.id).startsWith("geo-") && dist > 15) { console.info("Wind Slots – mer ignorée (case à " + dist.toFixed(1) + " km) :", spot.name); return null; }
+    if (!(j.hourly.wave_height || []).some(v => v != null)) { console.info("Wind Slots – pas de hauteur de vagues pour", spot.name, j); return null; }
+    const idx = {}; j.hourly.time.forEach((t, i) => idx[t] = i);
+    return {h: j.hourly, idx};
+  } catch(e) { return null; }
+}
+function seaFor(sea, c){
+  const H = sea.h, i0 = sea.idx[c.start]; if (i0 == null) return null;
+  const n = c.len, rng = k => (H[k] || []).slice(i0, i0 + n).filter(v => v != null);
+  const hs = rng("wave_height"), tp = rng("wave_period"), sst = rng("sea_surface_temperature");
+  if (!hs.length && !sst.length) return null;
+  const avg = a => a.reduce((p, q) => p + q, 0) / a.length;
+  // Marée : sens d'évolution du niveau de la mer pendant le créneau + pleine/basse mer du jour
+  let tide = null, ext = [];
+  const lv = H.sea_level_height_msl;
+  if (lv && lv[i0] != null && lv[i0 + n] != null) {
+    const d = lv[i0 + n] - lv[i0];
+    tide = Math.abs(d) < 0.1 ? "étale" : d > 0 ? "montante" : "descendante";
+    for (let i = 1; i < H.time.length - 1; i++) {
+      const hr = +H.time[i].slice(11, 13);
+      if (H.time[i].slice(0, 10) !== c.day || hr < 6 || hr > 22 || lv[i] == null || lv[i - 1] == null || lv[i + 1] == null) continue;
+      if (lv[i] > lv[i - 1] && lv[i] >= lv[i + 1]) ext.push({k: "PM", t: H.time[i]});
+      if (lv[i] < lv[i - 1] && lv[i] <= lv[i + 1]) ext.push({k: "BM", t: H.time[i]});
+    }
+  }
+  return {hs: hs.length ? avg(hs) : null, tp: tp.length ? Math.round(avg(tp)) : null, sst: sst.length ? Math.round(avg(sst)) : null, tide, ext};
+}
+const WAVE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 10c1-3 4-5 7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+function seaLine(c){
+  const s = c.sea; if (!s) return "";
+  const parts = [];
+  if (s.hs != null) parts.push(`Vagues <b>${s.hs.toFixed(1).replace(".", ",")} m</b>${s.tp ? ` · ${s.tp} s` : ""}`);
+  if (s.tide) parts.push(`Marée <b>${s.tide}</b>${s.ext.length ? ` (${s.ext.map(e => e.k + " " + hhmm(e.t)).join(", ")})` : ""}`);
+  if (s.sst != null) parts.push(`Eau <b>${s.sst}°</b>`);
+  return `<div class="sea" title="Données Open-Meteo Marine, maille ~8 km : indicatives, ne remplacent pas un annuaire des marées">${WAVE}<span>${parts.join(" · ")}</span></div>`;
+}
+
+// ---------- Vent mesuré en direct : balises OpenWindMap ----------
+let live = null;
+async function fetchLive(){
+  for (const base of ["https://api.pioupiou.fr", "http://api.pioupiou.fr"]) {
+    try {
+      const r = await fetchRetry(base + "/v1/live-with-meta/all", 2);
+      if (r.ok) return (await r.json()).data || [];
+    } catch(e) {}
+  }
+  return null;
+}
+const km = (a, b, c, d) => { const R = 6371, r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.sqrt(x * x + y * y) * R; };
+function nearestLive(spot){
+  if (!live) return null;
+  let best = null;
+  for (const st of live) {
+    const L = st.location, M = st.measurements;
+    if (!L || L.latitude == null || !L.success || !M || M.wind_speed_avg == null || st.status?.state !== "on") continue;
+    const age = (Date.now() - new Date(M.date)) / 60000;
+    if (!(age >= 0 && age < 90)) continue;
+    const d = km(spot.lat, spot.lon, L.latitude, L.longitude);
+    if (d <= 15 && (!best || d < best.d)) best = {d, age, st};
+  }
+  return best;
+}
+function liveLine(spot){
+  const b = nearestLive(spot);
+  if (!b) return "";
+  const M = b.st.measurements, kn = v => Math.round(v / 1.852);
+  return `<p class="live" title="Moyenne sur 4 min, balise OpenWindMap n°${b.st.id}"><span class="dot"></span>En direct · <b>${kn(M.wind_speed_avg)} nds</b>${M.wind_speed_max != null ? `, raf. ${kn(M.wind_speed_max)}` : ""}${M.wind_heading != null ? ` · ${dirName(M.wind_heading)}` : ""}<br><small>${esc(b.st.meta?.name || "Balise " + b.st.id)} · ${b.d.toFixed(0)} km · il y a ${Math.round(b.age)} min</small></p>`;
+}
+
+function render(all, fresh){
+  // on n'affiche que les spots avec au moins un créneau (ou une erreur à signaler)
+  const results = all.filter(r => r.error || (r.slots && r.slots.length));
+  const none = all.filter(r => !r.error && r.slots && !r.slots.length).map(r => r.spot.name);
+  const foot = none.length ? `<p class="none">Aucun créneau pour : ${none.map(esc).join(", ")}.</p>` : "";
+  if (!results.length) { $("results").innerHTML = `<p class="intro">Pas de créneau <span>pour l'instant.</span></p><p class="none">Aucun spot favori n'a de vent dans ta fourchette sur la période. Élargis la fourchette ou ajoute des jours.</p>`; return; }
+  $("results").innerHTML = overview(results) + foot + results.map(({spot, slots, error}) => {
+    let body;
+    if (error) body = `<p class="empty err">Prévisions indisponibles (${esc(error)}).</p>`;
+    else if (!slots.length) body = `<p class="empty">Aucun créneau dans ta fourchette.</p>`;
+    else {
+      let last = "";
+      body = slots.map(c => {
+        const head = c.day !== last ? `<div class="day">${esc(dayLabel(c.day))}</div>` : "";
+        last = c.day;
+        const isNew = fresh.has(spot.id + c.start);
+        return head + `<div class="slot c${c.conf}" id="${slotId(spot, c)}" tabindex="0" data-spot="${spot.id}" data-dir="${Math.round(c.dir)}" data-w="${c.wavg}">
+          <div class="time">${hhmm(c.start)} – ${hhmm(c.end)}${isNew ? '<span class="new">nouveau</span>' : ""}</div>
+          <div class="vals"><b>${c.wlo}–${c.whi} nds</b> · moy. ${c.wavg}${c.gmax != null ? ` · <span class="gust">rafales ${c.gmax}</span>` : ""}${gauge(c)}</div>
+          ${timeline(c)}
+          <div class="side">${wxBadge(c)}<div class="dir">${arrow(c.dir)}${dirName(c.dir)}</div></div>
+          ${seaLine(c)}
+          <div class="tag"><span>${c.len} h · <span class="src" title="Modèle utilisé pour trouver ce créneau">${esc(c.src)}</span> · <b class="cf">${CONF[c.conf]}</b>${agText(c)} ${stormTag(c)}</span>${calLinks(spot, c)}</div></div>`;
+      }).join("");
+    }
+    return `<div class="spot card"><div class="spothead">${mapThumb(spot)}<div><h2>${esc(spot.name)} <small>${slots ? slots.length : 0} créneau${slots && slots.length > 1 ? "x" : ""}</small></h2>${liveLine(spot)}</div></div>${body}</div>`;
+  }).join("");
+}
+
+async function check(){
+  const s = read(); save(s);
+  $("status").textContent = "Chargement des prévisions…";
+  const btn = $("go"); btn.disabled = true; btn.classList.add("loading"); btn.setAttribute("aria-busy", "true");
+  $("results").classList.add("busy");
+  const t0 = Date.now();
+  const spots = favSpots();
+  if (!spots.length) {
+    $("results").innerHTML = `<p class="empty">Aucun spot favori : ajoute-en avec le bouton « Ajouter des spots ».</p>`;
+    btn.disabled = false; btn.classList.remove("loading"); btn.removeAttribute("aria-busy"); $("results").classList.remove("busy");
+    $("status").textContent = ""; return;
+  }
+  const liveP = fetchLive();
+  const results = await pool(spots, 3, async spot => {
+    try {
+      const [data, mdl, sea] = await Promise.all([fetchSpot(spot, s.days), fetchModels(spot, s.days), fetchMarine(spot, s.days)]);
+      const med = isMed(spot);
+      const slots = findSlots(data, med ? {...s, tide: "any"} : s, mdl, sea);
+      if (sea) for (const c of slots) { c.sea = seaFor(sea, c); if (c.sea && med) { c.sea.tide = null; c.sea.ext = []; } }
+      return {spot, slots};
+    }
+    catch(e){ return {spot, slots: null, error: e.message}; }
+  });
+  live = await liveP;
+  // laisse le rond tourner au moins 400 ms pour qu'il soit perceptible
+  await new Promise(r => setTimeout(r, Math.max(0, 400 - (Date.now() - t0))));
+  btn.disabled = false; btn.classList.remove("loading"); btn.removeAttribute("aria-busy");
+  $("results").classList.remove("busy");
+  render(results, new Set());
+  const f = d => d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
+  $("status").textContent = navigator.onLine ? `Prévisions mises à jour à ${f(new Date())}` : "Hors ligne : affichage des dernières prévisions enregistrées";
+}
+
+// ---------- Appli installable ----------
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (!standalone) $("install").hidden = false; });
+window.addEventListener("appinstalled", () => { $("install").hidden = true; installEvt = null; });
+if (isIOS && !standalone) $("install").hidden = false;
+$("install").addEventListener("click", async () => {
+  if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; if (r.outcome === "accepted") $("install").hidden = true; installEvt = null; }
+  else if (isIOS) $("iosdlg").showModal();
+});
+$("iosclose").addEventListener("click", () => $("iosdlg").close());
+$("iosdlg").addEventListener("click", e => { if (e.target === $("iosdlg")) $("iosdlg").close(); });
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+init();
+}
+</script>
+</body>
+</html>
