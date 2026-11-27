@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Wing, windsurf, kite : les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.">
+<meta name="description" content="Wing, windsurf, kite et surf : les créneaux de vent et de houle sur tes spots favoris.">
 <meta name="theme-color" content="#14123A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Wind Slots">
+<meta name="apple-mobile-web-app-title" content="Ride Slots">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Wind Slots !</title>
+<title>Ride Slots !</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -477,6 +477,74 @@ header{min-height:clamp(190px,24vw,320px);padding-bottom:0;background:#14123A ur
 
 #hdrcv{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;pointer-events:none}
 header .hwrap{z-index:1}
+
+/* ---------- switch Wind / Surf ---------- */
+.modesw{position:absolute;right:max(4vw,14px);top:0;display:flex;border:2.5px solid #000;border-radius:999px;overflow:hidden;background:var(--bg);box-shadow:3px 3px 0 var(--cyan);z-index:2}
+.modesw label{position:relative;cursor:pointer}
+.modesw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.modesw span{display:block;padding:6px 16px;font:400 17px "Lilita One",sans-serif;color:#fff;transition:background .25s,color .25s}
+.modesw input:checked+span{background:var(--pink)}
+.modesw input:focus-visible+span{outline:3px solid var(--yel);outline-offset:-3px}
+.install:not([hidden])~.modesw{right:calc(max(4vw,14px) + 190px)}
+@media(max-width:600px){.modesw,.install:not([hidden])~.modesw{position:static;display:inline-flex;margin:0 0 10px;vertical-align:top}.install{margin-right:8px}}
+.logo .lw{font-weight:400;color:#fff;display:inline-block}
+.logo .lw.flip{animation:flip .5s ease}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+header .hwrap{pointer-events:none}
+header .hwrap button,header .hwrap .modesw,header .hwrap a{pointer-events:auto}
+#hdrcv{pointer-events:auto;cursor:pointer}
+.seg4 span{font-size:12px}
+.swellc .lbl output{color:var(--cyan)}
+#sdual .fill{background:var(--cyan)}
+.offt{display:inline-block;font-weight:900;font-size:12px;border:2px solid #000;border-radius:999px;padding:0 8px;color:#000;margin-left:4px}
+.offt.off{background:#3DFF9A}.offt.side{background:var(--yel)}.offt.on{background:#FF5A5A;color:#fff}
+.face{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 10px;min-height:28px;width:auto;font:800 12px Nunito,sans-serif;background:var(--bg);color:#fff;border:2px solid #000;border-radius:999px;box-shadow:2px 2px 0 var(--cyan)}
+.face.warn{background:var(--yel);color:#000}
+.face::after{display:none}
+.compass{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;margin:6px 0 4px}
+.compass button{min-height:56px;width:72px;margin:0;font:400 18px "Lilita One",sans-serif;background:var(--bg);color:#fff;border:2.5px solid #000;border-radius:12px;box-shadow:3px 3px 0 var(--cyan)}
+.compass button.on{background:var(--pink)}
+.compass .mid{background:transparent;border:0;box-shadow:none;color:var(--muted);font-size:12px;display:grid;place-items:center}
+.compass button::after{display:none}
+.slot .swell b{color:#fff}
+.face.mini{width:32px;height:32px;min-height:32px;padding:0;margin:0 0 0 4px;justify-content:center;border-radius:50%;align-self:center;vertical-align:middle}
+.face.mini svg{width:20px;height:20px;color:#fff}
+
+/* ---------- créneaux compacts (Wind et Surf) ----------
+   ligne 1 : horaires | météo + vent ; puis valeurs, frise, infos et pied, chacun sur toute la largeur */
+.slot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 12px;margin-bottom:10px;align-items:center}
+.slot>*{order:0!important;grid-column:1/-1}
+.slot>.time{grid-column:1;grid-row:1;font-size:22px;line-height:1.1}
+.slot>.side{grid-column:2;grid-row:1;gap:10px;justify-content:flex-end}
+.slot .wx{font-size:18px;gap:4px}.slot .wx svg{width:28px;height:30px}
+.slot .feel{font-size:10px}
+.slot .dir{font-size:18px;gap:5px}.slot .dir svg{width:28px;height:28px}
+.slot .vals{font-size:14px;line-height:1.3}
+.slot .vals b{font-size:18px}
+.slot .gauge{height:5px;margin:5px 0 0;max-width:none}
+.slot .gauge em{display:none}
+.slot .tl{height:9px;margin:2px 0 12px}
+.slot .tl em{font-size:10px;margin-top:2px}
+.slot .tl b.maj{height:9px}
+.slot .sea{background:none;border:0;padding:0;font-size:13px;gap:6px;line-height:1.35}
+.slot .sea svg{width:16px;height:16px}
+.slot .surfwind .offt{font-size:11px;padding:0 6px}
+.slot .tag{font-size:12px;gap:4px 10px;line-height:1.3}
+.slot .cal{font-size:12px;gap:4px}
+.slot .cal .ci{width:13px;height:13px}
+@media(max-width:480px){.slot>.time{font-size:20px}.slot .wx svg{width:24px;height:26px}.slot .dir svg{width:24px;height:24px}.slot .wx,.slot .dir{font-size:16px}}
+
+/* direction du vent mise en avant */
+.slot .dir{font:400 20px "Lilita One",sans-serif;gap:6px}
+.slot .dir svg.warrow{width:36px;height:36px;filter:drop-shadow(2px 2px 0 #000)}
+.warrow .aw{animation:push 1.4s ease-in-out infinite}
+@keyframes push{0%,100%{transform:translateY(1.2px)}50%{transform:translateY(-1.8px)}}
+@media(max-width:480px){.slot .dir svg.warrow{width:32px;height:32px}.slot .dir{font-size:18px}}
+
+.hnote{font-size:11px;color:rgba(255,255,255,.75);font-weight:800}
+.coef{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;font-weight:800;color:var(--muted)}
+.coef select{font:800 12px Nunito,sans-serif;color:#fff;background:var(--bg);border:2px solid #000;border-radius:8px;padding:2px 4px}
+@media(max-width:480px){.slot>.time{font-size:18px;white-space:nowrap}.slot>.side{gap:6px}.slot .wx{font-size:15px}.slot .wx svg{width:22px;height:24px}.slot .dir{font-size:16px;gap:4px}.slot .dir svg.warrow{width:30px;height:30px}}
 </style>
 </head>
 <body>
@@ -485,8 +553,11 @@ header .hwrap{z-index:1}
   <canvas id="hdrcv" aria-hidden="true"></canvas>
   <div class="hwrap">
     <button type="button" class="install" id="install" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Installer l'appli</button>
-    <h1 class="logo">Wind <span>Slots&nbsp;!</span></h1>
-    <p class="tagline"><span class="mg">Wing, windsurf, kite :</span> trouve les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.</p>
+    <div class="modesw" role="radiogroup" aria-label="Mode">
+      <label><input type="radio" name="mode" value="wind"><span>Wind</span></label><label><input type="radio" name="mode" value="surf"><span>Surf</span></label>
+    </div>
+    <h1 class="logo"><b class="lw" id="lw">Wind</b> <span>Slots&nbsp;!</span></h1>
+    <p class="tagline" id="tagline"><span class="mg">Wing, windsurf, kite :</span> trouve les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.</p>
   </div>
 </header>
 <main>
@@ -500,6 +571,21 @@ header .hwrap{z-index:1}
       </button>
     </div>
     <div class="pbody" id="pbody"><div>
+    <div id="surfctl" hidden>
+      <div class="ctl swellc">
+        <div class="lbl"><span>Houle</span><output id="o-swell"></output></div>
+        <div class="dual" id="sdual"><span class="fill"></span>
+          <input type="range" id="hmin" min="0.3" max="4" step="0.1" aria-label="Houle minimale">
+          <input type="range" id="hmax" min="0.3" max="4" step="0.1" aria-label="Houle maximale">
+        </div>
+      </div>
+      <div class="ctl"><div class="lbl"><label for="pmin" title="Période minimale de la houle">Période</label><output id="o-pmin"></output></div><input type="range" id="pmin" min="5" max="16" step="1"></div>
+      <div class="ctl gustc"><div class="lbl"><label for="bft" title="Force maximale du vent (échelle de Beaufort)">Vent</label><output id="o-bft"></output></div><input type="range" id="bft" min="1" max="7" step="1"></div>
+      <div class="ctl tidec" role="radiogroup" aria-label="Direction du vent par rapport à la plage"><span class="tl0" title="Offshore = vent de terre, idéal pour le surf">Sens</span>
+        <div class="seg3"><label><input type="radio" name="offs" value="off"><span>Offshore</span></label><label><input type="radio" name="offs" value="side"><span>+ travers</span></label><label><input type="radio" name="offs" value="all"><span>Tous</span></label></div>
+      </div>
+    </div>
+    <div id="windctl">
     <div class="ctl">
       <div class="lbl"><span>Vent</span><output id="o-wind"></output></div>
       <div class="dual" id="dual">
@@ -512,14 +598,22 @@ header .hwrap{z-index:1}
       <div class="lbl"><label for="gmax" title="Rafales maximales">Rafales</label><output id="o-gmax"></output></div>
       <input type="range" id="gmax" min="8" max="50" step="1">
     </div>
+    </div>
     <div class="row2">
       <div class="ctl"><div class="lbl"><label for="dmin" title="Durée minimale d'un créneau">Durée</label><output id="o-dmin"></output></div><input type="range" id="dmin" min="1" max="6" step="1"></div>
       <div class="ctl"><div class="lbl"><label for="days">Jours</label><output id="o-days"></output></div><input type="range" id="days" min="1" max="7" step="1"></div>
     </div>
+    <div id="surftide" hidden>
+      <div class="ctl tidec" role="radiogroup" aria-label="Marée (hors Méditerranée)"><span class="tl0" title="Hors Méditerranée">Marée</span>
+        <div class="seg3 seg4"><label><input type="radio" name="stide" value="any"><span>Toutes</span></label><label><input type="radio" name="stide" value="high"><span>Haute</span></label><label><input type="radio" name="stide" value="mid"><span>Mi</span></label><label><input type="radio" name="stide" value="low"><span>Basse</span></label></div>
+      </div>
+    </div>
+    <div id="windsea">
     <p class="seanote">Pour les spots en mer uniquement (marée : hors Méditerranée) :</p>
     <div class="ctl wavec"><div class="lbl"><label for="wave" title="Hauteur maximale des vagues (spots en mer uniquement)">Vagues</label><output id="o-wave"></output></div><input type="range" id="wave" min="0.5" max="4.5" step="0.5"></div>
     <div class="ctl tidec" role="radiogroup" aria-label="Marée (spots en mer uniquement)"><span class="tl0" title="Spots en mer uniquement">Marée</span>
       <div class="seg3"><label><input type="radio" name="tide" value="any"><span>Toutes</span></label><label><input type="radio" name="tide" value="high"><span>Haute</span></label><label><input type="radio" name="tide" value="low"><span>Basse</span></label></div>
+    </div>
     </div>
     </div></div>
     <button id="go"><span>Chercher les créneaux</span></button>
@@ -530,7 +624,7 @@ header .hwrap{z-index:1}
   </section>
 </main>
 <footer class="credits">
-  <p><b>Wind Slots !</b> · prévisions indicatives : vérifie toujours les conditions sur place avant d'aller sur l'eau.</p>
+  <p><b>Ride Slots !</b> · prévisions indicatives : vérifie toujours les conditions sur place avant d'aller sur l'eau.</p>
   <p>Prévisions météo et marines : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, données sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a> (modèles Météo-France, ECMWF, DWD, Met Office).
   Vent en direct : © contributeurs du réseau <a href="https://openwindmap.org" target="_blank" rel="noopener">OpenWindMap</a>.
   Fonds de carte : Esri, Maxar, Earthstar Geographics et la communauté des utilisateurs SIG ; lieux © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (recherche de communes via Open-Meteo / GeoNames).</p>
@@ -542,12 +636,17 @@ header .hwrap{z-index:1}
   <p class="maphint">Zoome avec deux doigts (ou la molette) et fais glisser pour te déplacer.</p>
   <p class="mapinfo" id="mapinfo"></p>
 </dialog>
+<dialog id="facedlg" aria-labelledby="facet">
+  <div class="dhead"><h3 id="facet">Orientation de la plage</h3><button type="button" class="ghost close" id="faceclose" aria-label="Fermer">✕</button></div>
+  <p class="hint">Vers où regarde la plage, quand on est sur le sable face à la mer ? Ça sert à savoir si le vent est offshore (de terre) ou onshore (de mer).</p>
+  <div class="compass" id="compass"></div>
+</dialog>
 <dialog id="iosdlg" aria-labelledby="iost">
   <div class="dhead"><h3 id="iost">Installer sur iPhone</h3><button type="button" class="ghost close" id="iosclose" aria-label="Fermer">✕</button></div>
   <ol class="iossteps">
     <li>Touche le bouton <b>Partager</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M12 3l-4 4M12 3l4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> en bas de Safari.</li>
     <li>Fais défiler et choisis <b>« Sur l'écran d'accueil »</b>.</li>
-    <li>Touche <b>Ajouter</b> : l'icône Wind Slots apparaît avec tes autres applis.</li>
+    <li>Touche <b>Ajouter</b> : l'icône Ride Slots apparaît avec tes autres applis.</li>
   </ol>
 </dialog>
 <dialog id="spotdlg" aria-labelledby="dlgt">
@@ -668,33 +767,109 @@ const SPOT_DB = [
 const slug = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const BASE = SPOT_DB.map(([region, name, lat, lon]) => ({id: slug(name), name, region, lat, lon}));
 // Réglages par défaut à la première ouverture
+// Spots de surf : [région, nom, lat, lon, orientation de la plage = direction vers le large (degrés), coefficient d'abri (facultatif, 1 = exposé)]
+// Coordonnées et orientations approximatives.
+const SURF_DB = [
+  ["Pays basque","Hendaye",43.375,-1.775,340],
+  ["Pays basque","Guéthary",43.425,-1.612,315],
+  ["Pays basque","Bidart",43.437,-1.595,300],
+  ["Pays basque","Biarritz – Côte des Basques",43.478,-1.567,280],
+  ["Pays basque","Biarritz – Grande Plage",43.484,-1.560,305],
+  ["Pays basque","Anglet – Les Cavaliers",43.515,-1.535,300],
+  ["Landes","Capbreton",43.645,-1.452,270],
+  ["Landes","Hossegor – La Gravière",43.672,-1.445,270],
+  ["Landes","Seignosse – Les Estagnots",43.700,-1.441,275],
+  ["Landes","Vieux-Boucau",43.790,-1.410,280],
+  ["Landes","Moliets",43.852,-1.392,280],
+  ["Landes","Mimizan",44.215,-1.300,275],
+  ["Gironde","Biscarrosse Plage",44.450,-1.255,275],
+  ["Gironde","Cap Ferret – Plage de l'Horizon",44.660,-1.255,270],
+  ["Gironde","Le Porge Océan",44.893,-1.215,275],
+  ["Gironde","Lacanau Océan",44.995,-1.205,275],
+  ["Gironde","Carcans Plage",45.085,-1.190,275],
+  ["Gironde","Hourtin Plage",45.180,-1.170,280],
+  ["Gironde","Montalivet",45.375,-1.160,280],
+  ["Charente-Maritime","Royan – Pontaillac",45.628,-1.051,215,0.5],
+  ["Charente-Maritime","Saint-Palais-sur-Mer",45.640,-1.092,220,0.6],
+  ["Charente-Maritime","La Palmyre – Côte Sauvage",45.705,-1.235,265],
+  ["Charente-Maritime","Oléron – Vert Bois",45.876,-1.255,250],
+  ["Vendée","Les Sables-d'Olonne",46.490,-1.790,210],
+  ["Vendée","Bretignolles-sur-Mer",46.630,-1.880,250],
+  ["Vendée","Saint-Gilles-Croix-de-Vie",46.690,-1.950,250],
+  ["Bretagne","Quiberon – Côte sauvage",47.490,-3.150,260],
+  ["Bretagne","Guidel – Le Loch",47.760,-3.520,225],
+  ["Bretagne","La Torche",47.840,-4.350,260],
+  ["Bretagne","Crozon – La Palue",48.210,-4.550,270],
+  ["Normandie","Siouville",49.560,-1.850,270],
+  ["Normandie","Vauville",49.630,-1.850,270],
+  ["Normandie","Asnelles",49.340,-0.580,0],
+  ["Normandie","Saint-Aubin-sur-Mer",49.330,-0.390,0],
+  ["Normandie","Le Havre",49.490,0.095,270],
+  ["Normandie","Étretat",49.710,0.200,320],
+  ["Normandie","Pourville-sur-Mer",49.920,1.030,340],
+  ["Hauts-de-France","Berck-sur-Mer",50.405,1.555,270],
+  ["Hauts-de-France","Le Touquet",50.525,1.580,270],
+  ["Hauts-de-France","Hardelot",50.635,1.580,270],
+  ["Hauts-de-France","Le Portel",50.710,1.565,280],
+  ["Hauts-de-France","Wimereux",50.770,1.605,280],
+  ["Hauts-de-France","Wissant",50.890,1.660,320],
+  ["Hauts-de-France","Dunkerque – Malo-les-Bains",51.050,2.405,345]
+];
+const SURF_BASE = SURF_DB.map(([region, name, lat, lon, face, coef]) => ({id: slug(name), name, region, lat, lon, face, coef: coef ?? 1, sea: true}));
+const SURF_DEF = {favs: ["lacanau-ocean", "hossegor-la-graviere"], custom: [], faces: {}, coefs: {}};
 const DEF_CUSTOM = [
   {id: "geo-perpignan", name: "Perpignan", region: "Mes lieux ajoutés", lat: 42.699, lon: 2.895},
   {id: "geo-nancy",     name: "Nancy",     region: "Mes lieux ajoutés", lat: 48.692, lon: 6.184}
 ];
 const DEF_FAVS = ["etang-de-leucate", "geo-perpignan", "la-torche", "geo-nancy"];
-const DEF = {wmin:12, wmax:25, gmax:30, dmin:2, days:4, wave:4.5, tide:"any"};
+const DEF = {wmin:12, wmax:25, gmax:30, dmin:2, days:4, wave:4.5, tide:"any", hmin:0.8, hmax:2.5, pmin:8, bft:4, offs:"side", stide:"any", mode:"wind"};
 const KEY = "creneaux-vent-v1";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 // Tout est gardé dans le stockage local du navigateur : réglages, favoris, lieux ajoutés
-function load(){ try { return {...DEF, favs: [...DEF_FAVS], custom: DEF_CUSTOM.map(s => ({...s})), ...JSON.parse(localStorage.getItem(KEY) || "{}")}; } catch(e){ return {...DEF, favs: [...DEF_FAVS], custom: DEF_CUSTOM.map(s => ({...s}))}; } }
+function load(){
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){}
+  const s = {...DEF, favs: [...DEF_FAVS], custom: DEF_CUSTOM.map(x => ({...x})), ...saved};
+  s.surf = {...SURF_DEF, favs: [...SURF_DEF.favs], ...(saved.surf || {})};
+  return s;
+}
 function save(part){ try { localStorage.setItem(KEY, JSON.stringify({...load(), ...part})); } catch(e){} }
 let store = load();
-const allSpots = () => [...BASE, ...store.custom];
-const favSpots = () => store.favs.map(id => allSpots().find(s => s.id === id)).filter(Boolean);
+// Mode Wind ou Surf : chaque mode a sa liste de spots et ses favoris
+let MODE = store.mode === "surf" ? "surf" : "wind";
+const bucket = () => MODE === "surf" ? store.surf : store;
+const saveBucket = () => MODE === "surf" ? save({surf: store.surf}) : save({favs: store.favs, custom: store.custom});
+const allSpots = () => [...(MODE === "surf" ? SURF_BASE : BASE), ...bucket().custom];
+const favSpots = () => bucket().favs.map(id => allSpots().find(s => s.id === id)).filter(Boolean);
 function toggleFav(spot){
-  if (!allSpots().some(s => s.id === spot.id)) store.custom.push(spot);
-  const i = store.favs.indexOf(spot.id);
-  if (i >= 0) store.favs.splice(i, 1); else store.favs.push(spot.id);
+  const B = bucket();
+  if (!allSpots().some(s => s.id === spot.id)) B.custom.push(spot);
+  const i = B.favs.indexOf(spot.id);
+  if (i >= 0) B.favs.splice(i, 1); else B.favs.push(spot.id);
   // un lieu ajouté par recherche et retiré des favoris n'est plus gardé
-  store.custom = store.custom.filter(s => store.favs.includes(s.id));
-  save({favs: store.favs, custom: store.custom});
+  B.custom = B.custom.filter(s => B.favs.includes(s.id));
+  saveBucket();
   renderFavs(); renderList();
 }
+// Orientation de la plage (surf) : celle de la liste, ou celle réglée à la boussole
+// lieu ajouté par recherche : estimation selon la côte (Méditerranée face au sud, Manche face au nord, Atlantique face à l'ouest)
+const faceOf = spot => store.surf.faces[spot.id] ?? spot.face ?? guessFace(spot);
+// Coefficient d'abri : la houle du large est multipliée par ce facteur pour estimer la houle au spot
+const coefOf = spot => (store.surf.coefs || {})[spot.id] ?? spot.coef ?? 1;
+const COEFS = [1, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3];
+function guessFace(s){
+  if (isMed(s)) return 180;                          // Méditerranée : face au sud
+  if (s.lat > 50.95 && s.lon > 1.9) return 345;      // Dunkerque : face au nord
+  if (s.lat > 49.85 && s.lon < 1.9) return 280;      // Côte d'Opale, baie de Somme : face à l'ouest
+  if (s.lat > 49.25 && s.lon > -1.4) return 0;       // Calvados, Seine-Maritime : face au nord
+  return 270;                                        // Atlantique, Cotentin ouest : face à l'ouest
+}
 function read(){ return {wmin:+$("wmin").value, wmax:+$("wmax").value, gmax:+$("gmax").value, dmin:+$("dmin").value, days:+$("days").value,
-  wave:+$("wave").value, tide:(document.querySelector("input[name=tide]:checked") || {}).value || "any"}; }
+  wave:+$("wave").value, tide:(document.querySelector("input[name=tide]:checked") || {}).value || "any",
+  hmin:+$("hmin").value, hmax:+$("hmax").value, pmin:+$("pmin").value, bft:+$("bft").value,
+  offs:(document.querySelector("input[name=offs]:checked") || {}).value || "side",
+  stide:(document.querySelector("input[name=stide]:checked") || {}).value || "any"}; }
 const NOWAVE = 4.5; // curseur au maximum = pas de limite de vagues
 const TIDE = {any: "toutes", high: "haute", low: "basse"};
 
@@ -707,10 +882,41 @@ function labels(changed){
   set("o-dmin", "≥ " + s.dmin + " h");
   set("o-days", s.days + (s.days > 1 ? " jours" : " jour"));
   set("o-wave", s.wave >= NOWAVE ? "toutes" : "≤ " + String(s.wave).replace(".", ",") + " m");
-  for (const k of ["gmax","dmin","days","wave"]) $(k).style.setProperty("--p", pct($(k)) + "%");
-  const f = $("dual").querySelector(".fill"), a = pct($("wmin")), b = pct($("wmax"));
+  set("o-swell", `${fmt1(s.hmin)}–${fmt1(s.hmax)} m`);
+  set("o-pmin", "≥ " + s.pmin + " s");
+  set("o-bft", "≤ " + s.bft + " Bft");
+  for (const k of ["gmax","dmin","days","wave","pmin","bft"]) $(k).style.setProperty("--p", pct($(k)) + "%");
   // décalage pour aligner le remplissage sur le centre des poignées (20 px)
-  f.style.left = `calc(${a}% + ${10 - a * 0.2}px)`; f.style.width = `calc(${b - a}% - ${(b - a) * 0.2}px)`;
+  for (const [dl, lo, hi] of [["dual","wmin","wmax"],["sdual","hmin","hmax"]]) {
+    const f = $(dl).querySelector(".fill"), a = pct($(lo)), b = pct($(hi));
+    f.style.left = `calc(${a}% + ${10 - a * 0.2}px)`; f.style.width = `calc(${b - a}% - ${(b - a) * 0.2}px)`;
+  }
+}
+const DIR8 = [["NO",315],["N",0],["NE",45],["O",270],null,["E",90],["SO",225],["S",180],["SE",135]];
+let faceSpot = null;
+function initCoef(){
+  $("results").addEventListener("change", e => {
+    const sel = e.target.closest(".coef select"); if (!sel) return;
+    store.surf.coefs = store.surf.coefs || {};
+    store.surf.coefs[sel.dataset.spot] = +sel.value; save({surf: store.surf}); check();
+  });
+}
+function initFace(){
+  $("compass").innerHTML = DIR8.map(d => d ? `<button type="button" data-f="${d[1]}">${d[0]}</button>` : `<span class="mid">plage</span>`).join("");
+  $("compass").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || !faceSpot) return;
+    store.surf.faces[faceSpot.id] = +b.dataset.f; save({surf: store.surf});
+    $("facedlg").close(); check();
+  });
+  $("faceclose").addEventListener("click", () => $("facedlg").close());
+  $("results").addEventListener("click", e => {
+    const b = e.target.closest(".face"); if (!b) return;
+    faceSpot = allSpots().find(s => s.id === b.dataset.spot); if (!faceSpot) return;
+    const f = faceOf(faceSpot);
+    for (const x of $("compass").querySelectorAll("button")) x.classList.toggle("on", +x.dataset.f === f);
+    $("facet").textContent = "Orientation : " + faceSpot.name;
+    $("facedlg").showModal();
+  });
 }
 function setMin(on){
   const p = document.querySelector(".panel");
@@ -722,22 +928,56 @@ function setMin(on){
   for (const el of $("pbody").querySelectorAll("input")) el.tabIndex = on ? -1 : 0;
   if (on) {
     const s = read();
-    $("psum").innerHTML = `<b>${s.wmin}–${s.wmax} nds</b> · raf. ≤ ${s.gmax} · ≥ ${s.dmin} h · ${s.days} j${s.wave < NOWAVE ? " · vagues ≤ " + String(s.wave).replace(".", ",") + " m" : ""}${s.tide !== "any" ? " · marée " + TIDE[s.tide] : ""} · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
+    if (MODE === "surf") $("psum").innerHTML = `<b>${fmt1(s.hmin)}–${fmt1(s.hmax)} m</b> · ≥ ${s.pmin} s · ≤ ${s.bft} Bft ${OFFS[s.offs]} · ≥ ${s.dmin} h · ${s.days} j · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
+    else $("psum").innerHTML = `<b>${s.wmin}–${s.wmax} nds</b> · raf. ≤ ${s.gmax} · ≥ ${s.dmin} h · ${s.days} j${s.wave < NOWAVE ? " · vagues ≤ " + String(s.wave).replace(".", ",") + " m" : ""}${s.tide !== "any" ? " · marée " + TIDE[s.tide] : ""} · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
   }
   save({min: on});
 }
+const fmt1 = v => (+v).toFixed(1).replace(".", ",");
+const OFFS = {off: "offshore", side: "offshore/travers", all: "toutes directions"};
+function setMode(m, user){
+  MODE = m === "surf" ? "surf" : "wind";
+  store.mode = MODE; save({mode: MODE});
+  document.body.classList.toggle("mode-surf", MODE === "surf");
+  for (const r of document.querySelectorAll("input[name=mode]")) r.checked = r.value === MODE;
+  $("surfctl").hidden = $("surftide").hidden = MODE !== "surf";
+  $("windctl").hidden = $("windsea").hidden = MODE === "surf";
+  const lw = $("lw");
+  if (lw.textContent !== (MODE === "surf" ? "Surf" : "Wind")) {
+    lw.classList.remove("flip"); void lw.offsetWidth; lw.classList.add("flip");
+    setTimeout(() => { lw.textContent = MODE === "surf" ? "Surf" : "Wind"; }, user ? 250 : 0);
+  }
+  $("tagline").innerHTML = MODE === "surf"
+    ? `<span class="mg">Surf :</span> trouve les sessions où la houle, le vent et la marée sont réunis, sur tes spots favoris.`
+    : `<span class="mg">Wing, windsurf, kite :</span> trouve les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.`;
+  if (window.setBannerMode) setBannerMode(MODE);
+  renderFavs();
+  if (document.querySelector(".panel").classList.contains("min")) setMin(true);
+  if (user) {
+    $("results").innerHTML = `<p class="intro">Règle ta fourchette<br>puis lance <span>la recherche.</span></p>`;
+    if (favSpots().length) check();
+  }
+}
 function init(){
   const s = load();
-  for (const k of ["wmin","wmax","gmax","dmin","days","wave"]) $(k).value = s[k];
-  (document.querySelector(`input[name=tide][value="${s.tide}"]`) || document.querySelector("input[name=tide]")).checked = true;
-  for (const r of document.querySelectorAll("input[name=tide]")) r.addEventListener("change", () => save(read()));
+  for (const k of ["wmin","wmax","gmax","dmin","days","wave","hmin","hmax","pmin","bft"]) $(k).value = s[k];
+  for (const [name, val] of [["tide", s.tide], ["offs", s.offs], ["stide", s.stide]]) {
+    (document.querySelector(`input[name=${name}][value="${val}"]`) || document.querySelector(`input[name=${name}]`)).checked = true;
+    for (const r of document.querySelectorAll(`input[name=${name}]`)) r.addEventListener("change", () => save(read()));
+  }
   labels(false);
-  for (const k of ["wmin","wmax","gmax","dmin","days","wave"]) $(k).addEventListener("input", () => {
-    if (+$("wmin").value > +$("wmax").value) { if (k === "wmin") $("wmax").value = $("wmin").value; else $("wmin").value = $("wmax").value; }
-    // la poignée active passe au-dessus pour rester attrapable quand elles se touchent
-    if (k === "wmin" || k === "wmax") { $("wmin").style.zIndex = k === "wmin" ? 2 : 1; $("wmax").style.zIndex = k === "wmax" ? 2 : 1; }
+  for (const k of ["wmin","wmax","gmax","dmin","days","wave","hmin","hmax","pmin","bft"]) $(k).addEventListener("input", () => {
+    for (const [lo, hi] of [["wmin","wmax"],["hmin","hmax"]]) {
+      if (k !== lo && k !== hi) continue;
+      if (+$(lo).value > +$(hi).value) { if (k === lo) $(hi).value = $(lo).value; else $(lo).value = $(hi).value; }
+      // la poignée active passe au-dessus pour rester attrapable quand elles se touchent
+      $(lo).style.zIndex = k === lo ? 2 : 1; $(hi).style.zIndex = k === hi ? 2 : 1;
+    }
     labels(true); save(read());
   });
+  for (const r of document.querySelectorAll("input[name=mode]")) r.addEventListener("change", () => setMode(r.value, true));
+  setMode(MODE, false);
+  initFace(); initCoef();
   $("go").addEventListener("click", async () => {
     // Sur téléphone : comme une ancre, on descend jusqu'aux créneaux (les critères restent au-dessus)
     const mobile = matchMedia("(max-width:820px)").matches;
@@ -797,7 +1037,7 @@ function renderFavs(){
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 let geoHits = [];
 function row(s){
-  const on = store.favs.includes(s.id);
+  const on = bucket().favs.includes(s.id);
   return `<button type="button" class="srow${on ? " on" : ""}" data-id="${esc(s.id)}" aria-pressed="${on}">${STAR(on)}<span>${esc(s.name)}</span>${s.sub ? `<small>${esc(s.sub)}</small>` : ""}</button>`;
 }
 function renderList(){
@@ -808,8 +1048,22 @@ function renderList(){
   for (const s of list) (groups[s.region] = groups[s.region] || []).push(s);
   let html = Object.keys(groups).map(r => `<div class="grp">${esc(r)}</div>` + groups[r].map(row).join("")).join("");
   if (!list.length) html = `<p class="hint">Aucun spot de la liste ne correspond.</p>`;
-  if (q.length >= 2) html += `<div class="grp">Ailleurs en France</div>` + (geoHits.length ? geoHits.map(row).join("") : `<button type="button" class="geo" id="geobtn">Chercher « ${esc($("q").value.trim())} » parmi toutes les communes</button>`);
+  if (q.length >= 2) html += `<div class="grp">Ailleurs en France</div>` + (geoHits.length ? geoHits.map(row).join("") : `<button type="button" class="geo" id="geobtn">Chercher « ${esc($("q").value.trim())} » parmi ${MODE === "surf" ? "les communes de la côte" : "toutes les communes"}</button>`);
   $("spotlist").innerHTML = html;
+}
+// Surf : on ne garde que les communes en bord de mer (une case de houle à moins de 20 km), en une seule requête
+async function coastal(hits){
+  hits = hits.filter(g => !/^(Lacs?|Étangs?)(\s|$)/i.test(g.name));
+  if (!hits.length) return hits;
+  const u = "https://marine-api.open-meteo.com/v1/marine?" + new URLSearchParams({
+    latitude: hits.map(g => g.lat).join(","), longitude: hits.map(g => g.lon).join(","),
+    hourly: "wave_height", forecast_days: 1, cell_selection: "sea"});
+  const r = await fetchRetry(u, 3); if (!r.ok) return [];
+  let j = await r.json(); if (!Array.isArray(j)) j = [j];
+  return hits.filter((g, i) => {
+    const m = j[i]; if (!m || m.latitude == null || !m.hourly) return false;
+    return km(g.lat, g.lon, m.latitude, m.longitude) <= 20 && (m.hourly.wave_height || []).some(v => v != null);
+  });
 }
 async function geoSearch(){
   const q = $("q").value.trim();
@@ -818,7 +1072,8 @@ async function geoSearch(){
     const u = "https://geocoding-api.open-meteo.com/v1/search?" + new URLSearchParams({name: q, count: 8, language: "fr", countryCode: "FR"});
     const r = await (await fetchRetry(u, 3)).json();
     geoHits = (r.results || []).map(g => ({id: "geo-" + g.id, name: g.name, region: "Mes lieux ajoutés", sub: [g.admin2, g.admin1].filter(Boolean).join(", "), lat: +(+g.latitude).toFixed(3), lon: +(+g.longitude).toFixed(3)}));
-    if (!geoHits.length) { $("geobtn").textContent = "Aucune commune trouvée"; return; }
+    if (MODE === "surf" && geoHits.length) geoHits = await coastal(geoHits);
+    if (!geoHits.length) { $("geobtn").textContent = MODE === "surf" ? "Aucune commune sur la côte trouvée" : "Aucune commune trouvée"; return; }
   } catch(e) { $("geobtn").textContent = "Recherche impossible (connexion ?)"; return; }
   renderList();
 }
@@ -839,7 +1094,8 @@ function initSpots(){
 
 const DIRS = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
 const dirName = d => DIRS[Math.round(d / 22.5) % 16];
-const arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-opacity=".25"/><path d="M12 4 L16 17 L12 14 L8 17 Z" fill="var(--wind)" transform="rotate(${(d + 180) % 360} 12 12)"/></svg>`;
+// Flèche de vent : pastille jaune, flèche noire qui « pousse » doucement dans le sens où va le vent
+const arrow = d => `<svg class="warrow" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#FFE14D" stroke="#000" stroke-width="2"/><g transform="rotate(${(d + 180) % 360} 12 12)"><g class="aw"><path d="M12 3.5 L16.5 15.5 L12 12.8 L7.5 15.5 Z" fill="#000"/><path d="M12 15 L12 20" stroke="#000" stroke-width="2" stroke-linecap="round"/></g></g></svg>`;
 const hhmm = t => t.slice(11, 16).replace(":", "h");
 
 // Réessaie automatiquement en cas de limite de débit (429), d'erreur serveur (5xx) ou de coupure réseau :
@@ -1066,8 +1322,8 @@ function timeline(c){
 const toUtc = t => new Date(t).toISOString();
 const CAL_ICO = `<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 function calLinks(spot, c){
-  const title = `Session wing/windsurf – ${spot.name}`;
-  const desc = `Vent ${c.wlo}–${c.whi} nds (moy. ${c.wavg})` + (c.gmax != null ? `, rafales ${c.gmax} nds` : "") + `, direction ${dirName(c.dir)}. Prévision : ${CONF[c.conf].toLowerCase()}.`;
+  const title = `Session ${MODE === "surf" ? "surf" : "wing/windsurf"} – ${spot.name}`;
+  const desc = MODE === "surf" ? `Houle ${fmt1(c.shlo)}–${fmt1(c.shhi)} m, ${c.sp} s. Vent ${c.bfthi} Bft${c.sideBest ? " " + SIDE_LBL[c.sideBest].toLowerCase() : ""}. Prévision : ${CONF[c.conf].toLowerCase()}.` : `Vent ${c.wlo}–${c.whi} nds (moy. ${c.wavg})` + (c.gmax != null ? `, rafales ${c.gmax} nds` : "") + `, direction ${dirName(c.dir)}. Prévision : ${CONF[c.conf].toLowerCase()}.`;
   const loc = `${spot.name} (${spot.lat}, ${spot.lon})`;
   const s = toUtc(c.start), e = toUtc(c.end);
   const g = "https://calendar.google.com/calendar/render?" + new URLSearchParams({
@@ -1146,9 +1402,9 @@ function overview(results){
   }).join("");
   const rows = withSlots.map(({spot, slots}) => `<div class="ovn">${esc(spot.name)}</div><div class="ovr" style="--n:${n}">` + days.map(d =>
     `<div class="ovc">${slots.filter(c => c.day === d).map(c =>
-      `<button type="button" class="seg c${c.conf}" data-go="${slotId(spot, c)}" style="left:${pc(hr(c.start))}%;width:${Math.max(4, pc(hr(c.end) || 24) - pc(hr(c.start)))}%" title="${esc(spot.name)} · ${hhmm(c.start)}–${hhmm(c.end)} · ${c.wlo}–${c.whi} nds · ${CONF[c.conf]}"><span>${c.wavg}</span></button>`).join("")}</div>`).join("") + `</div>`).join("");
+      `<button type="button" class="seg c${c.conf}" data-go="${slotId(spot, c)}" style="left:${pc(hr(c.start))}%;width:${Math.max(4, pc(hr(c.end) || 24) - pc(hr(c.start)))}%" title="${esc(spot.name)} · ${hhmm(c.start)}–${hhmm(c.end)} · ${MODE === "surf" ? fmt1(c.shlo) + "–" + fmt1(c.shhi) + " m" : c.wlo + "–" + c.whi + " nds"} · ${CONF[c.conf]}"><span>${MODE === "surf" ? fmt1(c.shavg) : c.wavg}</span></button>`).join("")}</div>`).join("") + `</div>`).join("");
   return `<section class="ov card" aria-label="Vue d'ensemble des sessions possibles">
-    <div class="ovh"><h2>Sessions possibles</h2><small>Une case = une journée de 6h à 22h · chiffre = vent moyen (nds)</small></div>
+    <div class="ovh"><h2>Sessions possibles</h2><small>Une case = une journée de 6h à 22h · chiffre = ${MODE === "surf" ? "houle moyenne (m)" : "vent moyen (nds)"}</small></div>
     <p class="ovleg">Couleur = fiabilité de la prévision : <i style="--c:var(--cyan)"></i>fiable <i style="--c:var(--yel)"></i>probable <i style="--c:var(--far)"></i>à confirmer</p>
     <div class="ovr ovdays" style="--n:${n}">${head}</div>${rows}</section>`;
 }
@@ -1279,7 +1535,9 @@ function openMap(id){
   const dl = dayLabel(c.day);
   $("mapsub").textContent = `${dl.charAt(0).toUpperCase() + dl.slice(1)} · ${hhmm(c.start)} – ${hhmm(c.end)}`;
   const to = dirName((c.dir + 180) % 360);
-  $("mapinfo").innerHTML = `<b>${c.wlo}–${c.whi} nds</b> (moy. ${c.wavg}${c.gmax != null ? `, rafales ${c.gmax}` : ""}) · vent de <b>${dirName(c.dir)}</b>, il souffle vers ${to}`
+  if (MODE === "surf") $("mapinfo").innerHTML = `Houle <b>${fmt1(c.shlo)}–${fmt1(c.shhi)} m</b> · ${c.sp} s · vent <b>${c.bfthi} Bft</b> de ${dirName(c.dir)} ${sideTag(c)}`
+    + ` · <a href="https://www.openstreetmap.org/?mlat=${spot.lat}&mlon=${spot.lon}#map=13/${spot.lat}/${spot.lon}" target="_blank" rel="noopener">ouvrir la carte</a>`;
+  else $("mapinfo").innerHTML = `<b>${c.wlo}–${c.whi} nds</b> (moy. ${c.wavg}${c.gmax != null ? `, rafales ${c.gmax}` : ""}) · vent de <b>${dirName(c.dir)}</b>, il souffle vers ${to}`
     + ` · <a href="https://www.openstreetmap.org/?mlat=${spot.lat}&mlon=${spot.lon}#map=13/${spot.lat}/${spot.lon}" target="_blank" rel="noopener">ouvrir la carte</a>`;
   const box = $("bigmap");
   d.showModal();
@@ -1334,12 +1592,124 @@ function animateWind(cv, S, dir, w){
 }
 function closeMap(){ $("mapdlg").close(); }
 const SLOTREG = {};
+// ================= MODE SURF =================
+// Houle (Open-Meteo Marine) : houle primaire si disponible, sinon hauteur/période des vagues
+async function fetchSurfMarine(spot, days){
+  const u = new URL("https://marine-api.open-meteo.com/v1/marine");
+  u.search = new URLSearchParams({latitude: spot.lat, longitude: spot.lon,
+    hourly: "swell_wave_height,swell_wave_period,swell_wave_direction,wave_height,wave_period,wave_direction,sea_level_height_msl,sea_surface_temperature",
+    cell_selection: "sea", timezone: "Europe/Paris", forecast_days: days});
+  const r = await fetchRetry(u, 4);
+  if (!r.ok) throw new Error("houle indisponible (HTTP " + r.status + ")");
+  const j = await r.json(); if (!j.hourly) throw new Error("houle indisponible");
+  if (String(spot.id).startsWith("geo-") && j.latitude != null && km(spot.lat, spot.lon, j.latitude, j.longitude) > 25) throw new Error("pas de données de houle à proximité");
+  const idx = {}; j.hourly.time.forEach((t, i) => idx[t] = i);
+  return {h: j.hourly, idx};
+}
+// Échelle de Beaufort à partir des nœuds
+const BFT = [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64];
+const toBft = kn => { let b = 0; while (b < BFT.length && kn >= BFT[b]) b++; return b; };
+// Vent par rapport à la plage : la plage « regarde » vers face (le large).
+// Vent venant du large (dir ≈ face) = onshore ; venant de la terre (dir ≈ face + 180°) = offshore.
+function windSide(dir, face){
+  if (face == null || dir == null) return null;
+  const d = angDiff(dir, face);
+  return d >= 120 ? "off" : d > 60 ? "side" : "on";
+}
+const SIDE_LBL = {off: "Offshore", side: "Travers", on: "Onshore"};
+const SIDE_RANK = {off: 0, side: 1, on: 2};
+function tideState(H, i){
+  const lv = H.sea_level_height_msl; if (!lv || lv[i] == null) return null;
+  const win = lv.slice(Math.max(0, i - 6), i + 7).filter(v => v != null);
+  const mn = Math.min(...win), mx = Math.max(...win);
+  if (mx - mn < 0.3) return null;
+  const r = (lv[i] - mn) / (mx - mn);
+  return r >= 0.66 ? "high" : r <= 0.33 ? "low" : "mid";
+}
+function findSurfSlots(data, s, sea, spot){
+  const h = data.hourly, d = data.daily, out = [], face = faceOf(spot), med = isMed(spot), coef = coefOf(spot);
+  const dk = base => d[base] || d[base + "_best_match"] || d[base + "_meteofrance_seamless"] || [];
+  const rises = dk("sunrise"), sets = dk("sunset");
+  const sun = {}; d.time.forEach((day, i) => { if (rises[i] && sets[i]) sun[day] = [rises[i], sets[i]]; });
+  const M = sea.h, pickM = (a, b, i) => (M[a] && M[a][i] != null) ? M[a][i] : (M[b] ? M[b][i] : null);
+  let cur = null;
+  const close = () => { if (cur && cur.hours.length >= s.dmin) out.push(cur); cur = null; };
+  h.time.forEach((t, i) => {
+    const day = t.slice(0, 10), [rise, set] = sun[day] || [];
+    const j = sea.idx[t];
+    const w = pick(h, "wind_speed_10m", i), dir = pick(h, "wind_direction_10m", i), g = pick(h, "wind_gusts_10m", i);
+    const shRaw = j == null ? null : pickM("swell_wave_height", "wave_height", j);
+    const sh = shRaw == null ? null : shRaw * coef;
+    const sp = j == null ? null : pickM("swell_wave_period", "wave_period", j);
+    const sd = j == null ? null : pickM("swell_wave_direction", "wave_direction", j);
+    const side = windSide(dir, face), bft = w == null ? null : toBft(w);
+    const tide = med || j == null ? null : tideState(M, j);
+    const daylight = rise && t >= rise.slice(0, 13) + ":00" && t <= addMin(set, -30);
+    const good = daylight && sh != null && sh >= s.hmin && sh <= s.hmax && sp != null && sp >= s.pmin && bft != null && bft <= s.bft
+      && (s.offs === "all" || side == null || (s.offs === "off" ? side === "off" : side !== "on"))
+      && (s.stide === "any" || tide == null || tide === s.stide);
+    const hr = {t, w, g, dir, sh, sp, sd, side, bft, tide,
+      tp: pick(h, "temperature_2m", i), wc: pick(h, "weather_code", i), at: pick(h, "apparent_temperature", i), cp: pick(h, "cape", i)};
+    if (good && cur && cur.day === day && cur.next === i) { cur.hours.push(hr); cur.next = i + 1; }
+    else { close(); if (good) cur = {day, next: i + 1, hours: [hr]}; }
+  });
+  close();
+  const today = h.time[0].slice(0, 10);
+  const circ = a => { let x = 0, y = 0; a.forEach(v => { if (v != null) { x += Math.sin(v * Math.PI / 180); y += Math.cos(v * Math.PI / 180); } }); return (Math.atan2(x, y) * 180 / Math.PI + 360) % 360; };
+  const avg = a => a.reduce((p, q) => p + q, 0) / a.length;
+  return out.map(c => {
+    const H_ = c.hours, ws = H_.map(x => x.w), shs = H_.map(x => x.sh);
+    const off = Math.round((new Date(c.day) - new Date(today)) / 864e5);
+    const sides = H_.map(x => x.side).filter(Boolean);
+    const worst = sides.length ? sides.reduce((a, b) => SIDE_RANK[b] > SIDE_RANK[a] ? b : a) : null;
+    const best = sides.length ? sides.reduce((a, b) => SIDE_RANK[b] < SIDE_RANK[a] ? b : a) : null;
+    const gs = H_.map(x => x.g).filter(x => x != null);
+    return {day: c.day, start: H_[0].t, end: addMin(H_.at(-1).t, 60), len: H_.length, rise: sun[c.day][0], set: sun[c.day][1],
+      shlo: Math.min(...shs), shhi: Math.max(...shs), shavg: avg(shs), sp: Math.round(avg(H_.map(x => x.sp))), sd: circ(H_.map(x => x.sd)),
+      wlo: Math.round(Math.min(...ws)), whi: Math.round(Math.max(...ws)), wavg: Math.round(avg(ws)), gmax: gs.length ? Math.round(Math.max(...gs)) : null,
+      bftlo: Math.min(...H_.map(x => x.bft)), bfthi: Math.max(...H_.map(x => x.bft)), dir: circ(H_.map(x => x.dir)),
+      side: best === worst ? best : best && worst ? best + "-" + worst : null, sideBest: best, sideWorst: worst,
+      face: faceOf(spot), coef, src: "Météo-France + houle Open-Meteo",
+      ...weather(H_), ...confidence(off, null)};
+  });
+}
+function sideTag(c){
+  if (!c.sideBest) return `<span class="offt side" title="Orientation de la plage inconnue">?</span>`;
+  const a = c.sideBest, b = c.sideWorst;
+  return a === b ? `<span class="offt ${a}">${SIDE_LBL[a]}</span>` : `<span class="offt ${a}">${SIDE_LBL[a]}</span><span class="offt ${b}">${SIDE_LBL[b]}</span>`;
+}
+function swellGauge(c){
+  const pc = v => Math.max(0, Math.min(100, v / 4 * 100));
+  const ticks = [0, 1, 2, 3, 4].map(v => `<em style="left:${pc(v)}%">${v}</em>`).join("");
+  return `<div class="gauge" title="Hauteur de houle du créneau, en mètres"><u style="left:${pc(c.shlo)}%;width:${Math.max(2, pc(c.shhi) - pc(c.shlo))}%"></u>${ticks}<em class="unit">m</em></div>`;
+}
+function surfSlotHTML(spot, c){
+  const bft = c.bftlo === c.bfthi ? `${c.bfthi} Bft` : `${c.bftlo}–${c.bfthi} Bft`;
+  return `<div class="time">${hhmm(c.start)} – ${hhmm(c.end)}</div>
+    <div class="vals swell"><b>${fmt1(c.shlo)}–${fmt1(c.shhi)} m</b> · ${c.sp} s · houle de ${dirName(c.sd)} <small class="hnote">${c.coef === 1 ? "au large" : "estimée au spot (abri ×" + String(c.coef).replace(".", ",") + ")"}</small>${swellGauge(c)}</div>
+    ${timeline(c)}
+    <div class="side">${wxBadge(c)}<div class="dir">${arrow(c.dir)}${dirName(c.dir)}</div></div>
+    <div class="sea surfwind"><span>Vent <b>${bft}</b> (${c.wlo === c.whi ? c.wlo : c.wlo + "–" + c.whi} nds) ${sideTag(c)}</span></div>
+    ${seaLine(c)}
+    <div class="tag"><span>${c.len} h · <b class="cf">${CONF[c.conf]}</b> ${stormTag(c)}</span>${calLinks(spot, c)}</div>`;
+}
+
+function faceBtn(spot){
+  const f = faceOf(spot);
+  return f == null ? `<button type="button" class="face warn" data-spot="${esc(spot.id)}">Régler l'orientation de la plage</button>`
+    : `<button type="button" class="face mini" data-spot="${esc(spot.id)}" title="Plage orientée ${dirName(f)} : toucher pour modifier" aria-label="Orientation de la plage : ${dirName(f)}, modifier"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5l2.6 7H9.4z" fill="#FF3D7F"/><path d="M12 19l-2.6-7h5.2z" fill="currentColor"/></svg></button>`;
+}
+function coefSel(spot){
+  const k = coefOf(spot);
+  return `<label class="coef" title="La houle des prévisions est celle du large. Sur un spot abrité, elle est plus petite : ajuste ce coefficient selon ce que tu observes.">Abri du spot
+    <select data-spot="${esc(spot.id)}">${COEFS.map(v => `<option value="${v}"${v === k ? " selected" : ""}>${v === 1 ? "exposé (×1)" : "×" + String(v).replace(".", ",")}</option>`).join("")}</select></label>`;
+}
 function render(all, fresh){
   // on n'affiche que les spots avec au moins un créneau (ou une erreur à signaler)
   const results = all.filter(r => r.error || (r.slots && r.slots.length));
   const none = all.filter(r => !r.error && r.slots && !r.slots.length).map(r => r.spot.name);
   const foot = none.length ? `<p class="none">Aucun créneau pour : ${none.map(esc).join(", ")}.</p>` : "";
-  if (!results.length) { $("results").innerHTML = `<p class="intro">Pas de créneau <span>pour l'instant.</span></p><p class="none">Aucun spot favori n'a de vent dans ta fourchette sur la période. Élargis la fourchette ou ajoute des jours.</p>`; return; }
+  if (!results.length) { $("results").innerHTML = `<p class="intro">Pas de créneau <span>pour l'instant.</span></p><p class="none">${MODE === "surf" ? "Aucun spot favori n'a de houle et de vent dans tes critères" : "Aucun spot favori n'a de vent dans ta fourchette"} sur la période. Élargis la fourchette ou ajoute des jours.</p>`; return; }
   $("results").innerHTML = overview(results) + foot + results.map(({spot, slots, error}) => {
     let body;
     if (error) body = `<p class="empty err">Prévisions indisponibles (${esc(error)}).</p>`;
@@ -1351,15 +1721,15 @@ function render(all, fresh){
         last = c.day;
         const isNew = fresh.has(spot.id + c.start);
         return head + `${(SLOTREG[slotId(spot, c)] = {spot, c}, "")}<div class="slot c${c.conf}" id="${slotId(spot, c)}" tabindex="0" data-spot="${spot.id}" data-dir="${Math.round(c.dir)}" data-w="${c.wavg}">
-          <div class="time">${hhmm(c.start)} – ${hhmm(c.end)}${isNew ? '<span class="new">nouveau</span>' : ""}</div>
+          ${MODE === "surf" ? surfSlotHTML(spot, c) + "</div>" : `<div class="time">${hhmm(c.start)} – ${hhmm(c.end)}${isNew ? '<span class="new">nouveau</span>' : ""}</div>
           <div class="vals"><b>${c.wlo}–${c.whi} nds</b> · moy. ${c.wavg}${c.gmax != null ? ` · <span class="gust">rafales ${c.gmax}</span>` : ""}${gauge(c)}</div>
           ${timeline(c)}
           <div class="side">${wxBadge(c)}<div class="dir">${arrow(c.dir)}${dirName(c.dir)}</div></div>
           ${seaLine(c)}
-          <div class="tag"><span>${c.len} h · <span class="src" title="Modèle utilisé pour trouver ce créneau">${esc(c.src)}</span> · <b class="cf">${CONF[c.conf]}</b>${agText(c)} ${stormTag(c)}</span>${calLinks(spot, c)}</div></div>`;
+          <div class="tag"><span>${c.len} h · <span class="src" title="Modèle utilisé pour trouver ce créneau">${esc(c.src)}</span> · <b class="cf">${CONF[c.conf]}</b>${agText(c)} ${stormTag(c)}</span>${calLinks(spot, c)}</div></div>`}`;
       }).join("");
     }
-    return `<div class="spot card"><div class="spothead">${mapThumb(spot)}<div><h2><span class="sname"><span class="ini">${esc(spot.name.charAt(0))}</span>${esc(spot.name.slice(1))}</span> <small>${slots ? slots.length : 0} créneau${slots && slots.length > 1 ? "x" : ""}</small></h2>${liveLine(spot)}</div></div>${body}</div>`;
+    return `<div class="spot card"><div class="spothead">${mapThumb(spot)}<div><h2><span class="sname"><span class="ini">${esc(spot.name.charAt(0))}</span>${esc(spot.name.slice(1))}</span> <small>${slots ? slots.length : 0} créneau${slots && slots.length > 1 ? "x" : ""}</small></h2>${liveLine(spot)}${MODE === "surf" ? coefSel(spot) : ""}</div></div>${body}</div>`;
   }).join("");
 }
 
@@ -1377,6 +1747,12 @@ async function check(){
   }
   const liveP = fetchLive();
   const results = await pool(spots, 3, async spot => {
+    if (MODE === "surf") try {
+      const [data, sea] = await Promise.all([fetchSpot(spot, s.days), fetchSurfMarine(spot, s.days)]);
+      const slots = findSurfSlots(data, s, sea, spot);
+      for (const c of slots) { c.sea = seaFor(sea, c); if (c.sea) { c.sea.hs = null; c.sea.tp = null; if (isMed(spot)) { c.sea.tide = null; c.sea.ext = []; } } }
+      return {spot, slots};
+    } catch(e){ return {spot, slots: null, error: e.message}; }
     try {
       const [data, mdl, sea] = await Promise.all([fetchSpot(spot, s.days), fetchModels(spot, s.days), fetchMarine(spot, s.days)]);
       const med = isMed(spot);
@@ -1413,46 +1789,66 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
 
 
 // ---------- Bandeau animé (parallaxe pixel art) ----------
-// Calques : ciel + soleil (fixe), palmiers (défilent lentement), traits d'eau (défilent vite), riders (bougent un peu).
+// Calques communs : ciel + soleil (fixe), palmiers (lents), traits d'eau (rapides).
+// Wind : windsurfer + wingfoiler. Surf : chemin de terre qui défile + voiture aux roues qui tournent.
+// Toucher le windsurfer (Wind) ou la voiture (Surf) les fait sauter.
 (() => {
-  const SRC = {sky: "data:image/png;base64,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", shore: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABuCAYAAABWQcpYAAAEUklEQVR4Xu3dPZPdNBQG4ITZClpqKoq09Pn59LQUVNS0UDGTjMOI8Wgl68i2/HWfp9nM7rUty9brI927mw8fAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAo+/jEjvnh+5+/RM7r73/+eOT5AzGPCYBo6NUIQ3g93z3hlFvh98uPb99OM30tmfbR2g/wLLcOwDy0piquVMn9+ufvH6fwm77ml2++zfRvIQivY9MUuBQWtRDZc4qZjpuONd93/rPpUpaOPW/7nm0D7mNVAG6pkkaGTTT8ctN2I9sFXFN3AC6F3zTN/O2vf///umTvwMlDbB6Gka4XgvcRfQDvfY/xPKFwmOQ3XW2qO19rq20z33bETdobflxfNPRqRtxn3F8zAGvrbbX1v1KXHLneJvzWiQbMGUHSatuZMw/urRmAS4GWBkNP6Iyeava0hfeVfY/RYRiddUzt+PzTpy/Tu/ylbfIZzOh2cx/dAZgCrPVUTmrvwI64Ce8efke/q146XnJmVRWZdbSWUY6cdXBfXQG4NGAiRoTe3F0DcEu/runTaGWV1nOXqqpWEO1pPnvoudajZx3cVzgAW4P0zIphPsXJp+URa0JkL0dWYZHKqlW5L/18pDzEegIw3R9nXmeuqRmAS0//fDBM6zDTx2By81AaVTG0AjrqqEHSW4XNQ37e7/mSRG/781Cc9h3Zx5lVVW/4QU01AGvVQj4Q88FSGlDRQbVFKwDPrlCTWr/W1v9KfbLX+lZvVXX0GmWNAGQvzQowV6sISwN8vu3IiiFSTaV3CksVagrordXUWvmA7hnge/Xr0jFbD5clkWqyR0/fQEtXAEYDonaT7jVY87BNSut/SxXqtN1e1dRavVVYyR79unTNaud2RlVdayes0fXXYLY+zbdun5vvr/SZxNLxaq+br00eaY8+2bqPUqhM32s9HNJf2Zmq6qW+Tn27pZKcP6y2ni+slg+MmujrtpofJzrAltoW3ccIS+0aKe/D1AfzvkivKfVP3u6l125xVv/wXF0V4NVFK4PSVDmJ7uOppvNPfXClqtrUlxGGBeBSyPDeWQO8ddy0vrj2wXDW0gJEdAVga7AcbUt7BHRMNPhU1dxRVwDyLFseIEe6Szu5n6EBuFQVXMFV2meAwzmGBiCv5SoPFIgKB+DVqpSrtQe4n3AArqUqWHZWkJ913F53aSf3NDwAr05A70t/cicvH4DA6xKAwMt6u+OZ57+jWjqH6Ad4gdfVDMD8l99Lvww/MmxKx4vItxvZRsar3QeuK1u8C8A1gbPnzbnm+BEC8R5GXX8oeRt5w0Wqx7Psed5r96V6+c/a/oOtwv+/L+MdFYhrAqe3bUuf31tz/JredsH8oSsAL2yvwb1n4OQibTz7+JAbeU8CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMBXUfWdWwaaS8MAAAAASUVORK5CYII=", water: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABuCAYAAABWQcpYAAAFT0lEQVR4Xu3dzXHcNhgGYKuOHFxJ+vAhffggz8SZcTrxIX2kEh9ShzKUDZvLBUj88mf1PDePaGqJJYmXHwDq3TsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICH8jQ/mpff/3yZ//vp379ufp7j+Y+Xm33M/f316W5/pdtv+m/x+3+7/50py+MP9miHoUKbFLTFT/P2rPn/HfX8fnYzov2W53hw8PcDwIX8SmSxXmXqURK9zfPHd9FEF8x765oEtXSzv38+//pxTq+X6jFjcva3l4I02z1JvyWpc39h2caxJxoAuITiGl+O0FOO7iFTNaFJj9Q5F37Xp/ez9LnQ7XgzEwllWs+XpqcQXuV8B9M24Snv5cP36636elYvBYiL1/g26mCxu3j1HbrUVl3ske/4P45tqr8G3VLnlq12L3DGemXqM+3WvtxaqduH8//Lt/unsd3uQwBXl64BtswdK7R7otwzJXZMTiVy6rDRdg8j7JWj4b1H/0c46jPGUmYqYc633TuF9pgPDMDJDRkFnjtbb5KTjCbhc9fWFHJGu64oezXGnil76aDU3VtLUo2lzclrmjywfdaui0nt9QZAoe0a4CRSD8pOAhly0tLdHKzKGlVMS08LtXqOPC+vodR81dZ6Yq8E1/PYAahQXwPMrCOk7vST+TyeXs/+rbW7y0rV3BYJ/s22z8W1jgrnPGV1k3lvSClNh85pgApPZxiljY7MNo4inuG4DnXR9cTRc2FvJW3XeJ5GjdjnaCVttpeNdzGupWKAh1dcA+yxaiPrvWqZNa2l0vrBacyON6x1bB2xy5Zo6+Y3cZyYulG51jokACdymwALR2+yklxCKqlNdks+S4XH36qk/XrXxnok+RKr62Bn7R5S59zWDIGSNba8LbFz49B7DMBZZNUAY2kh2OqdeypJTFdhFcoPazXfpZpVQAU15W7fSe7IaO52V7Hzk1RMz5VqAA/pNQHezZmb/9W1SU2PO9hyRGrvmlZUQcrI8YiJN0eP3rt3253i/BqsR7sDcBF3NcDUCorWHnXEaEzrZ8rV7bNfcYb/yaVSS7Bnjfo0Oj+JBKnrYNI6c6Nb3RWAPFmjwKN0S3BnG0XLTHo/VyMsa67BWu0183c8qrXE8OjzAq9Qj0ytGlldgXO26xjgke2eAGO9V3BkvaZbGj3KxpsvHsnmm35GzEML+5yl8lTKGW6txpfz9NBJLM1tfjcV1tI+AJXaE6Dn9iJZCXjQKF5Kj167uu7WI7m+8XpordLZDaXbN0l9p5PKecmxxArwZlUnwNM+lxckip51v5xZ9KltJvP6Z2qUr/cbYYYr+C5a9UixPfQ8p86sOvEDcA7VCXDuyDQY64mC1tnpe9rtOAbXy0oTUOn2tXLT9zCJNLzX8edaOw+7XVepc3BSWd8DoFBWAhzdS63NbK+pNazVynZLAitJKzUa1TLKVtNOZzXiWEbsk/s3SU2OnM8LQKb7BDi4RpQjZ0Q15QrrJHOMOI4uI6WN9ZtlEvvy7XOyOS6fJBJ1v1FarptLOsG9CuCykjXAVD1qMnx0deOvhE1q0kGPHvLQduF01s6HYO16qalJp2rIryJrlkeq+fwtelzDAExB6kytkBpt7lK7OtCR8ySzxd6gkqixPH/8vteQbFYTSaZpH5/e39YDQ32wJu1TbyvVDn8C7MTIP8CKMQmw4+hXj3RxI5FqWmagJxNqQzv0qK106QELakqHvR+vxuI8ePnwK31KnG/H//4FpgBSoTbKAAAAAElFTkSuQmCC", ws: "data:image/png;base64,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", wf: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACoAAAAoCAYAAACIC2hQAAAFjklEQVR4Xu2Xa4xUZxnHf++5zM6F2Z2dnWHLbkFYYLe0gFDU1BAgSALrFy1WAmlKaAJNL2lTQhsTiWn9oB+8RI3RNGKMRkQ/IGhICBLRKtSUBCilpG0WupRbu3QvM7szOzM7l3Oe5p0BCizLnhmZqLG/5Hw6Oc/7f//v8zznfeB/BPXfoFNE5JoOpdRtNRnVCI35Z0qseV45aKyp63rwarlSEjlTrDxJEdkArAXOA5eKRRkufiL8GlY1iziz52KeO1v+RG6/8QnRrh0EbGDjoMupApgKBgRKjoAy+XMRCFpEWmFHRuSJIBM6PI6W+IKbnIs1zJCpLQulJdIlwUC7xJvvv6OzvQVHvici39DHe3G8UzcisqoSa0SEIZHf6d1dTQtPORpe97ywYCG8tBk79gC242CYBkpZlJw8/YmecXFECrIBm9PAOxPkXfbCOjGaKp9KyiEwY8/1OHa/yPI4HKLiqiehmkB0roTwYeCQzhbJjelzygNZfFaAQqn/eiwpFGSTbfPbXW/ColaY31Z+l37/ETFbLHzJHGbchwr+ceL1L4g8PgN+7VVoPPqAlIp5SqUCfn+gLPKRFV2sWdFZ3sDevxxn37/ewnXT5UW1k1/HZjB7iqf/sIX1CwqMzpyDURJC7X/ybMytTFr1A4m3VTL9nnIRLMNgLF9i2Wens/Gri8hlM3Q/1IlSbjlu9t0eeRGbPcMOl1/+Pb/41VlWf7uBcOte9e+I1EwqVBNp7BDL9FF0CvogSKZzFMaKbFr7EB8lRnGcAhu+tFiOnT7GW4B16Cjnfvh9Xn19RP31wLHrLm5cs7LmluapPQ2nzilDNUlDQwMKlyl+P75G3TsMEqksz61bzU9fehgicxhyoSQQBEL3dMjPn/myrgbCzVPoXjqXnQdfraYj1oZtxQSrWbCiEglNk3hzq/xo60Zx3/yNrF0xX17bs1u26nYyIvL4gf3yzx3b5G+vfFOWLrxfViz5nMyaNrtmR6tO7unmdOn+4jxy8TyLZ93Ltm1fg8EUu3a/Rq6xjcee3U5H0E/ft34G331O+wpkql7nVqoO0N20SA48/BQ8GeTK3l62HN1P0Aqy+x+Hq45VDZ5y9EYyRpHLp8/Tuj3Ixb4rHOw5Q4lUXUV6rvobOZJ8W72SOImNzRdmzOYHnauqMaZmPLWnW4mYfjBNcFwG8tmaF6+GmoT25dNkCzkQl45AE01WtOZq9kpNQn98+e/qjdQH+n/J5vbPsyTc6nW9mqlKqFJBCfnaxFBhKSE4+nbpOEQjS1FmXAJ2q5hmU13c9VytQX+H+Kww05qXYZoBfApyYx/oawglLGy7BaUMxgoD9Pbt9BzXK57bU2fbegwjQDp3gaH0KVAW/SPHwc2A8nNvy0qi4fn4fTF8VlwKpYG7KtaT0HCgS/KlLKbh4Dg5+oePaCM+ESJZEqPvSiR0H45bwDQavBrlGU85ms71qGT6JCJjhALtzG57lGhj5025mB07pxKZU4T8U2mLLce2Q3fM1RsnTy94clRzJXlYmUyVcGAW+UyEROqjcfEHkyl8aoyRbJZiMTPuvZexeCImzSPHcSRTdBgcGGTTYy8Qb3qQX+56hugUfZHT6EuzAZk0yUsD2FaoPEdFGm0uxaeRcFxMo3JwXXZlCq1mBLrGpEInOiI9tPVdTVQHGAXCV2XrM9dH9Z0BOKnHYqMyGify8JPPwNYqZjXPQjWbUyJig2WAq1UFYOeHkG+/Ohz2FuQruVH2zY9OuvH/OInjvXVp9NfwVPVeOGPq7Ksfd02o7VYm0Xpx14TWm/9HofUteE+OTtRLb6auRX97G7Sw2/09zp4dFn2VGxkZpqUlxtBQf1mr7t+6lip93NXfY5o2rltiyZKZ9bX6Tpw4cUF6ehL1tfBTPqXCx5xOOp9CzgbFAAAAAElFTkSuQmCC"};
+  const SRC = {sky: "data:image/png;base64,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", shore: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABuCAYAAABWQcpYAAAEUklEQVR4Xu3dPZPdNBQG4ITZClpqKoq09Pn59LQUVNS0UDGTjMOI8Wgl68i2/HWfp9nM7rUty9brI927mw8fAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAo+/jEjvnh+5+/RM7r73/+eOT5AzGPCYBo6NUIQ3g93z3hlFvh98uPb99OM30tmfbR2g/wLLcOwDy0piquVMn9+ufvH6fwm77ml2++zfRvIQivY9MUuBQWtRDZc4qZjpuONd93/rPpUpaOPW/7nm0D7mNVAG6pkkaGTTT8ctN2I9sFXFN3AC6F3zTN/O2vf///umTvwMlDbB6Gka4XgvcRfQDvfY/xPKFwmOQ3XW2qO19rq20z33bETdobflxfNPRqRtxn3F8zAGvrbbX1v1KXHLneJvzWiQbMGUHSatuZMw/urRmAS4GWBkNP6Iyeava0hfeVfY/RYRiddUzt+PzTpy/Tu/ylbfIZzOh2cx/dAZgCrPVUTmrvwI64Ce8efke/q146XnJmVRWZdbSWUY6cdXBfXQG4NGAiRoTe3F0DcEu/runTaGWV1nOXqqpWEO1pPnvoudajZx3cVzgAW4P0zIphPsXJp+URa0JkL0dWYZHKqlW5L/18pDzEegIw3R9nXmeuqRmAS0//fDBM6zDTx2By81AaVTG0AjrqqEHSW4XNQ37e7/mSRG/781Cc9h3Zx5lVVW/4QU01AGvVQj4Q88FSGlDRQbVFKwDPrlCTWr/W1v9KfbLX+lZvVXX0GmWNAGQvzQowV6sISwN8vu3IiiFSTaV3CksVagrordXUWvmA7hnge/Xr0jFbD5clkWqyR0/fQEtXAEYDonaT7jVY87BNSut/SxXqtN1e1dRavVVYyR79unTNaud2RlVdayes0fXXYLY+zbdun5vvr/SZxNLxaq+br00eaY8+2bqPUqhM32s9HNJf2Zmq6qW+Tn27pZKcP6y2ni+slg+MmujrtpofJzrAltoW3ccIS+0aKe/D1AfzvkivKfVP3u6l125xVv/wXF0V4NVFK4PSVDmJ7uOppvNPfXClqtrUlxGGBeBSyPDeWQO8ddy0vrj2wXDW0gJEdAVga7AcbUt7BHRMNPhU1dxRVwDyLFseIEe6Szu5n6EBuFQVXMFV2meAwzmGBiCv5SoPFIgKB+DVqpSrtQe4n3AArqUqWHZWkJ913F53aSf3NDwAr05A70t/cicvH4DA6xKAwMt6u+OZ57+jWjqH6Ad4gdfVDMD8l99Lvww/MmxKx4vItxvZRsar3QeuK1u8C8A1gbPnzbnm+BEC8R5GXX8oeRt5w0Wqx7Psed5r96V6+c/a/oOtwv+/L+MdFYhrAqe3bUuf31tz/JredsH8oSsAL2yvwb1n4OQibTz7+JAbeU8CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMBXUfWdWwaaS8MAAAAASUVORK5CYII=", water: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABuCAYAAABWQcpYAAAFT0lEQVR4Xu3dzXHcNhgGYKuOHFxJ+vAhffggz8SZcTrxIX2kEh9ShzKUDZvLBUj88mf1PDePaGqJJYmXHwDq3TsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICH8jQ/mpff/3yZ//vp379ufp7j+Y+Xm33M/f316W5/pdtv+m/x+3+7/50py+MP9miHoUKbFLTFT/P2rPn/HfX8fnYzov2W53hw8PcDwIX8SmSxXmXqURK9zfPHd9FEF8x765oEtXSzv38+//pxTq+X6jFjcva3l4I02z1JvyWpc39h2caxJxoAuITiGl+O0FOO7iFTNaFJj9Q5F37Xp/ez9LnQ7XgzEwllWs+XpqcQXuV8B9M24Snv5cP36636elYvBYiL1/g26mCxu3j1HbrUVl3ske/4P45tqr8G3VLnlq12L3DGemXqM+3WvtxaqduH8//Lt/unsd3uQwBXl64BtswdK7R7otwzJXZMTiVy6rDRdg8j7JWj4b1H/0c46jPGUmYqYc633TuF9pgPDMDJDRkFnjtbb5KTjCbhc9fWFHJGu64oezXGnil76aDU3VtLUo2lzclrmjywfdaui0nt9QZAoe0a4CRSD8pOAhly0tLdHKzKGlVMS08LtXqOPC+vodR81dZ6Yq8E1/PYAahQXwPMrCOk7vST+TyeXs/+rbW7y0rV3BYJ/s22z8W1jgrnPGV1k3lvSClNh85pgApPZxiljY7MNo4inuG4DnXR9cTRc2FvJW3XeJ5GjdjnaCVttpeNdzGupWKAh1dcA+yxaiPrvWqZNa2l0vrBacyON6x1bB2xy5Zo6+Y3cZyYulG51jokACdymwALR2+yklxCKqlNdks+S4XH36qk/XrXxnok+RKr62Bn7R5S59zWDIGSNba8LbFz49B7DMBZZNUAY2kh2OqdeypJTFdhFcoPazXfpZpVQAU15W7fSe7IaO52V7Hzk1RMz5VqAA/pNQHezZmb/9W1SU2PO9hyRGrvmlZUQcrI8YiJN0eP3rt3253i/BqsR7sDcBF3NcDUCorWHnXEaEzrZ8rV7bNfcYb/yaVSS7Bnjfo0Oj+JBKnrYNI6c6Nb3RWAPFmjwKN0S3BnG0XLTHo/VyMsa67BWu0183c8qrXE8OjzAq9Qj0ytGlldgXO26xjgke2eAGO9V3BkvaZbGj3KxpsvHsnmm35GzEML+5yl8lTKGW6txpfz9NBJLM1tfjcV1tI+AJXaE6Dn9iJZCXjQKF5Kj167uu7WI7m+8XpordLZDaXbN0l9p5PKecmxxArwZlUnwNM+lxckip51v5xZ9KltJvP6Z2qUr/cbYYYr+C5a9UixPfQ8p86sOvEDcA7VCXDuyDQY64mC1tnpe9rtOAbXy0oTUOn2tXLT9zCJNLzX8edaOw+7XVepc3BSWd8DoFBWAhzdS63NbK+pNazVynZLAitJKzUa1TLKVtNOZzXiWEbsk/s3SU2OnM8LQKb7BDi4RpQjZ0Q15QrrJHOMOI4uI6WN9ZtlEvvy7XOyOS6fJBJ1v1FarptLOsG9CuCykjXAVD1qMnx0deOvhE1q0kGPHvLQduF01s6HYO16qalJp2rIryJrlkeq+fwtelzDAExB6kytkBpt7lK7OtCR8ySzxd6gkqixPH/8vteQbFYTSaZpH5/e39YDQ32wJu1TbyvVDn8C7MTIP8CKMQmw4+hXj3RxI5FqWmagJxNqQzv0qK106QELakqHvR+vxuI8ePnwK31KnG/H//4FpgBSoTbKAAAAAElFTkSuQmCC", ws: "data:image/png;base64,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", wf: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACoAAAAoCAYAAACIC2hQAAAFjklEQVR4Xu2Xa4xUZxnHf++5zM6F2Z2dnWHLbkFYYLe0gFDU1BAgSALrFy1WAmlKaAJNL2lTQhsTiWn9oB+8RI3RNGKMRkQ/IGhICBLRKtSUBCilpG0WupRbu3QvM7szOzM7l3Oe5p0BCizLnhmZqLG/5Hw6Oc/7f//v8zznfeB/BPXfoFNE5JoOpdRtNRnVCI35Z0qseV45aKyp63rwarlSEjlTrDxJEdkArAXOA5eKRRkufiL8GlY1iziz52KeO1v+RG6/8QnRrh0EbGDjoMupApgKBgRKjoAy+XMRCFpEWmFHRuSJIBM6PI6W+IKbnIs1zJCpLQulJdIlwUC7xJvvv6OzvQVHvici39DHe3G8UzcisqoSa0SEIZHf6d1dTQtPORpe97ywYCG8tBk79gC242CYBkpZlJw8/YmecXFECrIBm9PAOxPkXfbCOjGaKp9KyiEwY8/1OHa/yPI4HKLiqiehmkB0roTwYeCQzhbJjelzygNZfFaAQqn/eiwpFGSTbfPbXW/ColaY31Z+l37/ETFbLHzJHGbchwr+ceL1L4g8PgN+7VVoPPqAlIp5SqUCfn+gLPKRFV2sWdFZ3sDevxxn37/ewnXT5UW1k1/HZjB7iqf/sIX1CwqMzpyDURJC7X/ybMytTFr1A4m3VTL9nnIRLMNgLF9i2Wens/Gri8hlM3Q/1IlSbjlu9t0eeRGbPcMOl1/+Pb/41VlWf7uBcOte9e+I1EwqVBNp7BDL9FF0CvogSKZzFMaKbFr7EB8lRnGcAhu+tFiOnT7GW4B16Cjnfvh9Xn19RP31wLHrLm5cs7LmluapPQ2nzilDNUlDQwMKlyl+P75G3TsMEqksz61bzU9fehgicxhyoSQQBEL3dMjPn/myrgbCzVPoXjqXnQdfraYj1oZtxQSrWbCiEglNk3hzq/xo60Zx3/yNrF0xX17bs1u26nYyIvL4gf3yzx3b5G+vfFOWLrxfViz5nMyaNrtmR6tO7unmdOn+4jxy8TyLZ93Ltm1fg8EUu3a/Rq6xjcee3U5H0E/ft34G331O+wpkql7nVqoO0N20SA48/BQ8GeTK3l62HN1P0Aqy+x+Hq45VDZ5y9EYyRpHLp8/Tuj3Ixb4rHOw5Q4lUXUV6rvobOZJ8W72SOImNzRdmzOYHnauqMaZmPLWnW4mYfjBNcFwG8tmaF6+GmoT25dNkCzkQl45AE01WtOZq9kpNQn98+e/qjdQH+n/J5vbPsyTc6nW9mqlKqFJBCfnaxFBhKSE4+nbpOEQjS1FmXAJ2q5hmU13c9VytQX+H+Kww05qXYZoBfApyYx/oawglLGy7BaUMxgoD9Pbt9BzXK57bU2fbegwjQDp3gaH0KVAW/SPHwc2A8nNvy0qi4fn4fTF8VlwKpYG7KtaT0HCgS/KlLKbh4Dg5+oePaCM+ESJZEqPvSiR0H45bwDQavBrlGU85ms71qGT6JCJjhALtzG57lGhj5025mB07pxKZU4T8U2mLLce2Q3fM1RsnTy94clRzJXlYmUyVcGAW+UyEROqjcfEHkyl8aoyRbJZiMTPuvZexeCImzSPHcSRTdBgcGGTTYy8Qb3qQX+56hugUfZHT6EuzAZk0yUsD2FaoPEdFGm0uxaeRcFxMo3JwXXZlCq1mBLrGpEInOiI9tPVdTVQHGAXCV2XrM9dH9Z0BOKnHYqMyGify8JPPwNYqZjXPQjWbUyJig2WAq1UFYOeHkG+/Ohz2FuQruVH2zY9OuvH/OInjvXVp9NfwVPVeOGPq7Ksfd02o7VYm0Xpx14TWm/9HofUteE+OTtRLb6auRX97G7Sw2/09zp4dFn2VGxkZpqUlxtBQf1mr7t+6lip93NXfY5o2rltiyZKZ9bX6Tpw4cUF6ehL1tfBTPqXCx5xOOp9CzgbFAAAAAElFTkSuQmCC",
+    road: "data:image/png;base64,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", car0: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFwAAAA6CAYAAAA9Qj4fAAAEIUlEQVR4Xu2aO2gUQRjH90RMrgsicleYM6I2QhTBFwTRICgikkJQRCWNCqJ9sBBJIel9gNoEFUEICCpiIUEk4AtEU6r4SJMgGuwSLTz5JsxldnZm5/Xt3KzMDyTmsrc732/+++3s3iVJJBKJRCKRSCQSiUQimFQwd+ZC57Ja0+X9RTD/ZwbdD/oOefJEzn3ckuupuu6NchsdMPYD+5BhMjFLdQZsCkhWySwbinrI2QmTopLf1oSHhCogWAlHFa7qw/Nfpo0cd/bUjd8jwmQ/sG0eqgSrQGkpIBpkzquOVgI0QtEkE2h5QQ024aqktQtb0RRU4Trkrlp+p1tOtaOe8K/ZgLUfFtinzaoFpaWoIKsWTmbZUdSzsGrpyLYeL8LhNKxUFk4mk4SHjG3CvbcUXVQrnnbg2r+DB0s61n4wCCrhQ0PXvD9PGRk549XBEoxZi+gThXvG6+mki2vPPdS7mKOxyb/ksKFc8LwsC02gsue2nTZ5G+H43E3yc9Oa5cm7z7PkZ5LMktfGJmvNEKQHlXAM2XmEkPZghItk17+910r5r5mXpI3QZMu4XT2ZVF9db2uLCeKiKZPd23dUSzgF2ogK2qrgmK7XChvaKpwtmu3ZkGyQPTlx16YmJXAsVrzyDYiQluIy07YXIlm/3rtqAynPRDa0lK7a9mTPytcpNefPHiO/X7pyJ3n6fSv5/3RjY2ob2mIA21pMyAg3WR3AYG0GmddCTERTqHBgfHh9qv7Np24lb2+cSPovfGi9zksHfPX2zLKQnfEiwJatAmTzQMvipUPQoHY6Ppsg6ZC7SiEfnXEfJYle06Uo2WzCRSmHdLPJ1007C9YEOAm36f38xREDXrhMugxRi2GRnfU2k2AknBds0u9TnDuI4bkYLj/Q2q9oEnQmQHnjgyb5P0f3LMgItxHscqG1PksKJK8ek/GKVj4Z4c2BgcUbgZ/pNSuPiWiTgbYLtHoe9mRKqHQNEtfWd5omgwNMt/eN6fhMt6fkJrxy9b6wbpcv6Wh8s8k7RdbTPHKxFTjy7QW+OvIdkpxn0bYzyxJSe/FVD70rFwp/XNsnTNn+mSfS9K3uXpv529epT9LtZcfwia964Dh0yWjdw1l42ePPH5E/iyahDBRZj7ZwWRrYwY3eGyX/pqZ/tLzKpOelywe+6tndaKTK0RYugsqERINoFvb3siS9iHr4a4STcAqbaJn0MoFdD3vLL/zU3uV037WjL3n2YqLlF9Lfv/OA8UU4FLDryQjXeQCT95SQlQ3wsnX27xuf9aC0lO76CqGjwcODvt2hUGQ9yqeFMmgq+FUKhZVN1+Mhppviqx5n4YBo3UpbCXvzUwbhRddjLRxge5/qTjNk2XzKRdIBjPA4CeelyyiDbJH0IupxFp430DKJ5hGtXMpcTyTih3/qWTr/HQzZYgAAAABJRU5ErkJggg==", car1: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFwAAAA6CAYAAAA9Qj4fAAAEJUlEQVR4Xu2aS2gUMRzGsyK2eysisnuwtaJehCqCLyiiRVBEpAdBEZVeVBC9Fw8iPUjvPkC9FBVBKAgq4kGKSMEXiPao4qOXFtHirdWDK/+UtJlM3slkMpLfpe44m8n/y5cvmdlBKJFIJBKJRCKRSCQSCZ/UfDbmQvuyRsvl+0Uw92fauz7eG2SRCTn7cYtUp/q6N8pzdPDRDrQhwmRglup02BQQWSVm1VDUg2cnDIpK/FIdHhMqg/hyuFfBVTk892XKSOP27qbxd3iYtAPnylA5WIWXSAGhQcw51dUqgIYpWngALRfUaB2uclpZ2ApN8Cq4DtJdy+9s5NTbmog9ZoOvdmigTZtdi5dIUYF3LYyYVUdRz/yupS0fPUEEh2lYq81PJhOHx4ytw4NHii6qHU8ZuOZ39PgS3Vc7PojK4YOD14I/TxkePhNUgyU+Ri2hTxI8MEGnky6umXuoZ9FHoxN/8WVjWfCCbAtNIGLPbjtt8jXM8dmb+O+mNcvRu88z+C9CM/jY6ESjFYPoUTnch9gyYnB7NILzxG5+e6/l8l/TL3GMEGeLuF0/ieqvrpcaMVEsmiKxe3qPaglOgBhRQaIKrum6VthQquB00XRmg7NB7InxuzY1KYFr0cIrv+ARHCkuI227EInyeu+qDbg8E7EhUjoa29Gela8z0pw/ewx/vnTlDnr6fSv+91TXxsw5JGIA21pMyAlusjuAztp0UhYhJkITiODA2ND6TP2bT91Cb2+cQH0XPiwcZ0UHQmV7bltIj3gR+BZbBYjNApHFig5Gg9pJ/2yMpIN0l4J/OmN+SuId06UosWmH81wO7qadr+t2Gl8D4CS4Tfazi6MPWMFFoovgRQyNaNbbDIKR4KzAJnmf4dxBHzoXw+UHWu3yBkFnAJQ3Pt5E/s/RnQU5wW0EdllorWdJgcjqMekvb+eTE7zV3794I/Azu2dlMRHapKNl4a2eh925EmodA1hr6ztNk84BpueHxrR/pucTpA6vXb3PrdvlJR2NN5uCU2Q9rSMXFwyH315gq8PvkEieRduOLE1M8RKqHnJXzhX8cWMf12X7p58I3be6c23u/75OfhKeL7pGSELVA9chW0brDKfhiQ2IjsdOkfVoO1zkBtK5seeP0OTUjwUtO5srUN/OA/izyOllujxUPbu7ujIP+ZwcTjuBFhugP1fF6UXUw64RToITRu6NcFNCdDx2fNdD3/Jzf7WXLSYqdu3oRc9ejKtOw7hcJxS+61E+S+FBbv9hCrLZzUKynOS4zgOe0ISsx/m9FLIw8qbhwOGB0No5U3Q9VhlOXErvPlhx6c8xuxsIWY9VpAD0U0V6dYeIIS5ht4QxxgkhVD3WgstEJ9AzIGaxVaL7rMdJcFZ0EVUQmyd6EfU4Cy7raJWEZuH9XlvlehKJMPwD9ydKFBe8IAUAAAAASUVORK5CYII=", car2: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFwAAAA6CAYAAAA9Qj4fAAAEIUlEQVR4Xu2aO2gUQRjH90RMrgsicleYGFEbIYrgC4JoEBQRSSEoopJGBdE+WIikkPQ+QG2CiiAEBBWxkCAS8AWiKVV8pEkQDXZ3WnjyTZhkdnber5uV+YEkOfdm9/vNf7+dvdssSyQSiUQikUgkEolEwiUVl4PZ0Lms1rJ5vw+af2ad+3E+II1IZOPjFqGn6ro30m1UcDEOjMFDZ2KWqhywLiBZJrNsSOpBZydMikx+WxMeE7KAuEq4U+GyPtz8MqPluLO3rv0eFjrjwLYiZAmW4aSlgGiQ2ZTtrQQohKKFJtDwghptwmVJaxemojFOhasgXLX8zrecakc9o18zwdU4JDCmyarFSUuRgVYtlMyyI6lnftXSUWw9QYTDaVipzJ9MOgmPGdOEB28pqshWPO3Atn9HjyvprsZxQVQJHx6+FvzzlNHRM0EdLHExawl1kvDABD2dVLHtuYf6FnM0PvUX7TaWC16QZaEOWHZj22mdtyGON26in5vWLM/efZ5DP7NsDr02PlVrxSA9qoS7kC0ihrRHI5wlu/7tvVLKf82+RG0EJ5vH7erJrPrqeltbTBQXTZ7svv6jSsIx0EZk4FYF+7S9VpjQVuFk0WTPhmSD7KnJuyY1SYF9keKlb3AIaik2M216IeL1672rNqDydGRDS+mqbc/2rHydU3P+7DH096Urd7Kn37ei32d6Nua2wS0GMK1Fh4JwndUBHKzJQYpaiI5oDBYOTIysz9W/+dSt7O2NE9nAhQ8Lr9PSgVC9vbAsJGfcB65lywDZNNCyaOkQNKgdH59JkFQQrlLQV2fUV0ms11TxJZtMOCvlkG4y+appJ3E1AVbCTXo/fXF0AS2cJ50Hq8WQ8M56k0nQEk4L1un3Oc4ddOHZD5cfKI3LmgSVCZDe+DiT/J+jehYUhJsItrnQGp8lHhHVo3O8rJVPQXhrcHDxRuBnfs1KoyNa50DbhbN6HvYWSqh0DSHXxneaOgcH6G4fGt3j090eI0x45ep9Zt02D+koPNkUHJ/1tI5cXAgcenqBrg49QyL4LNp0Zkliai+h6sF35Uzhj2v7mCnbP/uEm77V3WsL//d1+hN3e94+QhKqHtgPXjIa93ASLHvi+SPm62XDZz3KwnlpIJM9PfMjG7s3hv5hWMkHROkKQah6dvf05MpRFs6ClElKBuBvnHie9NjwUQ99jbASjqFlYyDxZcR1PeQtP/Nbe53THVJMit21oz979mJSybPOfkLhu56CcJUPYMjb/4GdB3KJkMlWGT80Ietx0lKGDg8xHXXXV4R25wSf9Ug/LeSBU8G70JAHjdfjMaYbE6oe6yevQCaWDomGFkMiuvmJEd/1GCccIHuf7E4z5nTTKQd81WMlnJbOowyyWdJ91GMtXHSgZRJNw/q+tsz1JBJh+AfkWDwQtzoNdQAAAABJRU5ErkJggg==", car3: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFwAAAA6CAYAAAA9Qj4fAAAEIUlEQVR4Xu2aO2gUQRzG50RMrgsicleYM6I2QhTBFwTRICgikkJQROUaFUT7YCGSQtL7ALUJKoIQEFTEQoJIwBeIplTxkSaHaLBLtPDkP2Eus7Pz3tnZWZlfc3d7u7Pz/+bbb2b3DqFIJBKJRCKRSCQSiURcUnHZWBa6l9XaWY7Pg/k/Lef6OG+QRSbk3MctUp2q694o99HBRTvQhgiTgVmq02FTQGSVmGVDUQ++OmFQVOIX6vCQUBnElcOdCq7K4fkvM0Yad/fVjY/hYdIO7CtD5WAVTiIFhAYx51VnKwEapmjjAbScUIN1uMppRWErNMGp4DpIVy2/k5FT7aojdpsNrtqhgTZtVi1OIkUFXrUwYpYdRT0Lq5audPR4ERwuw0pl4WIycXjI2Drce6ToolrxFEHW/A4eV6K7ascFQTl8ePia9+cpo6NnvGqwxMWoRfSJgnvG6+WkS9bMPdS/6KPxqb/4tKFMeF6WhSYQsee2nTY5DHN87iZ+3bRmOXr3eRa/IjSLt41P1dohiB6Uw12ILSMEtwcjOE/s+rf3Wi7/1XqJY4Q4W8Tt6klUfXW90IgJYtIUid0/cFRLcALEiAoSVXDOrHOFDYUKThdNZzY4G8SemrxrU5MSOBctvPIAh+BIyTLSthORKK/3rtqAyzMRGyKlp7Yd7Vn5OiHN+bPH8OdLV+6gp9+34vczjY2JfUjEALa1mJAS3GR1AJ216aQsQkyEJhDBgYmR9Yn6N5+6hd7eOIEGL3zobGdFB3xle2pZSI94HrgWWwWIzQKRxYoORoPaSf9sjKSDdJWCfzpjfkribdMlL7Fph/NcDu6mna/rdhpXA5BJcJvsZydHF7CCi0QXwYsYGtFVbzMIRoKzApvkfYJzB13onA+XH2i1yxsEnQFQ3vg4E/k/R/cqSAluI3CWidb6KskRWT0m/eWtfFKCt4eGFm8EfibXrCwmQpt0tCic1fOwL1VCpaeJtba+0zTpHGC6v29M+2e6P0Hq8MrV+9y6s/xJR+OfTd7Js572kYsdw+F/L7DV4f+QSJ5F244sTUjx4qseclfOFfxxbR/XZftbT4TuW927NvXd1+lPwv1F5/CJr3rgPGTJaJ3hNLTYE88fdb7iDUIZyLMebcFFbqA7N3ZvDE3P/MCvBJHoMnf5wFc9uxuNRDnagvNgxabRET008qiHnSMy/4gMEQKu5gGi99ZXoMGdB0LTVkge9dC3/Mo7TRnEEbSbd+0YQM9eTHYOax5u4veyCTQU8qqHFjzlcJ0HMLKnhLTYPHTa943PejJlOIG4mEW0PXTyrMdKcOJSOiYgq2noz2S/EN0N+KxH+XhWBH0Zytbb9KCEKjjgqx4rh9OukE2IZRHbZz3WDifIJhxCyM5mybuezILLhC+T0DrCl7meSMQP/wDPIkZkpTb+kQAAAABJRU5ErkJggg=="};
   const cv = $("hdrcv"); if (!cv || !cv.getContext) return;
   const W = 320, H = 110, off = document.createElement("canvas"); off.width = W; off.height = H;
   const o = off.getContext("2d"), g = cv.getContext("2d");
-  const img = {}; let ready = 0;
-  for (const k in SRC) { img[k] = new Image(); img[k].onload = () => { if (++ready === 5) start(); }; img[k].src = SRC[k]; }
-  let visible = true, last = 0, t0 = performance.now();
+  const img = {}, N = Object.keys(SRC).length; let ready = 0;
+  for (const k in SRC) { img[k] = new Image(); img[k].onload = () => { if (++ready === N) start(); }; img[k].src = SRC[k]; }
+  let mode = MODE, visible = true, last = 0, t0 = performance.now(), jumpAt = -9, view = {dx: 0, dy: 0, s: 1}, hit = null;
+  window.setBannerMode = m => { mode = m; jumpAt = -9; };
   new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(cv);
-  function size(){
-    const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
-    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
-  }
+  function size(){ const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
   addEventListener("resize", size);
+  // saut : parabole de 0,75 s
+  const jump = t => { const u = (t - jumpAt) / 0.75; return u >= 0 && u <= 1 ? Math.round(-4 * 16 * u * (1 - u)) : 0; };
+  cv.addEventListener("click", e => {
+    if (!hit) return;
+    const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+    const x = ((e.clientX - r.left) * d - view.dx) / view.s, y = ((e.clientY - r.top) * d - view.dy) / view.s;
+    if (x >= hit[0] - 4 && x <= hit[0] + hit[2] + 4 && y >= hit[1] - 4 && y <= hit[1] + hit[3] + 4) jumpAt = (performance.now() - t0) / 1000;
+  });
   function frame(now){
     requestAnimationFrame(frame);
     if (!visible || document.hidden || now - last < 33) return;   // ~30 images/s, en pause hors écran
-    last = now; const t = (now - t0) / 1000;
+    last = now; const t = (now - t0) / 1000, jy = jump(t);
     o.clearRect(0, 0, W, H);
     o.drawImage(img.sky, 0, 0);
     const so = Math.floor(t * 5) % W, wo = Math.floor(t * 42) % W;
     o.drawImage(img.shore, -so, 0); o.drawImage(img.shore, W - so, 0);
     o.drawImage(img.water, -wo, 0); o.drawImage(img.water, W - wo, 0);
-    // riders : léger tangage et va-et-vient
-    const wx = 184 + Math.round(Math.sin(t * 0.7) * 2), wy = 45 + Math.round(Math.sin(t * 2.2) * 1.2);
-    const fx = 234 + Math.round(Math.sin(t * 0.5 + 1) * 3), fy = 40 + Math.round(Math.sin(t * 1.6 + 1) * 1.6);
-    o.drawImage(img.ws, wx, wy); o.drawImage(img.wf, fx, fy);
-    // gerbes d'eau et traits de vitesse
     o.fillStyle = "#fff";
-    for (let i = 0; i < 7; i++) o.fillRect(wx - 2 - Math.floor(Math.random() * 7), wy + 32 + Math.floor(Math.random() * 4), 1, 1);
-    for (let i = 0; i < 6; i++) o.fillRect(fx + 3 - Math.floor(Math.random() * 7), fy + 35 + Math.floor(Math.random() * 3), 1, 1);
-    for (const [bx, by, L, c] of [[wx - 16, wy + 34, 9, "#fff"], [wx - 20, wy + 37, 6, "#00E5FF"], [fx - 16, fy + 36, 7, "#fff"], [fx - 19, fy + 39, 5, "#00E5FF"]]) {
-      const sh = Math.floor(t * 60 + bx) % 8; o.fillStyle = c; o.fillRect(bx - sh, by, L, 1);
+    if (mode === "surf") {
+      const ro = Math.floor(t * 90) % W;                 // le chemin défile vite : la voiture avance
+      o.drawImage(img.road, -ro, 0); o.drawImage(img.road, W - ro, 0);
+      const cx = 170, cy = 44 + jy + (jy ? 0 : Math.round(Math.sin(t * 9) * 0.6));
+      // poussière derrière la roue arrière
+      o.fillStyle = "rgba(190,140,160,.9)";
+      for (let i = 0; i < 10; i++) o.fillRect(cx + 8 - Math.floor(Math.random() * 22), 44 + 46 + Math.floor(Math.random() * 6), 1, 1);
+      o.drawImage(img["car" + (Math.floor(t * 12) % 4)], cx, cy);
+      hit = [cx, cy + 8, 92, 48];
+    } else {
+      const wx = 184 + Math.round(Math.sin(t * 0.7) * 2), wy = 45 + Math.round(Math.sin(t * 2.2) * 1.2) + jy;
+      const fx = 234 + Math.round(Math.sin(t * 0.5 + 1) * 3), fy = 40 + Math.round(Math.sin(t * 1.6 + 1) * 1.6);
+      o.drawImage(img.ws, wx, wy); o.drawImage(img.wf, fx, fy);
+      for (let i = 0; i < (jy ? 16 : 7); i++) o.fillRect(wx - 2 - Math.floor(Math.random() * 7), wy - jy + 32 + Math.floor(Math.random() * 4), 1, 1);
+      for (let i = 0; i < 6; i++) o.fillRect(fx + 3 - Math.floor(Math.random() * 7), fy + 35 + Math.floor(Math.random() * 3), 1, 1);
+      for (const [bx, by, L, c] of [[wx - 16, wy - jy + 34, 9, "#fff"], [wx - 20, wy - jy + 37, 6, "#00E5FF"], [fx - 16, fy + 36, 7, "#fff"], [fx - 19, fy + 39, 5, "#00E5FF"]]) {
+        const sh = Math.floor(t * 60 + bx) % 8; o.fillStyle = c; o.fillRect(bx - sh, by, L, 1);
+      }
+      hit = [wx, wy, img.ws.width, img.ws.height];
     }
     // dessin agrandi sans flou, même cadrage que l'image de fond
     const cw = cv.width, ch = cv.height, d = devicePixelRatio || 1, mob = innerWidth <= 600;
     let s, dx, dy;
     if (mob) { s = 200 * d / H; dx = (cw - W * s) * 0.82; dy = ch - H * s; }
     else { s = Math.max(cw / W, ch / H); dx = (cw - W * s) * 0.5; dy = (ch - H * s) * 0.72; }
+    view = {dx, dy, s};
     g.imageSmoothingEnabled = false;
     g.fillStyle = "#100E30"; g.fillRect(0, 0, cw, ch);
     g.drawImage(off, Math.round(dx), Math.round(dy), Math.round(W * s), Math.round(H * s));

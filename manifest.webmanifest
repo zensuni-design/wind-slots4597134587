@@ -1,7 +1,7 @@
 {
-  "name": "Wind Slots !",
-  "short_name": "Wind Slots",
-  "description": "Wing, windsurf, kite : les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.",
+  "name": "Ride Slots !",
+  "short_name": "Ride Slots",
+  "description": "Wing, windsurf, kite et surf : les créneaux de vent et de houle sur tes spots favoris.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
