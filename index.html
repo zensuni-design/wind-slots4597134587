@@ -545,6 +545,38 @@ header .hwrap button,header .hwrap .modesw,header .hwrap a{pointer-events:auto}
 .coef{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;font-weight:800;color:var(--muted)}
 .coef select{font:800 12px Nunito,sans-serif;color:#fff;background:var(--bg);border:2px solid #000;border-radius:8px;padding:2px 4px}
 @media(max-width:480px){.slot>.time{font-size:18px;white-space:nowrap}.slot>.side{gap:6px}.slot .wx{font-size:15px}.slot .wx svg{width:22px;height:24px}.slot .dir{font-size:16px;gap:4px}.slot .dir svg.warrow{width:30px;height:30px}}
+
+/* taille des vagues : valeur magenta en relief, unité en jaune ; échelle surfeur / vague */
+.slot .vals.swell{display:flex;align-items:center;gap:10px}
+.slot .svl{flex:1;min-width:0}
+.hv{font:400 26px/1 "Lilita One",sans-serif;color:var(--mag);letter-spacing:.5px;white-space:nowrap;
+  text-shadow:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,3px 3px 0 #000,0 0 12px rgba(255,79,216,.6)}
+.hv i{font-style:normal;font-size:.7em;color:var(--yel);margin-left:3px}
+.sscale{width:74px;height:64px;flex:none;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.5))}
+@media(max-width:480px){.hv{font-size:23px}.sscale{width:64px;height:56px}}
+
+.swarrow{width:22px;height:22px;vertical-align:-6px;margin-right:3px}
+.mleg{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:4px}
+.mleg i{display:inline-block;width:26px;height:0;border-top:3px solid #fff;margin-right:5px;vertical-align:middle}
+.mleg i.ls{border-top:2px dashed rgba(0,229,255,.7);width:20px}
+
+.slot .vals.wvals{display:flex;align-items:center;gap:10px}
+.wsock{width:70px;height:60px;flex:none;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.45))}
+.wsock .sock{animation:flutter 1.2s ease-in-out infinite;transform-origin:0 0}
+@keyframes flutter{0%,100%{transform:rotate(-4deg) scaleY(1)}50%{transform:rotate(4deg) scaleY(.9)}}
+@media(max-width:480px){.wsock{width:60px;height:52px}}
+
+.danger{justify-self:start;display:inline-flex;align-items:center;gap:6px;width:auto;min-height:30px;padding:2px 12px 2px 6px;margin:0;font:800 13px Nunito,sans-serif;color:#000;background:#FFE14D;border:2px solid #000;border-radius:999px;box-shadow:2px 2px 0 #000;animation:warn 1.6s ease-in-out infinite}
+.danger svg{width:20px;height:20px}
+.danger::after{display:none}
+@keyframes warn{50%{box-shadow:2px 2px 0 #000,0 0 0 4px rgba(255,225,77,.35)}}
+.dlist{margin:0;padding-left:20px;line-height:1.45}
+.dlist li{margin-bottom:6px}
+#dangerdlg p{margin:0;line-height:1.45}
+#dangerdlg{width:min(520px,94vw)}
+
+.turn{justify-self:start;display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 6px;font:800 13px Nunito,sans-serif;color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(255,255,255,.08);white-space:nowrap}
+.turn svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -633,13 +665,25 @@ header .hwrap button,header .hwrap .modesw,header .hwrap a{pointer-events:auto}
   <div class="dhead"><h3 id="mapt"></h3><button type="button" class="ghost close" id="mapclose" aria-label="Fermer">✕</button></div>
   <p class="mapsub" id="mapsub"></p>
   <div class="bigmap" id="bigmap"></div>
-  <p class="maphint">Zoome avec deux doigts (ou la molette) et fais glisser pour te déplacer.</p>
+  <p class="maphint">Zoome avec deux doigts (ou la molette) ; une fois zoomé, fais glisser pour te déplacer dans le cadre.</p>
   <p class="mapinfo" id="mapinfo"></p>
 </dialog>
 <dialog id="facedlg" aria-labelledby="facet">
   <div class="dhead"><h3 id="facet">Orientation de la plage</h3><button type="button" class="ghost close" id="faceclose" aria-label="Fermer">✕</button></div>
   <p class="hint">Vers où regarde la plage, quand on est sur le sable face à la mer ? Ça sert à savoir si le vent est offshore (de terre) ou onshore (de mer).</p>
   <div class="compass" id="compass"></div>
+</dialog>
+<dialog id="dangerdlg" aria-labelledby="dangert">
+  <div class="dhead"><h3 id="dangert">Attention : vent offshore</h3><button type="button" class="ghost close" id="dangerclose" aria-label="Fermer">✕</button></div>
+  <p>Le vent souffle <b>de la terre vers le large</b>. Pour le wing, le windsurf ou le kite, c'est la situation la plus risquée :</p>
+  <ul class="dlist">
+    <li><b>Tu dérives vers le large.</b> En cas de casse, de chute, de crampe ou de fatigue, le vent t'éloigne de la plage au lieu de t'y ramener.</li>
+    <li><b>Le vent est trompeur.</b> Près du bord, il est souvent faible et irrégulier (déventes derrière les dunes, les arbres, les bâtiments), puis bien plus fort et rafaleux au large.</li>
+    <li><b>La mer a l'air calme</b> depuis la plage, ce qui cache les vraies conditions plus loin.</li>
+    <li><b>Les secours mettent plus de temps</b> à te rejoindre, et tu deviens vite difficile à repérer.</li>
+  </ul>
+  <p><b>Si tu sors quand même</b> : ne pars jamais seul, reste près du bord, préviens quelqu'un à terre, emporte de quoi être repéré (téléphone étanche, gilet visible) et renonce au moindre doute.</p>
+  <p class="hint">Le vent de travers (parallèle à la plage) est en général le plus sûr. L'orientation des plages est approximative : vérifie toujours sur place.</p>
 </dialog>
 <dialog id="iosdlg" aria-labelledby="iost">
   <div class="dhead"><h3 id="iost">Installer sur iPhone</h3><button type="button" class="ghost close" id="iosclose" aria-label="Fermer">✕</button></div>
@@ -765,7 +809,9 @@ const SPOT_DB = [
   ["Île-de-France","Étang de Saint-Quentin-en-Yvelines",48.79,2.04]
 ];
 const slug = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const BASE = SPOT_DB.map(([region, name, lat, lon]) => ({id: slug(name), name, region, lat, lon}));
+// Orientation des plages Wind en mer (direction vers le large, degrés) : sert à repérer le vent offshore
+const WIND_FACE = {"Lacanau Océan": 275, "Biscarrosse Plage": 275, "Seignosse": 275, "Hendaye": 340, "Saint-Jean-de-Luz – Socoa": 330, "Île de Ré – Rivedoux": 150, "Île de Ré – Les Portes": 0, "La Rochelle – Les Minimes": 240, "Châtelaillon-Plage": 270, "Fouras": 270, "Île d'Oléron – Boyardville": 70, "La Baule": 190, "Pornichet": 200, "Noirmoutier – Barbâtre": 250, "Saint-Gilles-Croix-de-Vie": 250, "Les Sables-d'Olonne": 210, "La Tranche-sur-Mer": 200, "Quiberon – Penthièvre": 260, "Carnac": 160, "La Trinité-sur-Mer": 180, "Brest – Moulin Blanc": 180, "Crozon – Morgat": 135, "La Torche": 260, "Bénodet": 180, "Concarneau": 200, "Carantec": 0, "Plouescat": 0, "Perros-Guirec": 0, "Sables-d'Or-les-Pins": 0, "Saint-Cast-le-Guildo": 0, "Lancieux": 0, "Saint-Malo": 330, "Granville": 270, "Agon-Coutainville": 270, "Siouville": 270, "Cherbourg": 0, "Courseulles-sur-Mer": 0, "Ouistreham": 0, "Cabourg": 0, "Deauville – Trouville": 320, "Le Havre": 270, "Dieppe": 340, "Le Crotoy": 225, "Berck-sur-Mer": 270, "Le Touquet": 270, "Hardelot": 270, "Le Portel": 280, "Wimereux": 280, "Wissant": 320, "Dunkerque": 345, "Canet-en-Roussillon": 90, "Saint-Cyprien": 90, "Leucate – La Franqui": 100, "Port-la-Nouvelle": 110, "Gruissan": 130, "Narbonne-Plage": 130, "Palavas-les-Flots": 160, "Carnon": 170, "La Grande-Motte": 170, "Les Saintes-Maries-de-la-Mer": 180, "Beauduc": 200, "Port-Saint-Louis – Napoléon": 170, "Marseille – Pointe Rouge": 250, "Six-Fours – Le Brusc": 200, "Hyères – L'Almanarre": 240, "Hyères – L'Ayguade": 120, "Fréjus": 160, "Bonifacio – Piantarella": 120, "Porto-Pollo": 270, "Calvi": 30, "Saint-Florent": 0};
+const BASE = SPOT_DB.map(([region, name, lat, lon]) => ({id: slug(name), name, region, lat, lon, face: WIND_FACE[name]}));
 // Réglages par défaut à la première ouverture
 // Spots de surf : [région, nom, lat, lon, orientation de la plage = direction vers le large (degrés), coefficient d'abri (facultatif, 1 = exposé)]
 // Coordonnées et orientations approximatives.
@@ -789,8 +835,8 @@ const SURF_DB = [
   ["Gironde","Carcans Plage",45.085,-1.190,275],
   ["Gironde","Hourtin Plage",45.180,-1.170,280],
   ["Gironde","Montalivet",45.375,-1.160,280],
-  ["Charente-Maritime","Royan – Pontaillac",45.628,-1.051,215,0.5],
-  ["Charente-Maritime","Saint-Palais-sur-Mer",45.640,-1.092,220,0.6],
+  ["Charente-Maritime","Royan – Pontaillac",45.628,-1.051,215,0.6],
+  ["Charente-Maritime","Saint-Palais-sur-Mer",45.640,-1.092,220,0.8],
   ["Charente-Maritime","La Palmyre – Côte Sauvage",45.705,-1.235,265],
   ["Charente-Maritime","Oléron – Vert Bois",45.876,-1.255,250],
   ["Vendée","Les Sables-d'Olonne",46.490,-1.790,210],
@@ -901,6 +947,11 @@ function initCoef(){
     store.surf.coefs[sel.dataset.spot] = +sel.value; save({surf: store.surf}); check();
   });
 }
+function initDanger(){
+  $("results").addEventListener("click", e => { if (e.target.closest(".danger")) $("dangerdlg").showModal(); });
+  $("dangerclose").addEventListener("click", () => $("dangerdlg").close());
+  $("dangerdlg").addEventListener("click", e => { if (e.target === $("dangerdlg")) $("dangerdlg").close(); });
+}
 function initFace(){
   $("compass").innerHTML = DIR8.map(d => d ? `<button type="button" data-f="${d[1]}">${d[0]}</button>` : `<span class="mid">plage</span>`).join("");
   $("compass").addEventListener("click", e => {
@@ -977,7 +1028,7 @@ function init(){
   });
   for (const r of document.querySelectorAll("input[name=mode]")) r.addEventListener("change", () => setMode(r.value, true));
   setMode(MODE, false);
-  initFace(); initCoef();
+  initFace(); initCoef(); initDanger();
   $("go").addEventListener("click", async () => {
     // Sur téléphone : comme une ancre, on descend jusqu'aux créneaux (les critères restent au-dessus)
     const mobile = matchMedia("(max-width:820px)").matches;
@@ -1232,7 +1283,7 @@ function findSlots(data, s, mdl, sea){
     return {day: c.day, start: c.hours[0].t, end: endT, len: c.hours.length, rise: sun[c.day][0], set: sun[c.day][1],
       wlo: Math.round(Math.min(...ws)), whi: Math.round(Math.max(...ws)),
       wavg: Math.round(ws.reduce((a, b) => a + b, 0) / ws.length),
-      gmax: gs.length ? Math.round(Math.max(...gs)) : null, dir,
+      gmax: gs.length ? Math.round(Math.max(...gs)) : null, dir, hdirs: c.hours.map(x => x.dir),
       src: c.hours.every(x => x.src === "mf") ? "Météo-France" : c.hours.some(x => x.src === "mf") ? "Météo-France + Best Match" : "Best Match Open-Meteo",
       ...weather(c.hours), ...confidence(off, agreement(c.hours, mdl))};
   });
@@ -1535,7 +1586,7 @@ function openMap(id){
   const dl = dayLabel(c.day);
   $("mapsub").textContent = `${dl.charAt(0).toUpperCase() + dl.slice(1)} · ${hhmm(c.start)} – ${hhmm(c.end)}`;
   const to = dirName((c.dir + 180) % 360);
-  if (MODE === "surf") $("mapinfo").innerHTML = `Houle <b>${fmt1(c.shlo)}–${fmt1(c.shhi)} m</b> · ${c.sp} s · vent <b>${c.bfthi} Bft</b> de ${dirName(c.dir)} ${sideTag(c)}`
+  if (MODE === "surf") $("mapinfo").innerHTML = `<span class="mleg"><i class="lw"></i>vent <i class="ls"></i>houle (de ${dirName(c.sd)})</span>Houle <b>${fmt1(c.shlo)}–${fmt1(c.shhi)} m</b> · ${c.sp} s · vent <b>${c.bfthi} Bft</b> de ${dirName(c.dir)} ${sideTag(c)}`
     + ` · <a href="https://www.openstreetmap.org/?mlat=${spot.lat}&mlon=${spot.lon}#map=13/${spot.lat}/${spot.lon}" target="_blank" rel="noopener">ouvrir la carte</a>`;
   else $("mapinfo").innerHTML = `<b>${c.wlo}–${c.whi} nds</b> (moy. ${c.wavg}${c.gmax != null ? `, rafales ${c.gmax}` : ""}) · vent de <b>${dirName(c.dir)}</b>, il souffle vers ${to}`
     + ` · <a href="https://www.openstreetmap.org/?mlat=${spot.lat}&mlon=${spot.lon}#map=13/${spot.lat}/${spot.lon}" target="_blank" rel="noopener">ouvrir la carte</a>`;
@@ -1554,12 +1605,14 @@ function openMap(id){
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
       {maxZoom: 18, opacity: .9}).addTo(lmap);
     L.circleMarker([spot.lat, spot.lon], {radius: 8, color: "#fff", weight: 2, fillColor: "#FF3D7F", fillOpacity: 1}).addTo(lmap);
+    // on peut zoomer, mais pas sortir du cadre visible à l'ouverture ni dézoomer au-delà
+    lmap.setMaxBounds(lmap.getBounds()); lmap.options.maxBoundsViscosity = 1; lmap.setMinZoom(lmap.getZoom());
   }).catch(() => {
     $("lmap").innerHTML = tilesHTML(spot, 12, S) + `<span class="pin"></span><span class="osm">© Esri</span>`;
   });
-  animateWind($("windcv"), S, c.dir, c.wavg);
+  animateWind($("windcv"), S, c.dir, c.wavg, MODE === "surf" ? c.sd : null, c.sp);
 }
-function animateWind(cv, S, dir, w){
+function animateWind(cv, S, dir, w, sdir, sper){
   cancelAnimationFrame(rafId);
   const dpr = devicePixelRatio || 1; cv.width = cv.height = S * dpr; cv.style.width = cv.style.height = S + "px";
   const g = cv.getContext("2d"); g.scale(dpr, dpr);
@@ -1568,18 +1621,36 @@ function animateWind(cv, S, dir, w){
   const speed = Math.max(14, w * 4.5);                 // px/s, proportionnel au vent moyen
   const N = Math.round(S * S / 5200), arrows = [];
   for (let i = 0; i < N; i++) arrows.push({x: Math.random() * S, y: Math.random() * S, l: 12 + Math.random() * 10, p: Math.random()});
+  // houle (mode Surf) : longues flèches cyan en pointillés, plus lentes, vers sdir + 180°
+  const sb = sdir == null ? 0 : (sdir + 180) * Math.PI / 180, svx = Math.sin(sb), svy = -Math.cos(sb);
+  const sspeed = 10 + (sper || 10) * 1.2, swells = [];
+  if (sdir != null) for (let i = 0; i < Math.round(N / 2.2); i++) swells.push({x: Math.random() * S, y: Math.random() * S, l: 14 + Math.random() * 6});
   let last = performance.now();
   const draw = now => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     g.clearRect(0, 0, S, S);
     g.fillStyle = "rgba(10,8,30,.10)"; g.fillRect(0, 0, S, S);
+    for (const a of swells) {
+      a.x += svx * sspeed * dt; a.y += svy * sspeed * dt;
+      const m = 50;
+      if (a.x < -m) a.x += S + 2 * m; if (a.x > S + m) a.x -= S + 2 * m;
+      if (a.y < -m) a.y += S + 2 * m; if (a.y > S + m) a.y -= S + 2 * m;
+      const tx = a.x - svx * a.l, ty = a.y - svy * a.l, hx = -svy, hy = svx, hs = 4.5;
+      for (const [col, lw] of [["rgba(0,0,0,.3)", 3], ["rgba(0,229,255,.55)", 1.5]]) {
+        g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round";
+        g.setLineDash([3, 3]); g.beginPath(); g.moveTo(tx, ty); g.lineTo(a.x - svx * 3, a.y - svy * 3); g.stroke();
+        g.setLineDash([]); g.beginPath();
+        g.moveTo(a.x - svx * hs + hx * hs * .9, a.y - svy * hs + hy * hs * .9); g.lineTo(a.x, a.y);
+        g.lineTo(a.x - svx * hs - hx * hs * .9, a.y - svy * hs - hy * hs * .9); g.stroke();
+      }
+    }
     for (const a of arrows) {
       a.x += vx * speed * dt * (0.8 + a.p * 0.4); a.y += vy * speed * dt * (0.8 + a.p * 0.4);
       const m = 30;
       if (a.x < -m) a.x += S + 2 * m; if (a.x > S + m) a.x -= S + 2 * m;
       if (a.y < -m) a.y += S + 2 * m; if (a.y > S + m) a.y -= S + 2 * m;
       const tx = a.x - vx * a.l, ty = a.y - vy * a.l, hx = -vy, hy = vx, hs = 5;
-      for (const [col, lw] of [["rgba(0,0,0,.6)", 4.5], [a.p > .8 ? "#FFE14D" : "#fff", 2.2]]) {
+      for (const [col, lw] of [["rgba(0,0,0,.6)", 4.5], [a.p > .8 && sdir == null ? "#FFE14D" : "#fff", 2.2]]) {
         g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round";
         g.beginPath(); g.moveTo(tx, ty); g.lineTo(a.x, a.y);
         g.moveTo(a.x - vx * hs + hx * hs * .8, a.y - vy * hs + hy * hs * .8); g.lineTo(a.x, a.y);
@@ -1667,7 +1738,7 @@ function findSurfSlots(data, s, sea, spot){
     return {day: c.day, start: H_[0].t, end: addMin(H_.at(-1).t, 60), len: H_.length, rise: sun[c.day][0], set: sun[c.day][1],
       shlo: Math.min(...shs), shhi: Math.max(...shs), shavg: avg(shs), sp: Math.round(avg(H_.map(x => x.sp))), sd: circ(H_.map(x => x.sd)),
       wlo: Math.round(Math.min(...ws)), whi: Math.round(Math.max(...ws)), wavg: Math.round(avg(ws)), gmax: gs.length ? Math.round(Math.max(...gs)) : null,
-      bftlo: Math.min(...H_.map(x => x.bft)), bfthi: Math.max(...H_.map(x => x.bft)), dir: circ(H_.map(x => x.dir)),
+      bftlo: Math.min(...H_.map(x => x.bft)), bfthi: Math.max(...H_.map(x => x.bft)), dir: circ(H_.map(x => x.dir)), hdirs: H_.map(x => x.dir),
       side: best === worst ? best : best && worst ? best + "-" + worst : null, sideBest: best, sideWorst: worst,
       face: faceOf(spot), coef, src: "Météo-France + houle Open-Meteo",
       ...weather(H_), ...confidence(off, null)};
@@ -1683,12 +1754,86 @@ function swellGauge(c){
   const ticks = [0, 1, 2, 3, 4].map(v => `<em style="left:${pc(v)}%">${v}</em>`).join("");
   return `<div class="gauge" title="Hauteur de houle du créneau, en mètres"><u style="left:${pc(c.shlo)}%;width:${Math.max(2, pc(c.shhi) - pc(c.shlo))}%"></u>${ticks}<em class="unit">m</em></div>`;
 }
+// Échelle : un surfeur de 1,65 m à côté d'une vague à la hauteur de houle max du créneau
+function sizeScale(c){
+  const base = 50, k = 40 / 3.2, H = Math.min(3.6, c.shhi), hp = Math.max(3, H * k), man = 1.65 * k;
+  const top = base - hp, x0 = 22, x1 = 58;
+  const wave = `M${x0} ${base} C${x0 + 10} ${base} ${x0 + 14} ${top + hp * 0.25} ${x0 + 22} ${top} C${x0 + 28} ${top - 2} ${x0 + 33} ${top + 3} ${x0 + 31} ${top + Math.min(8, hp * 0.45)}`
+    + ` C${x0 + 28} ${top + 3} ${x0 + 25} ${top + 4} ${x0 + 24} ${top + Math.min(9, hp * 0.5)} C${x0 + 28} ${base - 2} ${x1} ${base} ${x1} ${base} Z`;
+  const hx = 10, feet = base, head = base - man;
+  return `<svg class="sscale" viewBox="0 0 62 54" role="img" aria-label="Vague de ${fmt1(c.shhi)} m à côté d'un surfeur de 1,65 m">
+    <title>Vague de ${fmt1(c.shhi)} m à côté d'un surfeur de 1,65 m</title>
+    <line x1="0" y1="${base}" x2="62" y2="${base}" stroke="#00E5FF" stroke-width="1.5"/>
+    <path d="${wave}" fill="#00E5FF" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M${x0 + 20} ${top + 1.5} C${x0 + 26} ${top - 1} ${x0 + 31} ${top + 2} ${x0 + 30.5} ${top + 6}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+    <g stroke="#000" stroke-width="3.2" stroke-linecap="round" fill="none">
+      <path d="M${hx} ${head + 5} V${feet - man * 0.45} M${hx} ${feet - man * 0.45} L${hx - 3} ${feet} M${hx} ${feet - man * 0.45} L${hx + 3} ${feet} M${hx - 4} ${head + 9} L${hx + 4} ${head + 9}"/>
+    </g>
+    <g stroke="#FFE14D" stroke-width="1.6" stroke-linecap="round" fill="none">
+      <path d="M${hx} ${head + 5} V${feet - man * 0.45} M${hx} ${feet - man * 0.45} L${hx - 3} ${feet} M${hx} ${feet - man * 0.45} L${hx + 3} ${feet} M${hx - 4} ${head + 9} L${hx + 4} ${head + 9}"/>
+    </g>
+    <circle cx="${hx}" cy="${head + 2.6}" r="2.6" fill="#FFE14D" stroke="#000" stroke-width="1.2"/>
+  </svg>`;
+}
+// Flèche de houle : cyan en pointillés (comme sur la carte), dans le sens où va la houle
+const swArrow = d => `<svg class="swarrow" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#14123A" stroke="#00E5FF" stroke-width="2"/><g transform="rotate(${(d + 180) % 360} 12 12)"><path d="M12 19 V8" stroke="#00E5FF" stroke-width="2.4" stroke-dasharray="2.6 2.2" stroke-linecap="round"/><path d="M7.8 9.5 L12 4.5 L16.2 9.5" fill="none" stroke="#00E5FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+// Manche à air : pendante sans vent, à l'horizontale à partir d'environ 16 nds ; elle flotte plus vite quand le vent forcit
+function windsock(w){
+  const f = Math.max(0, Math.min(1, (w - 2) / 14)), ang = 80 * (1 - f), px = 12, py = 9;
+  const L = 34 + 8 * f, segs = 5;
+  let s = "";
+  for (let i = 0; i < segs; i++) {
+    const x0 = L * i / segs, x1 = L * (i + 1) / segs, h0 = 7 - 3.5 * i / segs, h1 = 7 - 3.5 * (i + 1) / segs;
+    // sans vent, la manche se plisse : les segments du bout s'affaissent
+    const sag = (1 - f) * (i + 1) * 0.8;
+    s += `<path d="M${x0} ${-h0 + sag * i / segs} L${x1} ${-h1 + sag} L${x1} ${h1 + sag} L${x0} ${h0 + sag * i / segs} Z" fill="${i % 2 ? "#fff" : "#FF3D7F"}" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/>`;
+  }
+  const dur = (2.4 - 1.8 * f).toFixed(2);
+  return `<svg class="wsock" viewBox="0 0 64 56" role="img" aria-label="Manche à air : ${w} nœuds"><title>Vent moyen ${w} nds</title>
+    <line x1="${px}" y1="${py - 3}" x2="${px}" y2="54" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+    <line x1="${px}" y1="${py - 3}" x2="${px}" y2="54" stroke="#ddd" stroke-width="2" stroke-linecap="round"/>
+    <g transform="translate(${px} ${py}) rotate(${ang.toFixed(1)})"><g class="sock" style="animation-duration:${dur}s">${s}</g></g>
+    <circle cx="${px}" cy="${py}" r="2.2" fill="#FFE14D" stroke="#000" stroke-width="1"/>
+  </svg>`;
+}
+// Rotation du vent pendant la session : direction du début (2 premières h) vs fin (2 dernières h)
+function turnOf(c){
+  const d = (c.hdirs || []).filter(x => x != null);
+  if (d.length < 2) return null;
+  const mean = a => { let x = 0, y = 0; a.forEach(v => { x += Math.sin(v * Math.PI / 180); y += Math.cos(v * Math.PI / 180); }); return (Math.atan2(x, y) * 180 / Math.PI + 360) % 360; };
+  const k = d.length >= 4 ? 2 : 1, a = mean(d.slice(0, k)), b = mean(d.slice(-k));
+  const rot = ((b - a + 540) % 360) - 180;
+  return Math.abs(rot) >= 30 ? {a, b, rot} : null;
+}
+function turnChip(c){
+  const t = turnOf(c);
+  if (!t) return "";
+  const cw = t.rot > 0, deg = Math.round(Math.abs(t.rot) / 5) * 5;
+  const ico = `<svg viewBox="0 0 24 24" aria-hidden="true"${cw ? "" : ' style="transform:scaleX(-1)"'}><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18.5 3.5v4.5H14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const txt = `Le vent tourne de ${deg}° ${cw ? "vers la droite (sens horaire)" : "vers la gauche (sens antihoraire)"} pendant la session : ${dirName(t.a)} au début, ${dirName(t.b)} à la fin`;
+  return `<span class="turn" title="${txt}" aria-label="${txt}">${ico}Tourne ${dirName(t.a)} → ${dirName(t.b)}</span>`;
+}
+function windFace(spot){
+  if (spot.face != null) return spot.face;
+  if (!isSea(spot) || /bassin d'arcachon|golfe/i.test(spot.name)) return null;
+  return String(spot.id).startsWith("geo-") ? guessFace(spot) : null;
+}
+const DANGER_ICO = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 L22.6 21 H1.4 Z" fill="#FFE14D" stroke="#000" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9 V14.5" stroke="#000" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.8" r="1.5" fill="#000"/></svg>`;
+function dangerBtn(spot, c){
+  const f = windFace(spot);
+  if (f == null) return "";
+  const mainOff = windSide(c.dir, f) === "off";
+  if (!mainOff && !(c.hdirs || []).some(x => x != null && windSide(x, f) === "off")) return "";
+  const lbl = mainOff ? "Offshore" : "Offshore par moments";
+  return `<button type="button" class="danger" aria-label="Vent offshore : pourquoi c'est dangereux" title="Vent offshore : pourquoi c'est dangereux">${DANGER_ICO}<span>${lbl}</span></button>`;
+}
 function surfSlotHTML(spot, c){
   const bft = c.bftlo === c.bfthi ? `${c.bfthi} Bft` : `${c.bftlo}–${c.bfthi} Bft`;
   return `<div class="time">${hhmm(c.start)} – ${hhmm(c.end)}</div>
-    <div class="vals swell"><b>${fmt1(c.shlo)}–${fmt1(c.shhi)} m</b> · ${c.sp} s · houle de ${dirName(c.sd)} <small class="hnote">${c.coef === 1 ? "au large" : "estimée au spot (abri ×" + String(c.coef).replace(".", ",") + ")"}</small>${swellGauge(c)}</div>
+    <div class="vals swell"><div class="svl"><span class="hv">${fmt1(c.shlo)}–${fmt1(c.shhi)}<i>m</i></span> · ${c.sp} s · ${swArrow(c.sd)}houle de ${dirName(c.sd)} <small class="hnote">${c.coef === 1 ? "au large" : "estimée au spot (abri ×" + String(c.coef).replace(".", ",") + ")"}</small>${swellGauge(c)}</div>${sizeScale(c)}</div>
     ${timeline(c)}
     <div class="side">${wxBadge(c)}<div class="dir">${arrow(c.dir)}${dirName(c.dir)}</div></div>
+    ${turnChip(c)}
     <div class="sea surfwind"><span>Vent <b>${bft}</b> (${c.wlo === c.whi ? c.wlo : c.wlo + "–" + c.whi} nds) ${sideTag(c)}</span></div>
     ${seaLine(c)}
     <div class="tag"><span>${c.len} h · <b class="cf">${CONF[c.conf]}</b> ${stormTag(c)}</span>${calLinks(spot, c)}</div>`;
@@ -1722,9 +1867,10 @@ function render(all, fresh){
         const isNew = fresh.has(spot.id + c.start);
         return head + `${(SLOTREG[slotId(spot, c)] = {spot, c}, "")}<div class="slot c${c.conf}" id="${slotId(spot, c)}" tabindex="0" data-spot="${spot.id}" data-dir="${Math.round(c.dir)}" data-w="${c.wavg}">
           ${MODE === "surf" ? surfSlotHTML(spot, c) + "</div>" : `<div class="time">${hhmm(c.start)} – ${hhmm(c.end)}${isNew ? '<span class="new">nouveau</span>' : ""}</div>
-          <div class="vals"><b>${c.wlo}–${c.whi} nds</b> · moy. ${c.wavg}${c.gmax != null ? ` · <span class="gust">rafales ${c.gmax}</span>` : ""}${gauge(c)}</div>
+          <div class="vals wvals"><div class="svl"><b>${c.wlo}–${c.whi} nds</b> · moy. ${c.wavg}${c.gmax != null ? ` · <span class="gust">rafales ${c.gmax}</span>` : ""}${gauge(c)}</div>${windsock(c.wavg)}</div>
           ${timeline(c)}
           <div class="side">${wxBadge(c)}<div class="dir">${arrow(c.dir)}${dirName(c.dir)}</div></div>
+          ${turnChip(c)}${dangerBtn(spot, c)}
           ${seaLine(c)}
           <div class="tag"><span>${c.len} h · <span class="src" title="Modèle utilisé pour trouver ce créneau">${esc(c.src)}</span> · <b class="cf">${CONF[c.conf]}</b>${agText(c)} ${stormTag(c)}</span>${calLinks(spot, c)}</div></div>`}`;
       }).join("");
@@ -1763,6 +1909,9 @@ async function check(){
     catch(e){ return {spot, slots: null, error: e.message}; }
   });
   live = await liveP;
+  // on ne garde pas les sessions déjà finies ou qui se terminent dans moins de 2 heures
+  const limit = Date.now() + 2 * 3600e3;
+  for (const r of results) if (r.slots) r.slots = r.slots.filter(c => new Date(c.end).getTime() >= limit);
   // laisse le rond tourner au moins 400 ms pour qu'il soit perceptible
   await new Promise(r => setTimeout(r, Math.max(0, 400 - (Date.now() - t0))));
   btn.disabled = false; btn.classList.remove("loading"); btn.removeAttribute("aria-busy");
