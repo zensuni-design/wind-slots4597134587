@@ -1,4 +1,4 @@
-WIND SLOTS ! – mise en ligne
+RIDE SLOTS ! – mise en ligne
 ============================
 
 Contenu du dossier
@@ -6,21 +6,38 @@ Contenu du dossier
 - manifest.webmanifest   description de l'appli (nom, icônes, couleurs, plein écran)
 - sw.js                  mode hors ligne (garde l'appli et les dernières prévisions)
 - icon-*.png, apple-touch-icon.png, favicon-32.png   icônes
+- scripts/fetch-data.mjs                 récupère les prévisions de tous les spots (lancé par GitHub)
+- .github/workflows/previsions.yml       tâche automatique GitHub : prévisions + mise en ligne
+  (dossier caché : sur Mac, Cmd+Maj+. dans le Finder pour l'afficher)
 
-Mise en ligne
-1. Dépose TOUS les fichiers de ce dossier, tels quels, à la racine (ou dans un sous-dossier) de ton hébergement.
-   Exemples : GitHub Pages, Netlify, OVH, o2switch, etc.
-2. Le site doit être servi en HTTPS (c'est le cas de tous les hébergeurs récents) :
-   sans HTTPS, le bouton « Installer l'appli » et le mode hors ligne ne fonctionnent pas.
-3. Ouvre l'adresse sur ton téléphone :
-   - Android (Chrome) : bouton « Installer l'appli » en haut de la page, ou menu ⋮ > Installer l'application.
-   - iPhone (Safari) : bouton « Installer l'appli », qui explique Partager > Sur l'écran d'accueil.
+Comment marchent les prévisions
+- Toutes les 3 heures, GitHub lance scripts/fetch-data.mjs : il interroge Open-Meteo pour tous
+  les spots de la liste et publie les résultats dans le dossier data/ du site (environ 40 requêtes
+  par passage, quel que soit le nombre de visiteurs).
+- L'appli lit ces fichiers. Elle n'appelle Open-Meteo directement que pour les lieux ajoutés
+  par recherche, ou si les fichiers ont plus de 8 heures (tâche en panne).
+- Le dossier data/ n'est PAS dans le dépôt : il est fabriqué à chaque passage.
+
+Mise en place sur GitHub (une seule fois)
+1. Dépose tous les fichiers à la racine du dépôt, y compris le dossier scripts/.
+2. Le fichier .github/workflows/previsions.yml : Add file > Create new file, tape le nom
+   .github/workflows/previsions.yml puis colle son contenu, et valide (Commit changes).
+3. Settings > Pages > Build and deployment > Source : choisis « GitHub Actions ».
+4. Onglet Actions > « Prévisions et mise en ligne » > Run workflow (premier passage manuel).
+   Ensuite, il tourne tout seul toutes les 3 h et à chaque modification du dépôt.
+
+Bon à savoir
+- GitHub met en pause les tâches planifiées d'un dépôt sans aucune modification pendant 60 jours :
+  tu reçois un e-mail, il suffit de cliquer pour réactiver (ou de modifier un fichier de temps en temps).
+- Si un passage échoue (Open-Meteo saturé), le spot reprend les données du passage précédent
+  (moins de 12 h) ; au-delà, l'appli interroge Open-Meteo directement.
 
 Mettre à jour l'appli plus tard
-- Remplace les fichiers sur l'hébergement.
-- Dans sw.js, change la ligne  const VERSION = "ws-v1";  (ws-v2, ws-v3…)
+- Remplace les fichiers dans le dépôt : la tâche se relance et remet le site en ligne.
+- Dans sw.js, change la ligne  const VERSION = "ws-v24";  (ws-v25…)
   pour que les téléphones récupèrent la nouvelle version.
+- Ajouter ou modifier un spot dans index.html suffit : le script lit la liste directement dedans.
 
 Crédits obligatoires
-Le pied de page crédite Open-Meteo (CC BY 4.0), OpenWindMap et les fonds de carte : ne le supprime pas.
+Le pied de page crédite Open-Meteo (CC BY 4.0), OpenWindMap et l'IGN : ne le supprime pas.
 L'API gratuite d'Open-Meteo est réservée à un usage non commercial (pas de pub ni d'abonnement).

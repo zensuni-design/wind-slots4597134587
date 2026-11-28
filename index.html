@@ -659,7 +659,7 @@ header .hwrap button,header .hwrap .modesw,header .hwrap a{pointer-events:auto}
   <p><b>Ride Slots !</b> · prévisions indicatives : vérifie toujours les conditions sur place avant d'aller sur l'eau.</p>
   <p>Prévisions météo et marines : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, données sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a> (modèles Météo-France, ECMWF, DWD, Met Office).
   Vent en direct : © contributeurs du réseau <a href="https://openwindmap.org" target="_blank" rel="noopener">OpenWindMap</a>.
-  Fonds de carte : Esri, Maxar, Earthstar Geographics et la communauté des utilisateurs SIG ; lieux © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (recherche de communes via Open-Meteo / GeoNames).</p>
+  Fonds de carte : photos aériennes et Plan IGN © <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a> (Géoplateforme, Licence Ouverte Etalab 2.0) ; lieux © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (recherche de communes via Open-Meteo / GeoNames).</p>
 </footer>
 <dialog id="mapdlg" aria-labelledby="mapt">
   <div class="dhead"><h3 id="mapt"></h3><button type="button" class="ghost close" id="mapclose" aria-label="Fermer">✕</button></div>
@@ -901,9 +901,10 @@ function toggleFav(spot){
 // Orientation de la plage (surf) : celle de la liste, ou celle réglée à la boussole
 // lieu ajouté par recherche : estimation selon la côte (Méditerranée face au sud, Manche face au nord, Atlantique face à l'ouest)
 const faceOf = spot => store.surf.faces[spot.id] ?? spot.face ?? guessFace(spot);
-// Coefficient d'abri : la houle du large est multipliée par ce facteur pour estimer la houle au spot
+// Coefficient du spot : la houle du large est multipliée par ce facteur pour estimer la houle au spot
+// (< 1 : spot abrité ; > 1, jusqu'à ×1,5 : spot qui amplifie la houle)
 const coefOf = spot => (store.surf.coefs || {})[spot.id] ?? spot.coef ?? 1;
-const COEFS = [1, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3];
+const COEFS = [1.5, 1.4, 1.3, 1.2, 1.1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3];
 function guessFace(s){
   if (isMed(s)) return 180;                          // Méditerranée : face au sud
   if (s.lat > 50.95 && s.lon > 1.9) return 345;      // Dunkerque : face au nord
@@ -1172,7 +1173,45 @@ async function pool(items, n, fn){
   }));
   return out;
 }
+// ---------- Prévisions pré-calculées par le site ----------
+// Plusieurs fois par jour, une tâche automatique (GitHub Actions) interroge Open-Meteo pour tous les spots
+// de la liste et publie les réponses dans data/. L'appli lit ces fichiers ; elle n'appelle Open-Meteo
+// directement que pour les lieux ajoutés par recherche, ou si les fichiers manquent ou ont plus de 8 h.
+const PRE_MAX_AGE = 8 * 3600e3;
+let preIdx = null, preMemo = new Map(), preUsed = null;
+function preReset(){ preIdx = null; preMemo = new Map(); preUsed = null; }
+const preFresh = j => j && j.t && (!navigator.onLine || Date.now() - Date.parse(j.t) < PRE_MAX_AGE);
+function preIndex(){
+  if (location.protocol === "file:") return Promise.resolve(null);
+  return preIdx = preIdx || fetch("data/index.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null)
+    .then(j => preFresh(j) ? j : null).catch(() => null);
+}
+// Renvoie la réponse Open-Meteo enregistrée pour ce spot, ou undefined s'il faut interroger Open-Meteo
+async function preGet(part, spot, days){
+  const kind = MODE === "surf" ? "s" : "w", idx = await preIndex();
+  if (!idx || !(idx[kind] || []).includes(spot.id)) return undefined;
+  const key = kind + "/" + spot.id;
+  if (!preMemo.has(key)) preMemo.set(key, fetch(`data/${key}.json`, {cache: "no-cache"}).then(r => r.ok ? r.json() : null)
+    .then(j => preFresh(j) ? j : null).catch(() => null));
+  const j = await preMemo.get(key);
+  if (!j || !(part in j)) return undefined;
+  if (!preUsed || j.t < preUsed) preUsed = j.t;
+  return trimDays(j[part], days);
+}
+// Garde « days » jours à partir d'aujourd'hui (le fichier peut dater de la veille au soir)
+function trimDays(j, days){
+  if (!j) return j;
+  const today = new Intl.DateTimeFormat("fr-CA", {timeZone: "Europe/Paris"}).format(new Date());
+  const cut = (o, per) => {
+    if (!o || !o.time) return o;
+    let i0 = o.time.findIndex(t => t.slice(0, 10) >= today); if (i0 < 0) i0 = o.time.length;
+    const out = {}; for (const k in o) out[k] = Array.isArray(o[k]) ? o[k].slice(i0, i0 + days * per) : o[k];
+    return out;
+  };
+  return {...j, hourly: cut(j.hourly, 24), daily: cut(j.daily, 1)};
+}
 async function fetchSpot(spot, days){
+  const pre = await preGet("f", spot, days); if (pre) return pre;
   const u = new URL("https://api.open-meteo.com/v1/forecast");
   u.search = new URLSearchParams({
     latitude: spot.lat, longitude: spot.lon,
@@ -1193,6 +1232,8 @@ const MODELS = [
 ];
 async function fetchModels(spot, days){
   try {
+    let j = await preGet("m", spot, days);
+    if (!j) {
     const u = new URL("https://api.open-meteo.com/v1/forecast");
     u.search = new URLSearchParams({
       latitude: spot.lat, longitude: spot.lon, hourly: "wind_speed_10m,wind_direction_10m",
@@ -1200,7 +1241,9 @@ async function fetchModels(spot, days){
     });
     const r = await fetchRetry(u);
     if (!r.ok) return null;
-    const j = await r.json(), idx = {};
+    j = await r.json();
+    }
+    const idx = {};
     j.hourly.time.forEach((t, i) => idx[t] = i);
     return {h: j.hourly, idx};
   } catch(e) { return null; }
@@ -1419,6 +1462,10 @@ function windField(w){
   }
 }
 // Mini-carte : tuiles OpenStreetMap centrées sur le spot, avec un point
+// Fonds IGN (Géoplateforme, Licence Ouverte Etalab 2.0, sans clé, usage commercial autorisé)
+const IGN = (layer, fmt) => `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${fmt}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`;
+const IGN_ORTHO = IGN("ORTHOIMAGERY.ORTHOPHOTOS", "image/jpeg"), IGN_PLAN = IGN("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "image/png");
+const tileUrl = (tpl, z, x, y) => tpl.replace("{z}", z).replace("{x}", x).replace("{y}", y);
 function mapThumb(spot, z = 10, size = 120){
   const n = 2 ** z, lr = spot.lat * Math.PI / 180;
   const px = (spot.lon + 180) / 360 * n * 256;
@@ -1427,12 +1474,12 @@ function mapThumb(spot, z = 10, size = 120){
   let imgs = "";
   for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
     const x = tx + dx, y = ty + dy;
-    // Vue satellite Esri (sans clé) ; si une tuile échoue, carte topo Esri
-    const fb = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}`;
-    imgs += `<img src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}" data-fb="${fb}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}" alt="" loading="lazy" style="left:${Math.round(x * 256 - px + size / 2)}px;top:${Math.round(y * 256 - py + size / 2)}px">`;
+    // Photo aérienne IGN ; si une tuile échoue, Plan IGN
+    const fb = tileUrl(IGN_PLAN, z, x, y);
+    imgs += `<img src="${tileUrl(IGN_ORTHO, z, x, y)}" data-fb="${fb}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}" alt="" loading="lazy" style="left:${Math.round(x * 256 - px + size / 2)}px;top:${Math.round(y * 256 - py + size / 2)}px">`;
   }
   const link = `https://www.openstreetmap.org/?mlat=${spot.lat}&mlon=${spot.lon}#map=12/${spot.lat}/${spot.lon}`;
-  return `<a class="map" data-spot="${spot.id}" href="${link}" target="_blank" rel="noopener" title="Voir ${esc(spot.name)} sur la carte" style="width:${size}px;height:${size}px">${imgs}${flowLines()}<span class="pin"></span><span class="osm">© Esri</span></a>`;
+  return `<a class="map" data-spot="${spot.id}" href="${link}" target="_blank" rel="noopener" title="Voir ${esc(spot.name)} sur la carte" style="width:${size}px;height:${size}px">${imgs}${flowLines()}<span class="pin"></span><span class="osm">© IGN</span></a>`;
 }
 const dayLabel = day => new Date(day + "T12:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
 
@@ -1471,13 +1518,18 @@ const isSea = spot => spot.sea ?? !/^(Lacs?|Étangs?|Base de loisirs)(\s|$)/i.te
 async function fetchMarine(spot, days){
   if (!isSea(spot)) return null;
   try {
+    let j = await preGet("mw", spot, days);
+    if (j === null) return null;
+    if (!j) {
     const u = new URL("https://marine-api.open-meteo.com/v1/marine");
     u.search = new URLSearchParams({latitude: spot.lat, longitude: spot.lon,
       hourly: "wave_height,wave_period,wave_direction,sea_surface_temperature,sea_level_height_msl",
       cell_selection: "sea", timezone: "Europe/Paris", forecast_days: days});
     const r = await fetchRetry(u, 3);
     if (!r.ok) { console.info("Wind Slots – service mer en erreur", r.status, "pour", spot.name); return null; }
-    const j = await r.json(); if (!j.hourly) return null;
+    j = await r.json();
+    }
+    if (!j.hourly) return null;
     // Les spots de la liste sont tous en bord de mer : on leur fait confiance. Pour un lieu ajouté par recherche
     // (souvent une ville), on écarte les données si la case de mer utilisée est à plus de 15 km.
     const dist = j.latitude != null ? km(spot.lat, spot.lon, j.latitude, j.longitude) : 0;
@@ -1559,8 +1611,8 @@ function tilesHTML(spot, z, S){
   let s = "";
   for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
     const x = tx + dx, y = ty + dy;
-    const fb = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}`;
-    s += `<img src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}" data-fb="${fb}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}" alt="" style="left:${Math.round(x * 256 - px + S / 2)}px;top:${Math.round(y * 256 - py + S / 2)}px">`;
+    const fb = tileUrl(IGN_PLAN, z, x, y);
+    s += `<img src="${tileUrl(IGN_ORTHO, z, x, y)}" data-fb="${fb}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}" alt="" style="left:${Math.round(x * 256 - px + S / 2)}px;top:${Math.round(y * 256 - py + S / 2)}px">`;
   }
   return s;
 }
@@ -1600,15 +1652,12 @@ function openMap(id){
   loadLeaflet().then(L => {
     if (!d.open) return;
     lmap = L.map("lmap", {zoomControl: true, attributionControl: true, zoomSnap: 0.5}).setView([spot.lat, spot.lon], 12);
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      {maxZoom: 18, attribution: "Imagerie © Esri, Maxar, Earthstar Geographics"}).addTo(lmap);
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-      {maxZoom: 18, opacity: .9}).addTo(lmap);
+    L.tileLayer(IGN_ORTHO, {maxZoom: 19, attribution: 'Photos aériennes © <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a>'}).addTo(lmap);
     L.circleMarker([spot.lat, spot.lon], {radius: 8, color: "#fff", weight: 2, fillColor: "#FF3D7F", fillOpacity: 1}).addTo(lmap);
     // on peut zoomer, mais pas sortir du cadre visible à l'ouverture ni dézoomer au-delà
     lmap.setMaxBounds(lmap.getBounds()); lmap.options.maxBoundsViscosity = 1; lmap.setMinZoom(lmap.getZoom());
   }).catch(() => {
-    $("lmap").innerHTML = tilesHTML(spot, 12, S) + `<span class="pin"></span><span class="osm">© Esri</span>`;
+    $("lmap").innerHTML = tilesHTML(spot, 12, S) + `<span class="pin"></span><span class="osm">© IGN</span>`;
   });
   animateWind($("windcv"), S, c.dir, c.wavg, MODE === "surf" ? c.sd : null, c.sp);
 }
@@ -1666,13 +1715,17 @@ const SLOTREG = {};
 // ================= MODE SURF =================
 // Houle (Open-Meteo Marine) : houle primaire si disponible, sinon hauteur/période des vagues
 async function fetchSurfMarine(spot, days){
+  let j = await preGet("ms", spot, days);
+  if (!j) {
   const u = new URL("https://marine-api.open-meteo.com/v1/marine");
   u.search = new URLSearchParams({latitude: spot.lat, longitude: spot.lon,
     hourly: "swell_wave_height,swell_wave_period,swell_wave_direction,wave_height,wave_period,wave_direction,sea_level_height_msl,sea_surface_temperature",
     cell_selection: "sea", timezone: "Europe/Paris", forecast_days: days});
   const r = await fetchRetry(u, 4);
   if (!r.ok) throw new Error("houle indisponible (HTTP " + r.status + ")");
-  const j = await r.json(); if (!j.hourly) throw new Error("houle indisponible");
+  j = await r.json();
+  }
+  if (!j.hourly) throw new Error("houle indisponible");
   if (String(spot.id).startsWith("geo-") && j.latitude != null && km(spot.lat, spot.lon, j.latitude, j.longitude) > 25) throw new Error("pas de données de houle à proximité");
   const idx = {}; j.hourly.time.forEach((t, i) => idx[t] = i);
   return {h: j.hourly, idx};
@@ -1754,15 +1807,15 @@ function swellGauge(c){
   const ticks = [0, 1, 2, 3, 4].map(v => `<em style="left:${pc(v)}%">${v}</em>`).join("");
   return `<div class="gauge" title="Hauteur de houle du créneau, en mètres"><u style="left:${pc(c.shlo)}%;width:${Math.max(2, pc(c.shhi) - pc(c.shlo))}%"></u>${ticks}<em class="unit">m</em></div>`;
 }
-// Échelle : un surfeur de 1,65 m à côté d'une vague à la hauteur de houle max du créneau
+// Échelle : un surfeur de 1,60 m à côté d'une vague à la hauteur de houle max du créneau
 function sizeScale(c){
-  const base = 50, k = 40 / 3.2, H = Math.min(3.6, c.shhi), hp = Math.max(3, H * k), man = 1.65 * k;
+  const base = 50, k = 40 / 3.2, H = Math.min(3.6, c.shhi), hp = Math.max(3, H * k), man = 1.6 * k;
   const top = base - hp, x0 = 22, x1 = 58;
   const wave = `M${x0} ${base} C${x0 + 10} ${base} ${x0 + 14} ${top + hp * 0.25} ${x0 + 22} ${top} C${x0 + 28} ${top - 2} ${x0 + 33} ${top + 3} ${x0 + 31} ${top + Math.min(8, hp * 0.45)}`
     + ` C${x0 + 28} ${top + 3} ${x0 + 25} ${top + 4} ${x0 + 24} ${top + Math.min(9, hp * 0.5)} C${x0 + 28} ${base - 2} ${x1} ${base} ${x1} ${base} Z`;
   const hx = 10, feet = base, head = base - man;
-  return `<svg class="sscale" viewBox="0 0 62 54" role="img" aria-label="Vague de ${fmt1(c.shhi)} m à côté d'un surfeur de 1,65 m">
-    <title>Vague de ${fmt1(c.shhi)} m à côté d'un surfeur de 1,65 m</title>
+  return `<svg class="sscale" viewBox="0 0 62 54" role="img" aria-label="Vague de ${fmt1(c.shhi)} m à côté d'un surfeur de 1,60 m">
+    <title>Vague de ${fmt1(c.shhi)} m à côté d'un surfeur de 1,60 m</title>
     <line x1="0" y1="${base}" x2="62" y2="${base}" stroke="#00E5FF" stroke-width="1.5"/>
     <path d="${wave}" fill="#00E5FF" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
     <path d="M${x0 + 20} ${top + 1.5} C${x0 + 26} ${top - 1} ${x0 + 31} ${top + 2} ${x0 + 30.5} ${top + 6}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
@@ -1830,7 +1883,7 @@ function dangerBtn(spot, c){
 function surfSlotHTML(spot, c){
   const bft = c.bftlo === c.bfthi ? `${c.bfthi} Bft` : `${c.bftlo}–${c.bfthi} Bft`;
   return `<div class="time">${hhmm(c.start)} – ${hhmm(c.end)}</div>
-    <div class="vals swell"><div class="svl"><span class="hv">${fmt1(c.shlo)}–${fmt1(c.shhi)}<i>m</i></span> · ${c.sp} s · ${swArrow(c.sd)}houle de ${dirName(c.sd)} <small class="hnote">${c.coef === 1 ? "au large" : "estimée au spot (abri ×" + String(c.coef).replace(".", ",") + ")"}</small>${swellGauge(c)}</div>${sizeScale(c)}</div>
+    <div class="vals swell"><div class="svl"><span class="hv">${fmt1(c.shlo)}–${fmt1(c.shhi)}<i>m</i></span> · ${c.sp} s · ${swArrow(c.sd)}houle de ${dirName(c.sd)} <small class="hnote">${c.coef === 1 ? "au large" : "estimée au spot (" + (c.coef < 1 ? "abri" : "amplifiée") + " ×" + String(c.coef).replace(".", ",") + ")"}</small>${swellGauge(c)}</div>${sizeScale(c)}</div>
     ${timeline(c)}
     <div class="side">${wxBadge(c)}<div class="dir">${arrow(c.dir)}${dirName(c.dir)}</div></div>
     ${turnChip(c)}
@@ -1846,8 +1899,8 @@ function faceBtn(spot){
 }
 function coefSel(spot){
   const k = coefOf(spot);
-  return `<label class="coef" title="La houle des prévisions est celle du large. Sur un spot abrité, elle est plus petite : ajuste ce coefficient selon ce que tu observes.">Abri du spot
-    <select data-spot="${esc(spot.id)}">${COEFS.map(v => `<option value="${v}"${v === k ? " selected" : ""}>${v === 1 ? "exposé (×1)" : "×" + String(v).replace(".", ",")}</option>`).join("")}</select></label>`;
+  return `<label class="coef" title="La houle des prévisions est celle du large. Un spot abrité la reçoit plus petite (moins de ×1) ; un spot qui prend particulièrement bien la houle la grossit (jusqu'à ×1,5). Ajuste selon ce que tu observes.">Effet du spot
+    <select data-spot="${esc(spot.id)}">${COEFS.map(v => `<option value="${v}"${v === k ? " selected" : ""}>${v === 1 ? "neutre (×1)" : "×" + String(v).replace(".", ",") + (v === 1.5 ? " (amplifie)" : v === 0.3 ? " (très abrité)" : "")}</option>`).join("")}</select></label>`;
 }
 function render(all, fresh){
   // on n'affiche que les spots avec au moins un créneau (ou une erreur à signaler)
@@ -1892,6 +1945,7 @@ async function check(){
     $("status").textContent = ""; return;
   }
   const liveP = fetchLive();
+  preReset();
   const results = await pool(spots, 3, async spot => {
     if (MODE === "surf") try {
       const [data, sea] = await Promise.all([fetchSpot(spot, s.days), fetchSurfMarine(spot, s.days)]);
@@ -1918,7 +1972,9 @@ async function check(){
   $("results").classList.remove("busy");
   render(results, new Set());
   const f = d => d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
-  $("status").textContent = navigator.onLine ? `Prévisions mises à jour à ${f(new Date())}` : "Hors ligne : affichage des dernières prévisions enregistrées";
+  const when = preUsed ? new Date(preUsed) : new Date();
+  const day = when.toDateString() === new Date().toDateString() ? "" : ` le ${when.toLocaleDateString("fr-FR", {weekday: "long"})}`;
+  $("status").textContent = navigator.onLine ? `Prévisions mises à jour${day} à ${f(when)}` : "Hors ligne : affichage des dernières prévisions enregistrées";
 }
 
 // ---------- Appli installable ----------
