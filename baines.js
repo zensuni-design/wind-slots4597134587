@@ -23,7 +23,10 @@
   '.rb-pan{position:absolute;inset:0;transform-origin:0 0;will-change:transform;--k:1}' +
   '.rb-map img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;-webkit-user-drag:none}' +
   '.rb-a{position:absolute;width:0;height:0;transform:scale(var(--k));z-index:2}' +
-  '.rb-a>.rb-m{left:0;top:0}' +
+  '.rb-a>.rb-m{left:0;top:0}.rb-a.on{z-index:4}' +
+  '.rb-tip{display:none;position:absolute;left:20px;top:0;transform:translateY(-50%);white-space:nowrap;padding:5px 9px;border:2px solid #000;border-radius:10px;background:var(--yel,#FFE14D);color:#000;font:800 12px/1.25 Nunito,sans-serif;box-shadow:2px 2px 0 #000;pointer-events:none}' +
+  '.rb-a.on .rb-tip{display:block}.rb-a.left .rb-tip{left:auto;right:20px}' +
+  '.rb-li.sel{background:rgba(255,225,77,.14);border-radius:10px}' +
   '.rb-zc{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;z-index:5}' +
   '.rb-zc button{width:40px;height:40px;min-height:0;margin:0;padding:0;border:2px solid #000;border-radius:10px;background:#fff;color:#000;font:800 20px/1 Nunito,sans-serif;box-shadow:2px 2px 0 #000;cursor:pointer}' +
   '.rb-zc button:disabled{opacity:.45;cursor:default}' +
@@ -135,7 +138,8 @@
       marks += '<div class="rb-bl" style="left:' + (num(b.x) * 100 - 8) + '%;top:' + num(b.y) * 100 + '%"></div>';
     });
     peaks.forEach(function (p, i) {
-      marks += anchor(num(p.x) * 100, num(p.y) * 100, '<div class="rb-m rb-pk ' + (p.side === 'nord' ? 'n' : 's') + '" data-i="' + i + '">' + (i + 1) + '</div>');
+      var tip = '<div class="rb-tip">Pic ' + (i + 1) + ' · ' + esc(where(num(p.dist_km))) + '<br>' + esc(label(num(p.score))) + ', bord de baïne</div>';
+      marks += '<div class="rb-a" data-a="' + i + '" style="left:' + num(p.x) * 100 + '%;top:' + num(p.y) * 100 + '%"><div class="rb-m rb-pk ' + (p.side === 'nord' ? 'n' : 's') + '" data-i="' + i + '">' + (i + 1) + '</div>' + tip + '</div>';
     });
 
     var list = peaks.map(function (p, i) {
@@ -167,21 +171,38 @@
 
     var back = shell(title, html);
     var mapEl = back.querySelector('.rb-map');
-    var zoom = zoomable(mapEl, back.querySelector('.rb-sheet'), W);
+    function select(i) {
+      i = i == null ? '' : String(i);
+      back.querySelectorAll('.rb-pk').forEach(function (m) { m.classList.toggle('on', m.getAttribute('data-i') === i); });
+      var mr = mapEl.getBoundingClientRect();
+      back.querySelectorAll('.rb-a[data-a]').forEach(function (a) {
+        var on = a.getAttribute('data-a') === i;
+        a.classList.toggle('on', on);
+        if (on) a.classList.toggle('left', a.getBoundingClientRect().left - mr.left > mr.width * 0.5);   // bulle du côté où il y a de la place
+      });
+      back.querySelectorAll('.rb-li[data-i]').forEach(function (li) { li.classList.toggle('sel', li.getAttribute('data-i') === i); });
+    }
+    // toucher l'image : sélectionne le pic le plus proche (ou rien si on touche ailleurs)
+    var zoom = zoomable(mapEl, back.querySelector('.rb-sheet'), W, function (cx, cy) {
+      var best = null, bd = 30;
+      back.querySelectorAll('.rb-pk').forEach(function (m) {
+        var r = m.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy);
+        if (d < bd) { bd = d; best = m.getAttribute('data-i'); }
+      });
+      select(best);
+    });
     back.querySelectorAll('.rb-li[data-i]').forEach(function (li) {
       li.addEventListener('click', function (e) {
         if (e.target.closest('a')) return;
         var i = li.getAttribute('data-i'), p = peaks[+i];
-        back.querySelectorAll('.rb-pk').forEach(function (m) {
-          m.classList.toggle('on', m.getAttribute('data-i') === i);
-        });
         if (p) { zoom.to(num(p.x), num(p.y), 4); mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        setTimeout(function () { select(i); }, 320);
       });
     });
   }
 
   // Zoom de l'image : pincement, double-tape, molette, boutons ; glisser pour se déplacer.
-  function zoomable(map, sheet, widthM) {
+  function zoomable(map, sheet, widthM, onTap) {
     var pan = map.querySelector('.rb-pan'), MAX = 8;
     var s = 1, tx = 0, ty = 0, pts = {}, g = null, lastTap = 0, moved = false;
     function box() { return { w: map.clientWidth, h: map.clientHeight }; }
@@ -243,6 +264,7 @@
       delete pts[e.pointerId];
       if (single && !moved && e.type === 'pointerup') {
         var now = Date.now();
+        if (onTap) onTap(e.clientX, e.clientY);
         if (now - lastTap < 320) { if (s > 3) { s = 1; tx = ty = 0; apply(true); } else at(2.5, p.x, p.y, true); lastTap = 0; }
         else lastTap = now;
       }
