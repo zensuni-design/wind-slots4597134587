@@ -544,6 +544,10 @@ header .hwrap button,header .hwrap .modesw,header .hwrap a{pointer-events:auto}
 .hnote{font-size:11px;color:rgba(255,255,255,.75);font-weight:800}
 .coef{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;font-weight:800;color:var(--muted)}
 .coef select{font:800 12px Nunito,sans-serif;color:#fff;background:var(--bg);border:2px solid #000;border-radius:8px;padding:2px 4px}
+/* bouton « Pics & baïnes » (mode Surf, côte Landes-Gironde) */
+.pics{display:inline-flex;align-items:center;gap:6px;width:auto;min-height:34px;margin:6px 0 0;padding:4px 12px;font:800 13px Nunito,sans-serif;color:#000;background:var(--cyan);border:2px solid #000;border-radius:999px;box-shadow:3px 3px 0 #000;cursor:pointer}
+.pics:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #000}
+.pics svg{width:16px;height:16px;flex:none}
 @media(max-width:480px){.slot>.time{font-size:18px;white-space:nowrap}.slot>.side{gap:6px}.slot .wx{font-size:15px}.slot .wx svg{width:22px;height:24px}.slot .dir{font-size:16px;gap:4px}.slot .dir svg.warrow{width:30px;height:30px}}
 
 /* taille des vagues : valeur magenta en relief, unité en jaune ; échelle surfeur / vague */
@@ -1908,6 +1912,9 @@ function faceBtn(spot){
   return f == null ? `<button type="button" class="face warn" data-spot="${esc(spot.id)}">Régler l'orientation de la plage</button>`
     : `<button type="button" class="face mini" data-spot="${esc(spot.id)}" title="Plage orientée ${dirName(f)} : toucher pour modifier" aria-label="Orientation de la plage : ${dirName(f)}, modifier"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5l2.6 7H9.4z" fill="#FF3D7F"/><path d="M12 19l-2.6-7h5.2z" fill="currentColor"/></svg></button>`;
 }
+// Pics et baïnes détectés sur image satellite : côte sableuse Landes-Gironde seulement
+const bainesOK = spot => SURF_BASE.some(b => b.id === spot.id) && spot.lat >= 43.6 && spot.lat <= 45.45 && spot.lon < -1.1 && spot.face >= 255 && spot.face <= 295;
+const bainesBtn = spot => `<button type="button" class="pics" data-baines="${esc(spot.id)}" aria-label="Pics et baïnes à 2 km autour de ${esc(spot.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15c3 0 3-3 6-3s3 3 6 3 3-3 6-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="6" r="2.6" fill="#FF3D7F" stroke="#000" stroke-width="1.2"/></svg>Pics &amp; baïnes ±2 km</button>`;
 function coefSel(spot){
   const k = coefOf(spot);
   return `<label class="coef" title="La houle des prévisions est celle du large. Un spot abrité la reçoit plus petite (moins de ×1) ; un spot qui prend particulièrement bien la houle la grossit (jusqu'à ×1,5). Ajuste selon ce que tu observes.">Effet du spot
@@ -1939,7 +1946,7 @@ function render(all, fresh){
           <div class="tag"><span>${c.len} h · <span class="src" title="Modèle utilisé pour trouver ce créneau">${esc(c.src)}</span> · <b class="cf">${CONF[c.conf]}</b>${agText(c)} ${stormTag(c)}</span>${calLinks(spot, c)}</div></div>`}`;
       }).join("");
     }
-    return `<div class="spot card"><div class="spothead">${mapThumb(spot)}<div><h2><span class="sname"><span class="ini">${esc(spot.name.charAt(0))}</span>${esc(spot.name.slice(1))}</span> <small>${slots ? slots.length : 0} créneau${slots && slots.length > 1 ? "x" : ""}</small></h2>${liveLine(spot)}${MODE === "surf" ? coefSel(spot) : ""}</div></div>${body}</div>`;
+    return `<div class="spot card"><div class="spothead">${mapThumb(spot)}<div><h2><span class="sname"><span class="ini">${esc(spot.name.charAt(0))}</span>${esc(spot.name.slice(1))}</span> <small>${slots ? slots.length : 0} créneau${slots && slots.length > 1 ? "x" : ""}</small></h2>${liveLine(spot)}${MODE === "surf" ? coefSel(spot) : ""}${MODE === "surf" && bainesOK(spot) ? "<br>" + bainesBtn(spot) : ""}</div></div>${body}</div>`;
   }).join("");
 }
 
@@ -2080,5 +2087,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
 init();
 }
 </script>
+<script src="baines.js" defer></script>
 </body>
 </html>
