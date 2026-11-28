@@ -1178,6 +1178,17 @@ async function pool(items, n, fn){
 // de la liste et publie les réponses dans data/. L'appli lit ces fichiers ; elle n'appelle Open-Meteo
 // directement que pour les lieux ajoutés par recherche, ou si les fichiers manquent ou ont plus de 8 h.
 const PRE_MAX_AGE = 8 * 3600e3;
+// Rythme de la tâche GitHub (doit correspondre au « cron » de .github/workflows/previsions.yml : "7 */3 * * *", heures UTC)
+const PRE_EVERY_H = 3, PRE_AT_MIN = 7, PRE_MARGIN_MIN = 25; // marge : GitHub démarre parfois en retard
+// Heure estimée de la prochaine mise à jour : premier passage prévu après les données, + marge, arrondie à 5 min
+function preNext(t){
+  const d = new Date(t);
+  const n = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), Math.floor(d.getUTCHours() / PRE_EVERY_H) * PRE_EVERY_H, PRE_AT_MIN));
+  while (n <= d) n.setUTCHours(n.getUTCHours() + PRE_EVERY_H);
+  n.setUTCMinutes(n.getUTCMinutes() + PRE_MARGIN_MIN);
+  n.setUTCMinutes(Math.ceil(n.getUTCMinutes() / 5) * 5, 0, 0);
+  return n;
+}
 let preIdx = null, preMemo = new Map(), preUsed = null;
 function preReset(){ preIdx = null; preMemo = new Map(); preUsed = null; }
 const preFresh = j => j && j.t && (!navigator.onLine || Date.now() - Date.parse(j.t) < PRE_MAX_AGE);
@@ -1974,7 +1985,12 @@ async function check(){
   const f = d => d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
   const when = preUsed ? new Date(preUsed) : new Date();
   const day = when.toDateString() === new Date().toDateString() ? "" : ` le ${when.toLocaleDateString("fr-FR", {weekday: "long"})}`;
-  $("status").textContent = navigator.onLine ? `Prévisions mises à jour${day} à ${f(when)}` : "Hors ligne : affichage des dernières prévisions enregistrées";
+  let next = "";
+  if (preUsed) {
+    const n = preNext(preUsed);
+    next = n > Date.now() ? ` · prochaine vers ${f(n).replace(":", "h")}` : " · prochaine d'un instant à l'autre";
+  }
+  $("status").textContent = navigator.onLine ? `Prévisions mises à jour${day} à ${f(when)}${next}` : "Hors ligne : affichage des dernières prévisions enregistrées";
 }
 
 // ---------- Appli installable ----------
