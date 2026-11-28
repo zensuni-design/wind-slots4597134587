@@ -9,6 +9,11 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+    inputs:
+      forcer_baines:
+        description: "Refaire l'analyse satellite des pics et baïnes maintenant"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -41,6 +46,40 @@ jobs:
         run: node scripts/fetch-data.mjs _site
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+      # Pics et baïnes (mode Surf) : analyse des images satellite Sentinel-2,
+      # 2 fois par jour seulement (vers 1 h et 16 h, heure de Paris). Entre-temps,
+      # on réutilise le dernier résultat gardé en cache. En cas de panne, le site est
+      # quand même publié avec le résultat précédent.
+      - name: Pics et baïnes – créneau d'analyse
+        id: bslot
+        run: |
+          if [ "${{ inputs.forcer_baines }}" = "true" ]; then echo "k=force-${{ github.run_id }}" >> "$GITHUB_OUTPUT"
+          else echo "k=$(date -u +%F)$([ "$(date -u +%H)" -ge 15 ] && echo b || echo a)" >> "$GITHUB_OUTPUT"; fi
+      - name: Pics et baïnes – reprendre le dernier résultat
+        id: bcache
+        uses: actions/cache@v4
+        with:
+          path: baines-out
+          key: baines-${{ steps.bslot.outputs.k }}
+          restore-keys: baines-
+      - uses: actions/setup-python@v5
+        if: steps.bcache.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.12"
+      - name: Pics et baïnes – analyser les images satellite
+        if: steps.bcache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          AWS_NO_SIGN_REQUEST: "YES"
+          GDAL_DISABLE_READDIR_ON_OPEN: "EMPTY_DIR"
+          GDAL_HTTP_MULTIRANGE: "YES"
+        run: |
+          pip install --quiet numpy rasterio pyproj requests pillow
+          python scripts/detect_baines.py baines-out
+      - name: Pics et baïnes – copier dans le site
+        run: |
+          if [ -f baines-out/spots.json ]; then mkdir -p _site/baines && cp -r baines-out/. _site/baines/; fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
