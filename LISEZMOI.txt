@@ -6,9 +6,7 @@ Contenu du dossier
 - manifest.webmanifest   description de l'appli (nom, icônes, couleurs, plein écran)
 - sw.js                  mode hors ligne (garde l'appli et les dernières prévisions)
 - icon-*.png, apple-touch-icon.png, favicon-32.png   icônes
-- baines.js              fenêtre « Pics & baïnes » du mode Surf
 - scripts/fetch-data.mjs                 récupère les prévisions de tous les spots (lancé par GitHub)
-- scripts/detect_baines.py               repère pics et baïnes sur les images satellite (lancé par GitHub)
 - .github/workflows/previsions.yml       tâche automatique GitHub : prévisions + mise en ligne
   (dossier caché : sur Mac, Cmd+Maj+. dans le Finder pour l'afficher)
 
@@ -34,17 +32,6 @@ Bon à savoir
 - Si un passage échoue (Open-Meteo saturé), le spot reprend les données du passage précédent
   (moins de 12 h) ; au-delà, l'appli interroge Open-Meteo directement.
 
-Pics & baïnes (mode Surf)
-- Sur les spots de la côte Landes-Gironde (Capbreton à Montalivet), un bouton « Pics & baïnes ±2 km »
-  ouvre l'image satellite récente de la zone avec les pics probables et les baïnes repérées.
-- Images : Copernicus Sentinel-2 (10 m, une image tous les 2 à 5 jours, inutilisable s'il y a des nuages).
-  Gratuites, utilisation commerciale autorisée, à condition de garder la mention
-  « Contient des données Copernicus Sentinel modifiées » (affichée dans la fenêtre).
-- La tâche « Prévisions et mise en ligne » refait l'analyse 2 fois par jour (vers 1 h et 16 h) ;
-  entre-temps elle réutilise le dernier résultat. Si l'analyse échoue, le site est quand même publié.
-- Le dossier baines/ du site n'est PAS dans le dépôt : il est fabriqué par la tâche.
-- Détection automatique : à confirmer sur place. Les bancs bougent après chaque grosse houle.
-
 Mettre à jour l'appli plus tard
 - Remplace les fichiers dans le dépôt : la tâche se relance et remet le site en ligne.
 - Dans sw.js, change la ligne  const VERSION = "ws-v27";  (ws-v28…)
@@ -53,5 +40,4 @@ Mettre à jour l'appli plus tard
 
 Crédits obligatoires
 Le pied de page crédite Open-Meteo (CC BY 4.0), OpenWindMap et l'IGN : ne le supprime pas.
-La fenêtre Pics & baïnes affiche la mention Copernicus Sentinel : ne la supprime pas non plus.
 L'API gratuite d'Open-Meteo est réservée à un usage non commercial (pas de pub ni d'abonnement).

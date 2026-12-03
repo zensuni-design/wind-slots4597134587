@@ -544,10 +544,6 @@ header .hwrap button,header .hwrap .modesw,header .hwrap a{pointer-events:auto}
 .hnote{font-size:11px;color:rgba(255,255,255,.75);font-weight:800}
 .coef{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;font-weight:800;color:var(--muted)}
 .coef select{font:800 12px Nunito,sans-serif;color:#fff;background:var(--bg);border:2px solid #000;border-radius:8px;padding:2px 4px}
-/* bouton « Pics & baïnes » (mode Surf, côte Landes-Gironde) */
-.pics{display:inline-flex;align-items:center;gap:6px;width:auto;min-height:34px;margin:6px 0 0;padding:4px 12px;font:800 13px Nunito,sans-serif;color:#000;background:var(--cyan);border:2px solid #000;border-radius:999px;box-shadow:3px 3px 0 #000;cursor:pointer}
-.pics:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #000}
-.pics svg{width:16px;height:16px;flex:none}
 @media(max-width:480px){.slot>.time{font-size:18px;white-space:nowrap}.slot>.side{gap:6px}.slot .wx{font-size:15px}.slot .wx svg{width:22px;height:24px}.slot .dir{font-size:16px;gap:4px}.slot .dir svg.warrow{width:30px;height:30px}}
 
 /* taille des vagues : valeur magenta en relief, unité en jaune ; échelle surfeur / vague */
@@ -581,6 +577,11 @@ header .hwrap button,header .hwrap .modesw,header .hwrap a{pointer-events:auto}
 
 .turn{justify-self:start;display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 6px;font:800 13px Nunito,sans-serif;color:#fff;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(255,255,255,.08);white-space:nowrap}
 .turn svg{width:16px;height:16px}
+
+.share{display:inline-flex;align-items:center;gap:6px;width:auto;min-height:0;margin:6px 0 0;padding:6px 12px;font:800 14px Nunito,sans-serif;color:#000;background:var(--cyan);border:2px solid var(--blk);border-radius:999px;box-shadow:2px 2px 0 var(--pink)}
+.share svg{width:16px;height:16px}
+.share::after{display:none}
+.share:hover{background:#7ff3ff;transform:none}
 </style>
 </head>
 <body>
@@ -1068,11 +1069,13 @@ function init(){
   };
   // Toucher ou cliquer un créneau : il s'allume et sa carte s'ouvre en grand avec le vent animé
   R.addEventListener("click", e => {
+    const sh = e.target.closest(".share"); if (sh) { shareSlot(sh); return; }
     if (e.target.closest("a, button")) return;
     const s = e.target.closest(".slot"); if (!s) return;
     setActive(s); openMap(s.id);
   });
   R.addEventListener("keydown", e => {
+    if (e.target.closest("a, button")) return;
     const s = e.target.closest(".slot");
     if (s && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setActive(s); openMap(s.id); }
   });
@@ -1430,6 +1433,26 @@ function timeline(c){
 // Heures locales ("2026-11-26T09:00") -> UTC, pour que l'agenda place le RDV à la bonne heure
 const toUtc = t => new Date(t).toISOString();
 const CAL_ICO = `<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+// Partage d'un créneau (menu de partage du téléphone, sinon copie dans le presse-papiers)
+const SHARE_ICO = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18.5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4M8.3 13.2l7.4 4" stroke="currentColor" stroke-width="2"/></svg>`;
+function shareText(spot, c){
+  const when = `${dayLabel(c.day)}, ${hhmm(c.start)}–${hhmm(c.end)}`;
+  if (MODE === "surf") {
+    const side = c.sideBest ? " " + SIDE_LBL[c.sideBest].toLowerCase() : "";
+    return `🌊 ${spot.name} · ${when} : houle ${fmt1(c.shlo)}–${fmt1(c.shhi)} m · ${c.sp} s, vent ${c.bfthi} Bft${side}. Trouvé avec Surf Windows !`;
+  }
+  const w = c.wlo === c.whi ? `${c.wlo}` : `${c.wlo}–${c.whi}`;
+  return `🌬️ ${spot.name} · ${when} : ${w} nds de ${dirName(c.dir)}${c.gmax != null ? ` (rafales ${c.gmax})` : ""}. Trouvé avec Wind Windows !`;
+}
+const shareBtn = (spot, c) => `<button type="button" class="share" data-text="${esc(shareText(spot, c))}" aria-label="Partager ce créneau">${SHARE_ICO}<span>Partager</span></button>`;
+async function shareSlot(b){
+  const text = b.dataset.text, url = location.origin + location.pathname;
+  try {
+    if (navigator.share) { await navigator.share({title: MODE === "surf" ? "Surf Windows !" : "Wind Windows !", text, url}); return; }
+    await navigator.clipboard.writeText(text + "\n" + url);
+    const s = b.querySelector("span"); s.textContent = "Copié !"; setTimeout(() => s.textContent = "Partager", 1800);
+  } catch(e) { /* partage annulé par l'utilisateur */ }
+}
 function calLinks(spot, c){
   const title = `Session ${MODE === "surf" ? "surf" : "wing/windsurf"} – ${spot.name}`;
   const desc = MODE === "surf" ? `Houle ${fmt1(c.shlo)}–${fmt1(c.shhi)} m, ${c.sp} s. Vent ${c.bfthi} Bft${c.sideBest ? " " + SIDE_LBL[c.sideBest].toLowerCase() : ""}. Prévision : ${CONF[c.conf].toLowerCase()}.` : `Vent ${c.wlo}–${c.whi} nds (moy. ${c.wavg})` + (c.gmax != null ? `, rafales ${c.gmax} nds` : "") + `, direction ${dirName(c.dir)}. Prévision : ${CONF[c.conf].toLowerCase()}.`;
@@ -1904,7 +1927,7 @@ function surfSlotHTML(spot, c){
     ${turnChip(c)}
     <div class="sea surfwind"><span>Vent <b>${bft}</b> (${c.wlo === c.whi ? c.wlo : c.wlo + "–" + c.whi} nds) ${sideTag(c)}</span></div>
     ${seaLine(c)}
-    <div class="tag"><span>${c.len} h · <b class="cf">${CONF[c.conf]}</b> ${stormTag(c)}</span>${calLinks(spot, c)}</div>`;
+    <div class="tag"><span>${c.len} h · <b class="cf">${CONF[c.conf]}</b> ${stormTag(c)}</span>${calLinks(spot, c)}${shareBtn(spot, c)}</div>`;
 }
 
 function faceBtn(spot){
@@ -1912,9 +1935,6 @@ function faceBtn(spot){
   return f == null ? `<button type="button" class="face warn" data-spot="${esc(spot.id)}">Régler l'orientation de la plage</button>`
     : `<button type="button" class="face mini" data-spot="${esc(spot.id)}" title="Plage orientée ${dirName(f)} : toucher pour modifier" aria-label="Orientation de la plage : ${dirName(f)}, modifier"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 5l2.6 7H9.4z" fill="#FF3D7F"/><path d="M12 19l-2.6-7h5.2z" fill="currentColor"/></svg></button>`;
 }
-// Pics et baïnes détectés sur image satellite : côte sableuse Landes-Gironde seulement
-const bainesOK = spot => SURF_BASE.some(b => b.id === spot.id) && spot.lat >= 43.6 && spot.lat <= 45.45 && spot.lon < -1.1 && spot.face >= 255 && spot.face <= 295;
-const bainesBtn = spot => `<button type="button" class="pics" data-baines="${esc(spot.id)}" aria-label="Pics et baïnes à 2 km autour de ${esc(spot.name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15c3 0 3-3 6-3s3 3 6 3 3-3 6-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="6" r="2.6" fill="#FF3D7F" stroke="#000" stroke-width="1.2"/></svg>Pics &amp; baïnes ±2 km</button>`;
 function coefSel(spot){
   const k = coefOf(spot);
   return `<label class="coef" title="La houle des prévisions est celle du large. Un spot abrité la reçoit plus petite (moins de ×1) ; un spot qui prend particulièrement bien la houle la grossit (jusqu'à ×1,5). Ajuste selon ce que tu observes.">Effet du spot
@@ -1943,10 +1963,10 @@ function render(all, fresh){
           <div class="side">${wxBadge(c)}<div class="dir">${arrow(c.dir)}${dirName(c.dir)}</div></div>
           ${turnChip(c)}${dangerBtn(spot, c)}
           ${seaLine(c)}
-          <div class="tag"><span>${c.len} h · <span class="src" title="Modèle utilisé pour trouver ce créneau">${esc(c.src)}</span> · <b class="cf">${CONF[c.conf]}</b>${agText(c)} ${stormTag(c)}</span>${calLinks(spot, c)}</div></div>`}`;
+          <div class="tag"><span>${c.len} h · <span class="src" title="Modèle utilisé pour trouver ce créneau">${esc(c.src)}</span> · <b class="cf">${CONF[c.conf]}</b>${agText(c)} ${stormTag(c)}</span>${calLinks(spot, c)}${shareBtn(spot, c)}</div></div>`}`;
       }).join("");
     }
-    return `<div class="spot card"><div class="spothead">${mapThumb(spot)}<div><h2><span class="sname"><span class="ini">${esc(spot.name.charAt(0))}</span>${esc(spot.name.slice(1))}</span> <small>${slots ? slots.length : 0} créneau${slots && slots.length > 1 ? "x" : ""}</small></h2>${liveLine(spot)}${MODE === "surf" ? coefSel(spot) : ""}${MODE === "surf" && bainesOK(spot) ? "<br>" + bainesBtn(spot) : ""}</div></div>${body}</div>`;
+    return `<div class="spot card"><div class="spothead">${mapThumb(spot)}<div><h2><span class="sname"><span class="ini">${esc(spot.name.charAt(0))}</span>${esc(spot.name.slice(1))}</span> <small>${slots ? slots.length : 0} créneau${slots && slots.length > 1 ? "x" : ""}</small></h2>${liveLine(spot)}${MODE === "surf" ? coefSel(spot) : ""}</div></div>${body}</div>`;
   }).join("");
 }
 
@@ -2087,6 +2107,5 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
 init();
 }
 </script>
-<script src="baines.js" defer></script>
 </body>
 </html>

@@ -2,9 +2,9 @@
 // - L'appli (page, icônes, polices) est mise en cache : elle s'ouvre même sans réseau.
 // - Les prévisions sont demandées au réseau en priorité ; sans réseau, on renvoie la dernière réponse enregistrée.
 // Changer VERSION à chaque mise en ligne d'une nouvelle version pour forcer la mise à jour.
-const VERSION = "ws-v29";
+const VERSION = "ws-v27";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
-  "./icon-maskable-512.png", "./apple-touch-icon.png", "./favicon-32.png", "./baines.js"];
+  "./icon-maskable-512.png", "./apple-touch-icon.png", "./favicon-32.png"];
 const DATA_HOSTS = ["api.open-meteo.com", "marine-api.open-meteo.com", "geocoding-api.open-meteo.com", "api.pioupiou.fr"];
 
 self.addEventListener("install", e => {
