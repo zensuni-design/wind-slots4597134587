@@ -2318,21 +2318,31 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
     requestAnimationFrame(frame);
     if (!visible || document.hidden || now - last < 33) return;   // ~30 images/s, en pause hors écran
     last = now; const t = (now - t0) / 1000, jy = jump(t);
-    o.clearRect(0, 0, W, H);
-    o.drawImage(img.sky, 0, 0);
+    // Cadrage : sur téléphone, comme avant. Sur ordinateur, la scène est mise à la hauteur du bandeau
+    // (personnages plus petits) et élargie : décors répétés sur les côtés, ciel prolongé.
+    const cw = cv.width, ch = cv.height, d = devicePixelRatio || 1, mob = innerWidth <= 600;
+    let s, dx, dy, Wv = W;
+    if (mob) { s = 200 * d / H; dx = (cw - W * s) * 0.82; dy = ch - H * s; }
+    else { s = ch / H; Wv = Math.max(W, Math.ceil(cw / s)); dx = (cw - Wv * s) * 0.5; dy = 0; }
+    if (off.width !== Wv) off.width = Wv;
+    const ox = Math.floor((Wv - W) / 2);
+    const tile = (im, shift) => { for (let x = -shift; x < Wv; x += W) o.drawImage(im, x, 0); };
+    o.clearRect(0, 0, Wv, H);
+    if (ox > 0 && skyExt) { for (let x = ox - skyExt.width; x > -skyExt.width; x -= skyExt.width) o.drawImage(skyExt, x, 0); for (let x = ox + W; x < Wv; x += skyExt.width) o.drawImage(skyExt, x, 0); }
+    o.drawImage(img.sky, ox, 0);
     const so = Math.floor(t * 5) % W, wo = Math.floor(t * 42) % W;
-    o.drawImage(img.shore, -so, 0); o.drawImage(img.shore, W - so, 0);
-    o.drawImage(img.water, -wo, 0); o.drawImage(img.water, W - wo, 0);
+    tile(img.shore, so); tile(img.water, wo);
+    o.save(); o.translate(ox, 0);
     o.fillStyle = "#fff";
     if (mode === "surf") {
       const ro = Math.floor(t * 90) % W;                 // le chemin défile vite : la voiture avance
-      o.drawImage(img.road, -ro, 0); o.drawImage(img.road, W - ro, 0);
+      o.restore(); tile(img.road, ro); o.save(); o.translate(ox, 0);
       const cx = 170, cy = 44 + jy + (jy ? 0 : Math.round(Math.sin(t * 9) * 0.6));
       // poussière derrière la roue arrière
       o.fillStyle = "rgba(190,140,160,.9)";
       for (let i = 0; i < 10; i++) o.fillRect(cx + 8 - Math.floor(Math.random() * 22), 44 + 46 + Math.floor(Math.random() * 6), 1, 1);
       o.drawImage(img["car" + (Math.floor(t * 12) % 4)], cx, cy);
-      hit = [cx, cy + 8, 92, 48];
+      hit = [cx + ox, cy + 8, 92, 48];
     } else {
       const wx = 184 + Math.round(Math.sin(t * 0.7) * 2), wy = 45 + Math.round(Math.sin(t * 2.2) * 1.2) + jy;
       const fx = 234 + Math.round(Math.sin(t * 0.5 + 1) * 3), fy = 40 + Math.round(Math.sin(t * 1.6 + 1) * 1.6);
@@ -2342,19 +2352,33 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
       for (const [bx, by, L, c] of [[wx - 16, wy - jy + 34, 9, "#fff"], [wx - 20, wy - jy + 37, 6, "#00E5FF"], [fx - 16, fy + 36, 7, "#fff"], [fx - 19, fy + 39, 5, "#00E5FF"]]) {
         const sh = Math.floor(t * 60 + bx) % 8; o.fillStyle = c; o.fillRect(bx - sh, by, L, 1);
       }
-      hit = [wx, wy, img.ws.width, img.ws.height];
+      hit = [wx + ox, wy, img.ws.width, img.ws.height];
     }
-    // dessin agrandi sans flou, même cadrage que l'image de fond
-    const cw = cv.width, ch = cv.height, d = devicePixelRatio || 1, mob = innerWidth <= 600;
-    let s, dx, dy;
-    if (mob) { s = 200 * d / H; dx = (cw - W * s) * 0.82; dy = ch - H * s; }
-    else { s = Math.max(cw / W, ch / H); dx = (cw - W * s) * 0.5; dy = (ch - H * s) * 0.72; }
+    o.restore();
+    // dessin agrandi sans flou
     view = {dx, dy, s};
     g.imageSmoothingEnabled = false;
     g.fillStyle = "#100E30"; g.fillRect(0, 0, cw, ch);
-    g.drawImage(off, Math.round(dx), Math.round(dy), Math.round(W * s), Math.round(H * s));
+    g.drawImage(off, Math.round(dx), Math.round(dy), Math.round(Wv * s), Math.round(H * s));
   }
-  function start(){ size(); requestAnimationFrame(frame); }
+  // Ciel des côtés (écrans larges) : couleur dominante de chaque ligne du ciel + quelques étoiles, sans le soleil
+  let skyExt = null;
+  function buildSkyExt(){
+    try {
+      const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.drawImage(img.sky, 0, 0);
+      const d = x.getImageData(0, 0, W, H).data, e = document.createElement("canvas"); e.width = 160; e.height = H;
+      const ex = e.getContext("2d"), out = ex.createImageData(160, H);
+      for (let y = 0; y < H; y++) {
+        const cnt = {}; let best = 0, bk = 0;
+        for (let i = 0; i < 40; i++) { const k = (y * W + i) * 4, key = (d[k] << 16) | (d[k + 1] << 8) | d[k + 2]; cnt[key] = (cnt[key] || 0) + 1; if (cnt[key] > best) { best = cnt[key]; bk = key; } }
+        for (let i = 0; i < 160; i++) { const k = (y * 160 + i) * 4; out.data[k] = bk >> 16; out.data[k + 1] = (bk >> 8) & 255; out.data[k + 2] = bk & 255; out.data[k + 3] = 255; }
+      }
+      let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 22; i++) { const sx = Math.floor(rnd() * 160), sy = Math.floor(rnd() * H * 0.45), k = (sy * 160 + sx) * 4; out.data[k] = out.data[k + 1] = out.data[k + 2] = 230; }
+      ex.putImageData(out, 0, 0); skyExt = e;
+    } catch(err) { skyExt = null; }
+  }
+  function start(){ buildSkyExt(); size(); requestAnimationFrame(frame); }
 })();
 
 init();
