@@ -671,6 +671,40 @@ body.mode-surf::before{background:
 .seg3.offs .neg span{display:flex;align-items:center;justify-content:center;gap:2px}
 .offt.on{display:inline-flex;align-items:center;gap:2px}
 .wc b.so-on{display:inline-flex;align-items:center;vertical-align:middle}
+
+/* ---------- Logo néon « Ça Surfe ! / Ça Souffle ! » + couleur propre à chaque mode ---------- */
+body{--acc:#00E5FF;--acc2:#3DFFB0;--accInk:#0b0a20}
+body.mode-surf{--acc:#FF3D7F;--acc2:#FFE14D;--accInk:#fff}
+.logo,.logo .lw,.logo span{text-shadow:none!important;filter:none!important}
+.logo .lw{font-size:.72em;color:#fffbe6;text-shadow:0 0 2px #fff,0 0 8px var(--acc2),0 0 18px var(--acc2),0 0 34px var(--acc2)!important}
+.logo span{display:inline-block;color:#fff;text-shadow:0 0 2px #fff,0 0 8px var(--acc),0 0 20px var(--acc),0 0 42px var(--acc),0 0 72px var(--acc)!important;animation:neon 7s linear infinite}
+.logo span.flip{animation:flip .5s ease}
+@keyframes neon{0%,90%,94%,100%{opacity:1}91%,93%{opacity:.45}92%{opacity:.85}}
+@media(prefers-reduced-motion:reduce){.logo span{animation:none}}
+.mg{color:var(--acc)}
+.intro span{color:var(--acc)!important}
+#go{background:var(--acc);color:var(--accInk);box-shadow:4px 4px 0 var(--acc2)}
+.modesw input:checked+span{background:var(--acc);color:var(--accInk)}
+
+/* Titre « Surf Windows » / « Wind Windows » : premier mot en grand néon (couleur du mode), « Windows » plus petit */
+.logo .lw{font-size:1em!important;color:#fff!important;text-shadow:0 0 2px #fff,0 0 8px var(--acc),0 0 20px var(--acc),0 0 42px var(--acc),0 0 72px var(--acc)!important;animation:neon 7s linear infinite}
+.logo .lw.flip{animation:flip .5s ease}
+.logo span{font-size:.58em!important;color:#fffbe6!important;text-shadow:0 0 2px #fff,0 0 8px var(--acc2),0 0 18px var(--acc2),0 0 34px var(--acc2)!important;animation:none!important;margin-left:.08em}
+@media(prefers-reduced-motion:reduce){.logo .lw{animation:none}}
+/* Bloc des critères : bleu-vert en Wind, rose-rouge en Surf, un peu transparent */
+.panel{background:rgba(0,120,135,.62)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:5px 5px 0 var(--acc)!important}
+body.mode-surf .panel{background:rgba(190,28,78,.60)!important}
+/* Fond flou : tons océan en Wind, tons coucher de soleil en Surf */
+body::before{background:
+    radial-gradient(38% 32% at 20% 20%,rgba(0,229,255,.38),transparent 70%),
+    radial-gradient(34% 30% at 85% 28%,rgba(47,91,255,.50),transparent 70%),
+    radial-gradient(45% 38% at 68% 80%,rgba(0,170,160,.40),transparent 70%),
+    radial-gradient(36% 32% at 15% 82%,rgba(61,255,176,.18),transparent 70%)}
+body.mode-surf::before{background:
+    radial-gradient(38% 32% at 18% 22%,rgba(255,61,127,.45),transparent 70%),
+    radial-gradient(34% 30% at 82% 30%,rgba(255,180,60,.22),transparent 70%),
+    radial-gradient(45% 38% at 70% 78%,rgba(200,40,90,.45),transparent 70%),
+    radial-gradient(40% 35% at 20% 85%,rgba(255,79,216,.30),transparent 70%)}
 </style>
 </head>
 <body>
@@ -682,7 +716,7 @@ body.mode-surf::before{background:
     <div class="modesw" role="radiogroup" aria-label="Mode">
       <label><input type="radio" name="mode" value="wind"><span>Wind</span></label><label><input type="radio" name="mode" value="surf"><span>Surf</span></label><button type="button" id="sfx" class="sfx" aria-pressed="true" aria-label="Bruitages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     </div>
-    <h1 class="logo"><b class="lw" id="lw">Wind</b> <span>Windows&nbsp;!</span></h1>
+    <h1 class="logo"><b class="lw" id="lw">Surf</b> <span id="lword">Windows</span></h1>
     <p class="tagline" id="tagline"><span class="mg">Wing, windsurf, kite :</span> trouve les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.</p>
   </div>
 </header>
@@ -730,15 +764,15 @@ body.mode-surf::before{background:
       <div class="ctl"><div class="lbl"><label for="days">Jours</label><output id="o-days"></output></div><input type="range" id="days" min="1" max="7" step="1"></div>
     </div>
     <div id="surftide" hidden>
-      <div class="ctl tidec" role="radiogroup" aria-label="Marée (hors Méditerranée)"><span class="tl0" title="Hors Méditerranée">Marée</span>
-        <div class="seg3 seg4"><label><input type="radio" name="stide" value="any"><span>Toutes</span></label><label><input type="radio" name="stide" value="high"><span>Haute</span></label><label><input type="radio" name="stide" value="mid"><span>Mi</span></label><label><input type="radio" name="stide" value="low"><span>Basse</span></label></div>
+      <div class="ctl tidec" role="group" aria-label="Marées acceptées, hors Méditerranée (plusieurs choix possibles)"><span class="tl0" title="Hors Méditerranée">Marée</span>
+        <div class="seg3"><label><input type="checkbox" name="stide" value="high"><span>Haute</span></label><label><input type="checkbox" name="stide" value="mid"><span>Mi</span></label><label><input type="checkbox" name="stide" value="low"><span>Basse</span></label></div>
       </div>
     </div>
     <div id="windsea">
     <p class="seanote">Pour les spots en mer uniquement (marée : hors Méditerranée) :</p>
     <div class="ctl wavec"><div class="lbl"><label for="wave" title="Hauteur maximale des vagues (spots en mer uniquement)">Vagues</label><output id="o-wave"></output></div><input type="range" id="wave" min="0.5" max="4.5" step="0.5"></div>
-    <div class="ctl tidec" role="radiogroup" aria-label="Marée (spots en mer uniquement)"><span class="tl0" title="Spots en mer uniquement">Marée</span>
-      <div class="seg3"><label><input type="radio" name="tide" value="any"><span>Toutes</span></label><label><input type="radio" name="tide" value="high"><span>Haute</span></label><label><input type="radio" name="tide" value="low"><span>Basse</span></label></div>
+    <div class="ctl tidec" role="group" aria-label="Marées acceptées, spots en mer uniquement (plusieurs choix possibles)"><span class="tl0" title="Spots en mer uniquement">Marée</span>
+      <div class="seg3"><label><input type="checkbox" name="tide" value="high"><span>Haute</span></label><label><input type="checkbox" name="tide" value="low"><span>Basse</span></label></div>
     </div>
     </div>
     </div></div>
@@ -1019,12 +1053,19 @@ function guessFace(s){
   return 270;                                        // Atlantique, Cotentin ouest : face à l'ouest
 }
 function read(){ return {wmin:+$("wmin").value, wmax:+$("wmax").value, gmax:+$("gmax").value, dmin:+$("dmin").value, days:+$("days").value,
-  wave:+$("wave").value, tide:(document.querySelector("input[name=tide]:checked") || {}).value || "any",
+  wave:+$("wave").value, tide:tideRead("tide", ["high", "low"]),
   hmin:+$("hmin").value, hmax:+$("hmax").value, pmin:+$("pmin").value, bft:+$("bft").value,
   offs:[...document.querySelectorAll("input[name=offs]:checked")].map(x => x.value).join(",") || "off,side",
-  stide:(document.querySelector("input[name=stide]:checked") || {}).value || "any"}; }
+  stide:tideRead("stide", ["high", "mid", "low"])}; }
 const NOWAVE = 4.5; // curseur au maximum = pas de limite de vagues
-const TIDE = {any: "toutes", high: "haute", low: "basse"};
+const TIDE = {any: "toutes", high: "haute", mid: "mi-marée", low: "basse"};
+// Marées acceptées : cases cumulables ; toutes cochées = "any" (pas de filtre). Anciennes valeurs reprises.
+function tideRead(name, all){
+  const v = [...document.querySelectorAll(`input[name=${name}]:checked`)].map(x => x.value);
+  return !v.length || v.length === all.length ? "any" : v.join(",");
+}
+const tideSet = (v, all) => new Set(!v || v === "any" ? all : v.split(","));
+const tideTxt = v => v.split(",").map(k => TIDE[k]).join(" ou ");
 
 function pct(el){ return (el.value - el.min) / (el.max - el.min) * 100; }
 function labels(changed){
@@ -1092,7 +1133,7 @@ function setMin(on){
   if (on) {
     const s = read();
     if (MODE === "surf") $("psum").innerHTML = `<b>${fmt1(s.hmin)}–${fmt1(s.hmax)} m</b> · ≥ ${s.pmin} s · ≤ ${s.bft} Bft ${offsTxt(s.offs)} · ≥ ${s.dmin} h · ${s.days} j · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
-    else $("psum").innerHTML = `<b>${s.wmin}–${s.wmax} nds</b> · raf. ≤ ${s.gmax} · ≥ ${s.dmin} h · ${s.days} j${s.wave < NOWAVE ? " · vagues ≤ " + String(s.wave).replace(".", ",") + " m" : ""}${s.tide !== "any" ? " · marée " + TIDE[s.tide] : ""} · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
+    else $("psum").innerHTML = `<b>${s.wmin}–${s.wmax} nds</b> · raf. ≤ ${s.gmax} · ≥ ${s.dmin} h · ${s.days} j${s.wave < NOWAVE ? " · vagues ≤ " + String(s.wave).replace(".", ",") + " m" : ""}${s.tide !== "any" ? " · marée " + tideTxt(s.tide) : ""} · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
   }
   save({min: on});
 }
@@ -1107,10 +1148,10 @@ function setMode(m, user){
   for (const r of document.querySelectorAll("input[name=mode]")) r.checked = r.value === MODE;
   $("surfctl").hidden = $("surftide").hidden = MODE !== "surf";
   $("windctl").hidden = $("windsea").hidden = MODE === "surf";
-  const lw = $("lw");
-  if (lw.textContent !== (MODE === "surf" ? "Surf" : "Wind")) {
+  const lw = $("lw"), word = MODE === "surf" ? "Surf" : "Wind";
+  if (lw.textContent !== word) {
     lw.classList.remove("flip"); void lw.offsetWidth; lw.classList.add("flip");
-    setTimeout(() => { lw.textContent = MODE === "surf" ? "Surf" : "Wind"; }, user ? 250 : 0);
+    setTimeout(() => { lw.textContent = word; }, user ? 250 : 0);
   }
   $("tagline").innerHTML = MODE === "surf"
     ? `<span class="mg">Surf :</span> trouve les sessions où la houle, le vent et la marée sont réunis, sur tes spots favoris.`
@@ -1184,9 +1225,12 @@ function init(){
     cb.checked = S.has(cb.value);
     cb.addEventListener("change", () => { if (!document.querySelector("input[name=offs]:checked")) cb.checked = true; save(read()); labels(false); });
   } }
-  for (const [name, val] of [["tide", s.tide], ["stide", s.stide]]) {
-    (document.querySelector(`input[name=${name}][value="${val}"]`) || document.querySelector(`input[name=${name}]`)).checked = true;
-    for (const r of document.querySelectorAll(`input[name=${name}]`)) r.addEventListener("change", () => save(read()));
+  for (const [name, val, all] of [["tide", s.tide, ["high", "low"]], ["stide", s.stide, ["high", "mid", "low"]]]) {
+    const S = tideSet(val, all);
+    for (const cb of document.querySelectorAll(`input[name=${name}]`)) {
+      cb.checked = S.has(cb.value);
+      cb.addEventListener("change", () => { if (!document.querySelector(`input[name=${name}]:checked`)) cb.checked = true; save(read()); });
+    }
   }
   labels(false);
   for (const k of ["wmin","wmax","gmax","dmin","days","wave","hmin","hmax","pmin","bft"]) $(k).addEventListener("input", () => {
@@ -1475,7 +1519,7 @@ function seaFilter(sea, s){
     if (s.tide !== "any" && lv && lv[i] != null) {
       const win = lv.slice(Math.max(0, i - 6), i + 7).filter(v => v != null);
       const mean = win.reduce((a, b) => a + b, 0) / win.length;
-      if (s.tide === "high" ? lv[i] < mean : lv[i] > mean) return false;
+      if (!tideSet(s.tide, ["high", "low"]).has(lv[i] >= mean ? "high" : "low")) return false;
     }
     return true;
   };
@@ -1930,14 +1974,15 @@ function diagnose(s){
     {id: "bft", lbl: "Vent", fmt: v => `≤ ${v} Bft`, steps: rng(s.bft + 1, 7, 1)},
     {id: "offs", multi: 1, lbl: "Sens du vent", fmt: v => offsTxt(v), steps: (() => { const S = offsSet(s.offs), st = [];
       for (const k of ["side", "off", "on"]) if (!S.has(k)) { S.add(k); st.push([...S].join(",")); } return st; })()},
-    {id: "stide", radio: 1, lbl: "Marée", fmt: v => TIDE[v], steps: s.stide !== "any" ? ["any"] : []},
+    {id: "stide", multi: 1, lbl: "Marée", fmt: v => v === "any" ? "toutes" : tideTxt(v), steps: (() => { const S = tideSet(s.stide, ["high", "mid", "low"]), st = [];
+      for (const k of ["mid", "high", "low"]) if (!S.has(k)) { S.add(k); st.push(S.size === 3 ? "any" : [...S].join(",")); } return st; })()},
     {id: "dmin", lbl: "Durée", fmt: v => `≥ ${v} h`, steps: rng(s.dmin - 1, 1, -1)}
   ] : [
     {id: "wmin", lbl: "Vent min.", fmt: v => `${v} nds`, steps: rng(s.wmin - 1, 4, -1)},
     {id: "wmax", lbl: "Vent max.", fmt: v => `${v} nds`, steps: rng(s.wmax + 1, 40, 1)},
     {id: "gmax", lbl: "Rafales", fmt: v => `≤ ${v} nds`, steps: rng(s.gmax + 1, 50, 1)},
     {id: "wave", lbl: "Vagues", fmt: v => v >= NOWAVE ? "toutes" : `≤ ${fmt1(v)} m`, steps: rng(s.wave + .5, NOWAVE, .5)},
-    {id: "tide", radio: 1, lbl: "Marée", fmt: v => TIDE[v], steps: s.tide !== "any" ? ["any"] : []},
+    {id: "tide", multi: 1, lbl: "Marée", fmt: v => v === "any" ? "toutes" : tideTxt(v), steps: s.tide !== "any" ? ["any"] : []},
     {id: "dmin", lbl: "Durée", fmt: v => `≥ ${v} h`, steps: rng(s.dmin - 1, 1, -1)}
   ];
   const fixes = [];
@@ -1955,7 +2000,7 @@ function diagHTML(s){
 function initDiag(){
   $("results").addEventListener("click", e => {
     const b = e.target.closest(".dapply"); if (!b) return;
-    if (b.dataset.multi) { const S = new Set(b.dataset.v.split(",")); for (const cb of document.querySelectorAll(`input[name=${b.dataset.id}]`)) cb.checked = S.has(cb.value); save(read()); }
+    if (b.dataset.multi) { const S = new Set(b.dataset.v === "any" ? ["off", "side", "on", "high", "mid", "low"] : b.dataset.v.split(",")); for (const cb of document.querySelectorAll(`input[name=${b.dataset.id}]`)) cb.checked = S.has(cb.value); save(read()); }
     else if (b.dataset.radio) { const r = document.querySelector(`input[name=${b.dataset.id}][value="${b.dataset.v}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event("change", {bubbles: true})); } }
     else { const r = $(b.dataset.id); r.value = b.dataset.v; r.dispatchEvent(new Event("input", {bubbles: true})); r.dispatchEvent(new Event("change", {bubbles: true})); }
     $("go").click();
@@ -2056,7 +2101,7 @@ function findSurfSlots(data, s, sea, spot){
   const rises = dk("sunrise"), sets = dk("sunset");
   const sun = {}; d.time.forEach((day, i) => { if (rises[i] && sets[i]) sun[day] = [rises[i], sets[i]]; });
   const M = sea.h, pickM = (a, b, i) => (M[a] && M[a][i] != null) ? M[a][i] : (M[b] ? M[b][i] : null);
-  const offsOK = offsSet(s.offs);
+  const offsOK = offsSet(s.offs), stideOK = tideSet(s.stide, ["high", "mid", "low"]);
   let cur = null;
   const close = () => { if (cur && cur.hours.length >= s.dmin) out.push(cur); cur = null; };
   h.time.forEach((t, i) => {
@@ -2072,7 +2117,7 @@ function findSurfSlots(data, s, sea, spot){
     const daylight = rise && t >= rise.slice(0, 13) + ":00" && t <= addMin(set, -30);
     const good = daylight && sh != null && sh >= s.hmin && sh <= s.hmax && sp != null && sp >= s.pmin && bft != null && bft <= s.bft
       && (side == null || offsOK.has(side))
-      && (s.stide === "any" || tide == null || tide === s.stide);
+      && (tide == null || stideOK.has(tide));
     const hr = {t, w, g, dir, sh, sp, sd, side, bft, tide,
       tp: pick(h, "temperature_2m", i), wc: pick(h, "weather_code", i), at: pick(h, "apparent_temperature", i), cp: pick(h, "cape", i)};
     if (good && cur && cur.day === day && cur.next === i) { cur.hours.push(hr); cur.next = i + 1; }
