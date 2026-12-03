@@ -542,7 +542,7 @@ header .hwrap button,header .hwrap .modesw,header .hwrap a{pointer-events:auto}
 @media(max-width:480px){.slot .dir svg.warrow{width:32px;height:32px}.slot .dir{font-size:18px}}
 
 .hnote{font-size:11px;color:rgba(255,255,255,.75);font-weight:800}
-.coef{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;font-weight:800;color:var(--muted)}
+.coef{display:inline-flex;flex-wrap:wrap;row-gap:4px;align-items:center;gap:6px;margin-top:4px;font-size:11px;font-weight:800;color:var(--muted)}
 .coef select{font:800 12px Nunito,sans-serif;color:#fff;background:var(--bg);border:2px solid #000;border-radius:8px;padding:2px 4px}
 @media(max-width:480px){.slot>.time{font-size:18px;white-space:nowrap}.slot>.side{gap:6px}.slot .wx{font-size:15px}.slot .wx svg{width:22px;height:24px}.slot .dir{font-size:16px;gap:4px}.slot .dir svg.warrow{width:30px;height:30px}}
 
@@ -582,6 +582,16 @@ header .hwrap button,header .hwrap .modesw,header .hwrap a{pointer-events:auto}
 .share svg{width:16px;height:16px}
 .share::after{display:none}
 .share:hover{background:#7ff3ff;transform:none}
+
+.coefinfo{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;width:auto;min-height:0;margin:0;padding:0;font:800 11px Nunito,sans-serif;color:var(--muted);background:none;border:0;box-shadow:none;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.coefinfo b{display:inline-grid;place-items:center;width:15px;height:15px;font-size:10px;color:#000;background:var(--cyan);border-radius:50%;text-decoration:none}
+.coefinfo::after{display:none}
+.coefinfo:hover{color:#fff;background:none;transform:none}
+#coefdlg{width:min(520px,94vw)}
+#coefdlg p{margin:0;line-height:1.45}
+.dancer{flex:none;width:136px;height:152px;margin:0 auto 4px;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMwAAAAmCAYAAACI/XQWAAAFgUlEQVR4Xu2cMWsUQRTHJ2qvBNLkrEREIhIwglgIFjaCZQoL8RNYp0phkSq1H8IiZcA2YBEsRCQYRCSVCYIg+gEk8nZ5d+8mM/Nmdt+bmZD5QXAvt2b/95/5v5md3b0Fw7B8be0Udjn583HBt839jbHUoIFSi56SOuDYj1d+dbbcur5ovv347d3eO1zq+s/YfhAilxfBD0FNgQ+NBtnbmmbUoMEOi88H+ntNT4CSvqSEBdEMTU4vrvhSa5tizKya2Nt7h2unGh2kBg2+sEBVLeGJHZaSOoDQyJKD3H3kkutDpVYQqKw4JEpRg4ZQWLiOouGJKyyldNigDhoibUr0EWdgKFyD5KAGDbV5Urq6P1mBEdZ0Uy0fr57dnL61tf5PvKiWaBPvlEyjgtATsyFBk6piY3UgY/WcZx23byyazZ3LnRU0GJQ3u9+n57uwvzF/g80u4cfYNgFCOtgRJraCcICI48/LBn5Sp29SGtCMoToQCT1j/CipA3TvbFydaqDb69t9IPBfCBK8j37Btq/tx/oh0SYx/SM4wqCImAqSAnTYyao5s1AAptmLB1oaAJ+OEBp6cutw+ZzqB4QC2mp9uw8QvMbw0Nf2fjGk+qHRJj4/nCMMGEGrAhKqIKFVMqweHS/uOT2Dfeg8V1oDrR4hHT5cesAP6gls06rq8yTGjxQdtKq7qjvVQX0eo8MGQ4Ke0JGHY6gOyTaJ7R/eKRmI6SvIbJi1Kwg2lNSSMsxz6bBdQkMIWw9APaGFRcoTF0N9welUfz4hD3iBP7nI3SbRJ/1YQZCUChIDHd77Y52dnmlrSKUWPTE66LkHTpNSzyV94YW2gvdghoDggoBm4XAR48UYogNDq6kWsaGpCenCMZSQDldYhh6HFkxXUXNhLxRoo9kmbGCwE+eqIL7Q1FTFcnviI0aHdFhc7ePqoDsbvWpcFOi3+4UCjcDEeCFxXDYw3LDtW3EZg6tRxvy9i4p0WBDaPrFIhoXrk75RzvX71AAHAxMaSrGCYBVJPTCHHRoXtIrB+9IaQsZzVVVbD3aakA5EsrPaoeHaUXpkwVW+2IUL2k9tvh79Nps7afdBshcuS0JX6ThCF8WkCBUQG009KTo0wkJDQz83dED8oUgXstiwcAz5O+yUrDQpw79vdU2ClE6KaOhJ0aEZFhdDOmAq9FzFVaR84OURm9QwJwUGqgeSwxwXPg30SrMmtvGl9MTqyA34od03XJ2cntf42iQ1HC6SAqNtRAw+DZpLiRR7nb+Unlgduam5j0iQFBggRwXhsDXgBTPNKQidGtILdC5PNPWk6MjFw3ePAofazSVjDq1+ygbGPrBdQfrhr7/NOxe2BnitGRZk1lnnby3JrSdWRy4W3r72Hmr5TpnAaI10bGDgwMEK8vQ9+5yDBCENk4NdkflpDNhZj+8+8+6eQ0+MDpOpup8+nwXmw69j82BpMvVmtqVPjpEuGBhslJMvoQpyP0tnra2K1aKnFh01kMMLdoQBaqggNWig1KKnFh01kMOLqMA0Gj5gFjI5MNP7ybrl/ZdH3e45zitzU/WV/kajNtgRpoYKghrAPLzeMtn+NLv2cpDf1v1usaOvoqBp3xxNLyZKXCCLpRYdNUC96Pgp30fOzQiTsxOOoRadtegohdbnPzeBaTRqoAWmce7xPfdD73aXunu8BabRSKAFpjEKfKCLPgeD29pfD1sCdpWs0QgB0x54ahH3cb3WdJAGtufsfY14u//Wukl+wtKG/TAoCIGvz7G/TidmRWLuy9qMMZPVk6j/hzQd89TihxRj+gd9FoZ7Vobrq5wONjCALYgT6IIKSQ0LDQ2tZE3HfGUv5YcEEv1Dglp0TIM35Bs/pAENTceM5sfZ0buG/tFoNBqNi8R/6gtsn4Tf30cAAAAASUVORK5CYII=) 0 0/816px 152px no-repeat;image-rendering:pixelated;animation:dance .9s steps(6) infinite}
+@keyframes dance{to{background-position:-816px 0}}
+@media (prefers-reduced-motion:reduce){.dancer{animation:none}}
 </style>
 </head>
 <body>
@@ -677,6 +687,18 @@ header .hwrap button,header .hwrap .modesw,header .hwrap a{pointer-events:auto}
   <div class="dhead"><h3 id="facet">Orientation de la plage</h3><button type="button" class="ghost close" id="faceclose" aria-label="Fermer">✕</button></div>
   <p class="hint">Vers où regarde la plage, quand on est sur le sable face à la mer ? Ça sert à savoir si le vent est offshore (de terre) ou onshore (de mer).</p>
   <div class="compass" id="compass"></div>
+</dialog>
+<dialog id="coefdlg" aria-labelledby="coeft">
+  <div class="dhead"><h3 id="coeft">Pondération des vagues</h3><button type="button" class="ghost close" id="coefclose" aria-label="Fermer">✕</button></div>
+  <div class="dancer" role="img" aria-label="Petit surfeur qui danse"></div>
+  <p>La houle des prévisions est calculée <b>au large</b>. Arrivée sur la plage, elle n'a pas toujours la même taille :</p>
+  <ul class="dlist">
+    <li><b>Spot abrité</b> (estuaire, baie, digue, île au large) : les vagues sont plus petites. Baisse le réglage, de <b>×0,9</b> à <b>×0,3</b>.</li>
+    <li><b>Spot qui prend bien la houle</b> (fonds qui la concentrent) : les vagues sont plus grosses. Monte-le jusqu'à <b>×1,5</b>.</li>
+    <li><b>×1</b> : la taille du large, sans correction.</li>
+  </ul>
+  <p>La hauteur affichée dans les créneaux, et celle utilisée pour les trouver, est la houle du large multipliée par ce réglage. Compare avec ce que tu vois sur place et ajuste petit à petit.</p>
+  <p class="hint">Le réglage est propre à chaque spot et enregistré sur cet appareil : tu le retrouves à tes prochaines visites (mais pas sur un autre téléphone ou navigateur).</p>
 </dialog>
 <dialog id="dangerdlg" aria-labelledby="dangert">
   <div class="dhead"><h3 id="dangert">Attention : vent offshore</h3><button type="button" class="ghost close" id="dangerclose" aria-label="Fermer">✕</button></div>
@@ -953,6 +975,11 @@ function initCoef(){
     store.surf.coefs[sel.dataset.spot] = +sel.value; save({surf: store.surf}); check();
   });
 }
+function initCoefInfo(){
+  $("results").addEventListener("click", e => { if (e.target.closest(".coefinfo")) $("coefdlg").showModal(); });
+  $("coefclose").addEventListener("click", () => $("coefdlg").close());
+  $("coefdlg").addEventListener("click", e => { if (e.target === $("coefdlg")) $("coefdlg").close(); });
+}
 function initDanger(){
   $("results").addEventListener("click", e => { if (e.target.closest(".danger")) $("dangerdlg").showModal(); });
   $("dangerclose").addEventListener("click", () => $("dangerdlg").close());
@@ -1034,7 +1061,7 @@ function init(){
   });
   for (const r of document.querySelectorAll("input[name=mode]")) r.addEventListener("change", () => setMode(r.value, true));
   setMode(MODE, false);
-  initFace(); initCoef(); initDanger();
+  initFace(); initCoef(); initCoefInfo(); initDanger();
   $("go").addEventListener("click", async () => {
     // Sur téléphone : comme une ancre, on descend jusqu'aux créneaux (les critères restent au-dessus)
     const mobile = matchMedia("(max-width:820px)").matches;
@@ -1587,8 +1614,22 @@ function seaFor(sea, c){
   let tide = null, ext = [];
   const lv = H.sea_level_height_msl;
   if (lv && lv[i0] != null && lv[i0 + n] != null) {
-    const d = lv[i0 + n] - lv[i0];
-    tide = Math.abs(d) < 0.1 ? "étale" : d > 0 ? "montante" : "descendante";
+    // Pleines et basses mers à l'intérieur du créneau : la marée change de sens à ces heures-là
+    const turns = [];
+    for (let i = i0 + 1; i < i0 + n; i++) {
+      if (lv[i - 1] == null || lv[i + 1] == null) continue;
+      if (lv[i] > lv[i - 1] && lv[i] >= lv[i + 1]) turns.push({k: "PM", t: H.time[i]});
+      if (lv[i] < lv[i - 1] && lv[i] <= lv[i + 1]) turns.push({k: "BM", t: H.time[i]});
+    }
+    if (turns.length) {
+      const dir = k => k === "PM" ? "montante" : "descendante", inv = k => k === "PM" ? "descendante" : "montante";
+      tide = `<b>${dir(turns[0].k)}</b> jusqu'à ${hhmm(turns[0].t)} (${turns[0].k === "PM" ? "pleine mer" : "basse mer"})`
+        + turns.slice(1).map(x => `, <b>${dir(x.k)}</b> jusqu'à ${hhmm(x.t)} (${x.k === "PM" ? "pleine mer" : "basse mer"})`).join("")
+        + `, puis <b>${inv(turns[turns.length - 1].k)}</b>`;
+    } else {
+      const d = lv[i0 + n] - lv[i0];
+      tide = `<b>${Math.abs(d) < 0.1 ? "étale" : d > 0 ? "montante" : "descendante"}</b>`;
+    }
     for (let i = 1; i < H.time.length - 1; i++) {
       const hr = +H.time[i].slice(11, 13);
       if (H.time[i].slice(0, 10) !== c.day || hr < 6 || hr > 22 || lv[i] == null || lv[i - 1] == null || lv[i + 1] == null) continue;
@@ -1596,6 +1637,9 @@ function seaFor(sea, c){
       if (lv[i] < lv[i - 1] && lv[i] <= lv[i + 1]) ext.push({k: "BM", t: H.time[i]});
     }
   }
+  // Pleines/basses mers du jour hors créneau (celles du créneau sont déjà dans la phrase)
+  const tEnd = H.time[i0 + n] || c.end;
+  ext = ext.filter(e => e.t <= c.start || e.t >= tEnd);
   return {hs: hs.length ? avg(hs) : null, tp: tp.length ? Math.round(avg(tp)) : null, sst: sst.length ? Math.round(avg(sst)) : null, tide, ext};
 }
 const WAVE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5 10c1-3 4-5 7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
@@ -1603,7 +1647,7 @@ function seaLine(c){
   const s = c.sea; if (!s) return "";
   const parts = [];
   if (s.hs != null) parts.push(`Vagues <b>${s.hs.toFixed(1).replace(".", ",")} m</b>${s.tp ? ` · ${s.tp} s` : ""}`);
-  if (s.tide) parts.push(`Marée <b>${s.tide}</b>${s.ext.length ? ` (${s.ext.map(e => e.k + " " + hhmm(e.t)).join(", ")})` : ""}`);
+  if (s.tide) parts.push(`Marée ${s.tide}${s.ext.length ? ` (${s.ext.map(e => e.k + " " + hhmm(e.t)).join(", ")})` : ""}`);
   if (s.sst != null) parts.push(`Eau <b>${s.sst}°</b>`);
   return `<div class="sea" title="Données Open-Meteo Marine, maille ~8 km : indicatives, ne remplacent pas un annuaire des marées">${WAVE}<span>${parts.join(" · ")}</span></div>`;
 }
@@ -1937,8 +1981,8 @@ function faceBtn(spot){
 }
 function coefSel(spot){
   const k = coefOf(spot);
-  return `<label class="coef" title="La houle des prévisions est celle du large. Un spot abrité la reçoit plus petite (moins de ×1) ; un spot qui prend particulièrement bien la houle la grossit (jusqu'à ×1,5). Ajuste selon ce que tu observes.">Effet du spot
-    <select data-spot="${esc(spot.id)}">${COEFS.map(v => `<option value="${v}"${v === k ? " selected" : ""}>${v === 1 ? "neutre (×1)" : "×" + String(v).replace(".", ",") + (v === 1.5 ? " (amplifie)" : v === 0.3 ? " (très abrité)" : "")}</option>`).join("")}</select></label>`;
+  return `<span class="coef"><button type="button" class="coefinfo" aria-label="Pondération des vagues : explications">Pondération des vagues <b aria-hidden="true">?</b></button>
+    <select data-spot="${esc(spot.id)}" aria-label="Pondération des vagues pour ${esc(spot.name)}">${COEFS.map(v => `<option value="${v}"${v === k ? " selected" : ""}>${v === 1 ? "neutre (×1)" : "×" + String(v).replace(".", ",") + (v === 1.5 ? " (amplifie)" : v === 0.3 ? " (très abrité)" : "")}</option>`).join("")}</select></span>`;
 }
 function render(all, fresh){
   // on n'affiche que les spots avec au moins un créneau (ou une erreur à signaler)
