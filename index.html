@@ -655,6 +655,22 @@ body.mode-surf::before{background:
 .dapply::after{display:none}
 
 @media(max-width:600px){.slot>.time{grid-column:1/-1;grid-row:1}.slot>.side{grid-column:1/-1;grid-row:2;justify-content:space-between;align-items:center}}
+
+/* Sens du vent : onshore en rouge (connotation négative) */
+.seg3.offs .neg span{color:#FF8A8A}
+.seg3.offs .neg input:checked+span{background:#FF4D5E;color:#fff}
+/* Changement de vent pendant le créneau */
+.wchg{grid-column:1/-1;display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:800;color:#fff}
+.wc{display:inline-block}
+.wc.up{color:var(--yel)}.wc.dn{color:#B9F3FF}
+.wc small{font-weight:700;opacity:.85}
+.wc b{padding:0 6px;border-radius:999px;border:1.5px solid #000;color:#000;font-size:12px}
+.wc b.so-off{background:#3DFF9A}.wc b.so-side{background:var(--yel)}.wc b.so-on{background:#FF5A5A;color:#fff}
+
+.tri{width:13px;height:13px;vertical-align:-2px;margin-right:3px;flex:none}
+.seg3.offs .neg span{display:flex;align-items:center;justify-content:center;gap:2px}
+.offt.on{display:inline-flex;align-items:center;gap:2px}
+.wc b.so-on{display:inline-flex;align-items:center;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -691,8 +707,8 @@ body.mode-surf::before{background:
       </div>
       <div class="ctl"><div class="lbl"><label for="pmin" title="Période minimale de la houle">Période</label><output id="o-pmin"></output></div><input type="range" id="pmin" min="5" max="16" step="1"></div>
       <div class="ctl gustc"><div class="lbl"><label for="bft" title="Force maximale du vent (échelle de Beaufort)">Vent</label><output id="o-bft"></output></div><input type="range" id="bft" min="1" max="7" step="1"></div>
-      <div class="ctl tidec" role="radiogroup" aria-label="Direction du vent par rapport à la plage"><span class="tl0" title="Offshore = vent de terre, idéal pour le surf">Sens</span>
-        <div class="seg3"><label><input type="radio" name="offs" value="off"><span>Offshore</span></label><label><input type="radio" name="offs" value="side"><span>+ travers</span></label><label><input type="radio" name="offs" value="all"><span>Tous</span></label></div>
+      <div class="ctl tidec" role="group" aria-label="Directions de vent acceptées par rapport à la plage (plusieurs choix possibles)"><span class="tl0" title="Offshore = vent de terre, idéal pour le surf ; onshore = vent de mer, vagues hachées">Sens</span>
+        <div class="seg3 offs"><label><input type="checkbox" name="offs" value="off"><span>Offshore</span></label><label><input type="checkbox" name="offs" value="side"><span>Travers</span></label><label class="neg" title="Vent de mer : vagues hachées, peu surfables"><input type="checkbox" name="offs" value="on"><span>Onshore</span></label></div>
       </div>
     </div>
     <div id="windctl">
@@ -958,7 +974,7 @@ const DEF_CUSTOM = [
   {id: "geo-nancy",     name: "Nancy",     region: "Mes lieux ajoutés", lat: 48.692, lon: 6.184}
 ];
 const DEF_FAVS = ["etang-de-leucate", "geo-perpignan", "la-torche", "geo-nancy"];
-const DEF = {wmin:12, wmax:25, gmax:30, dmin:2, days:4, wave:4.5, tide:"any", hmin:0.8, hmax:2.5, pmin:8, bft:4, offs:"side", stide:"any", mode:"surf"};
+const DEF = {wmin:12, wmax:25, gmax:30, dmin:2, days:4, wave:4.5, tide:"any", hmin:0.8, hmax:2.5, pmin:8, bft:4, offs:"off,side", stide:"any", mode:"surf"};
 const KEY = "creneaux-vent-v1";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1005,7 +1021,7 @@ function guessFace(s){
 function read(){ return {wmin:+$("wmin").value, wmax:+$("wmax").value, gmax:+$("gmax").value, dmin:+$("dmin").value, days:+$("days").value,
   wave:+$("wave").value, tide:(document.querySelector("input[name=tide]:checked") || {}).value || "any",
   hmin:+$("hmin").value, hmax:+$("hmax").value, pmin:+$("pmin").value, bft:+$("bft").value,
-  offs:(document.querySelector("input[name=offs]:checked") || {}).value || "side",
+  offs:[...document.querySelectorAll("input[name=offs]:checked")].map(x => x.value).join(",") || "off,side",
   stide:(document.querySelector("input[name=stide]:checked") || {}).value || "any"}; }
 const NOWAVE = 4.5; // curseur au maximum = pas de limite de vagues
 const TIDE = {any: "toutes", high: "haute", low: "basse"};
@@ -1075,13 +1091,15 @@ function setMin(on){
   for (const el of $("pbody").querySelectorAll("input")) el.tabIndex = on ? -1 : 0;
   if (on) {
     const s = read();
-    if (MODE === "surf") $("psum").innerHTML = `<b>${fmt1(s.hmin)}–${fmt1(s.hmax)} m</b> · ≥ ${s.pmin} s · ≤ ${s.bft} Bft ${OFFS[s.offs]} · ≥ ${s.dmin} h · ${s.days} j · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
+    if (MODE === "surf") $("psum").innerHTML = `<b>${fmt1(s.hmin)}–${fmt1(s.hmax)} m</b> · ≥ ${s.pmin} s · ≤ ${s.bft} Bft ${offsTxt(s.offs)} · ≥ ${s.dmin} h · ${s.days} j · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
     else $("psum").innerHTML = `<b>${s.wmin}–${s.wmax} nds</b> · raf. ≤ ${s.gmax} · ≥ ${s.dmin} h · ${s.days} j${s.wave < NOWAVE ? " · vagues ≤ " + String(s.wave).replace(".", ",") + " m" : ""}${s.tide !== "any" ? " · marée " + TIDE[s.tide] : ""} · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
   }
   save({min: on});
 }
 const fmt1 = v => (+v).toFixed(1).replace(".", ",");
-const OFFS = {off: "offshore", side: "offshore/travers", all: "toutes directions"};
+// Sens du vent accepté (Surf) : liste "off,side,on" ; anciennes valeurs converties
+const offsSet = v => new Set(({off: "off", side: "off,side", all: "off,side,on", any: "off,side,on"}[v] || v || "off,side").split(","));
+const offsTxt = v => { const S = offsSet(v); return S.size === 3 ? "tous sens" : ["off", "side", "on"].filter(k => S.has(k)).map(k => SIDE_LBL[k].toLowerCase()).join("/"); };
 function setMode(m, user){
   MODE = m === "surf" ? "surf" : "wind";
   store.mode = MODE; save({mode: MODE});
@@ -1152,7 +1170,7 @@ function initSfx(){
     SFX.play(t.id === "go" ? "search" : "blip");
   }, true);
   // Choix (Wind/Surf, sens du vent, marée…) et curseurs
-  document.addEventListener("change", e => { if (e.target.matches("input[type=radio], select")) SFX.play("blip"); }, true);
+  document.addEventListener("change", e => { if (e.target.matches("input[type=radio], input[type=checkbox], select")) SFX.play("blip"); }, true);
   document.addEventListener("input", e => {
     const r = e.target; if (!r.matches("input[type=range]")) return;
     SFX.play("tick", (r.value - r.min) / ((r.max - r.min) || 1));
@@ -1161,7 +1179,12 @@ function initSfx(){
 function init(){
   const s = load();
   for (const k of ["wmin","wmax","gmax","dmin","days","wave","hmin","hmax","pmin","bft"]) $(k).value = s[k];
-  for (const [name, val] of [["tide", s.tide], ["offs", s.offs], ["stide", s.stide]]) {
+  // sens du vent (Surf) : plusieurs cases, au moins une cochée
+  { const S = offsSet(s.offs); for (const cb of document.querySelectorAll("input[name=offs]")) {
+    cb.checked = S.has(cb.value);
+    cb.addEventListener("change", () => { if (!document.querySelector("input[name=offs]:checked")) cb.checked = true; save(read()); labels(false); });
+  } }
+  for (const [name, val] of [["tide", s.tide], ["stide", s.stide]]) {
     (document.querySelector(`input[name=${name}][value="${val}"]`) || document.querySelector(`input[name=${name}]`)).checked = true;
     for (const r of document.querySelectorAll(`input[name=${name}]`)) r.addEventListener("change", () => save(read()));
   }
@@ -1487,7 +1510,7 @@ function findSlots(data, s, mdl, sea){
     return {day: c.day, start: c.hours[0].t, end: endT, len: c.hours.length, rise: sun[c.day][0], set: sun[c.day][1],
       wlo: Math.round(Math.min(...ws)), whi: Math.round(Math.max(...ws)),
       wavg: Math.round(ws.reduce((a, b) => a + b, 0) / ws.length),
-      gmax: gs.length ? Math.round(Math.max(...gs)) : null, dir, hdirs: c.hours.map(x => x.dir),
+      gmax: gs.length ? Math.round(Math.max(...gs)) : null, dir, hdirs: c.hours.map(x => x.dir), hw: ws, ht: c.hours.map(x => x.t),
       src: c.hours.every(x => x.src === "mf") ? "Météo-France" : c.hours.some(x => x.src === "mf") ? "Météo-France + Best Match" : "Best Match Open-Meteo",
       ...weather(c.hours), ...confidence(off, agreement(c.hours, mdl))};
   });
@@ -1905,7 +1928,8 @@ function diagnose(s){
     {id: "hmin", lbl: "Houle min.", fmt: v => `${fmt1(v)} m`, steps: rng(s.hmin - .1, .3, -.1)},
     {id: "hmax", lbl: "Houle max.", fmt: v => `${fmt1(v)} m`, steps: rng(s.hmax + .1, 4, .1)},
     {id: "bft", lbl: "Vent", fmt: v => `≤ ${v} Bft`, steps: rng(s.bft + 1, 7, 1)},
-    {id: "offs", radio: 1, lbl: "Sens du vent", fmt: v => OFFS[v], steps: s.offs === "off" ? ["side", "any"] : s.offs === "side" ? ["any"] : []},
+    {id: "offs", multi: 1, lbl: "Sens du vent", fmt: v => offsTxt(v), steps: (() => { const S = offsSet(s.offs), st = [];
+      for (const k of ["side", "off", "on"]) if (!S.has(k)) { S.add(k); st.push([...S].join(",")); } return st; })()},
     {id: "stide", radio: 1, lbl: "Marée", fmt: v => TIDE[v], steps: s.stide !== "any" ? ["any"] : []},
     {id: "dmin", lbl: "Durée", fmt: v => `≥ ${v} h`, steps: rng(s.dmin - 1, 1, -1)}
   ] : [
@@ -1926,12 +1950,13 @@ function diagHTML(s){
   if (!f.length) return `<div class="diag"><b>⚠ Aucun réglage seul ne débloque la situation.</b> Plusieurs critères sont trop serrés ensemble, ou les conditions ne sont vraiment pas au rendez-vous. Essaie d'ajouter des jours.</div>`;
   const one = f.length === 1;
   return `<div class="diag"><b>⚠ ${one ? "Un réglage élimine tout" : "Ces réglages éliminent tout"}</b>${f.slice(0, 3).map(x =>
-    `<div class="dfix"><span><b>${x.lbl}</b> (${esc(x.fmt(x.cur))}) : à <b>${esc(x.fmt(x.v))}</b>, ${x.n} créneau${x.n > 1 ? "x" : ""}</span><button type="button" class="dapply" data-id="${x.id}" data-v="${x.v}"${x.radio ? ' data-radio="1"' : ""}>Appliquer</button></div>`).join("")}</div>`;
+    `<div class="dfix"><span><b>${x.lbl}</b> (${esc(x.fmt(x.cur))}) : à <b>${esc(x.fmt(x.v))}</b>, ${x.n} créneau${x.n > 1 ? "x" : ""}</span><button type="button" class="dapply" data-id="${x.id}" data-v="${x.v}"${x.radio ? ' data-radio="1"' : ""}${x.multi ? ' data-multi="1"' : ""}>Appliquer</button></div>`).join("")}</div>`;
 }
 function initDiag(){
   $("results").addEventListener("click", e => {
     const b = e.target.closest(".dapply"); if (!b) return;
-    if (b.dataset.radio) { const r = document.querySelector(`input[name=${b.dataset.id}][value="${b.dataset.v}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event("change", {bubbles: true})); } }
+    if (b.dataset.multi) { const S = new Set(b.dataset.v.split(",")); for (const cb of document.querySelectorAll(`input[name=${b.dataset.id}]`)) cb.checked = S.has(cb.value); save(read()); }
+    else if (b.dataset.radio) { const r = document.querySelector(`input[name=${b.dataset.id}][value="${b.dataset.v}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event("change", {bubbles: true})); } }
     else { const r = $(b.dataset.id); r.value = b.dataset.v; r.dispatchEvent(new Event("input", {bubbles: true})); r.dispatchEvent(new Event("change", {bubbles: true})); }
     $("go").click();
   });
@@ -2031,6 +2056,7 @@ function findSurfSlots(data, s, sea, spot){
   const rises = dk("sunrise"), sets = dk("sunset");
   const sun = {}; d.time.forEach((day, i) => { if (rises[i] && sets[i]) sun[day] = [rises[i], sets[i]]; });
   const M = sea.h, pickM = (a, b, i) => (M[a] && M[a][i] != null) ? M[a][i] : (M[b] ? M[b][i] : null);
+  const offsOK = offsSet(s.offs);
   let cur = null;
   const close = () => { if (cur && cur.hours.length >= s.dmin) out.push(cur); cur = null; };
   h.time.forEach((t, i) => {
@@ -2045,7 +2071,7 @@ function findSurfSlots(data, s, sea, spot){
     const tide = med || j == null ? null : tideState(M, j);
     const daylight = rise && t >= rise.slice(0, 13) + ":00" && t <= addMin(set, -30);
     const good = daylight && sh != null && sh >= s.hmin && sh <= s.hmax && sp != null && sp >= s.pmin && bft != null && bft <= s.bft
-      && (s.offs === "all" || side == null || (s.offs === "off" ? side === "off" : side !== "on"))
+      && (side == null || offsOK.has(side))
       && (s.stide === "any" || tide == null || tide === s.stide);
     const hr = {t, w, g, dir, sh, sp, sd, side, bft, tide,
       tp: pick(h, "temperature_2m", i), wc: pick(h, "weather_code", i), at: pick(h, "apparent_temperature", i), cp: pick(h, "cape", i)};
@@ -2067,15 +2093,19 @@ function findSurfSlots(data, s, sea, spot){
       shlo: Math.min(...shs), shhi: Math.max(...shs), shavg: avg(shs), sp: Math.round(avg(H_.map(x => x.sp))), sd: circ(H_.map(x => x.sd)),
       wlo: Math.round(Math.min(...ws)), whi: Math.round(Math.max(...ws)), wavg: Math.round(avg(ws)), gmax: gs.length ? Math.round(Math.max(...gs)) : null,
       bftlo: Math.min(...H_.map(x => x.bft)), bfthi: Math.max(...H_.map(x => x.bft)), dir: circ(H_.map(x => x.dir)), hdirs: H_.map(x => x.dir),
+      hw: ws, ht: H_.map(x => x.t), hside: H_.map(x => x.side),
       side: best === worst ? best : best && worst ? best + "-" + worst : null, sideBest: best, sideWorst: worst,
       face: faceOf(spot), coef, src: "Météo-France + houle Open-Meteo",
       ...weather(H_), ...confidence(off, null)};
   });
 }
+const TRI_ICO = `<svg class="tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 L22.6 21 H1.4 Z" fill="#FFE14D" stroke="#000" stroke-width="2" stroke-linejoin="round"/><path d="M12 9 V14.5" stroke="#000" stroke-width="2.8" stroke-linecap="round"/><circle cx="12" cy="17.8" r="1.6" fill="#000"/></svg>`;
+const sideLbl = k => SIDE_LBL[k];
 function sideTag(c){
   if (!c.sideBest) return `<span class="offt side" title="Orientation de la plage inconnue">?</span>`;
   const a = c.sideBest, b = c.sideWorst;
-  return a === b ? `<span class="offt ${a}">${SIDE_LBL[a]}</span>` : `<span class="offt ${a}">${SIDE_LBL[a]}</span><span class="offt ${b}">${SIDE_LBL[b]}</span>`;
+  const tt = k => k === "on" ? ' title="Onshore : vent de mer, vagues hachées, moins agréable à surfer"' : "";
+  return a === b ? `<span class="offt ${a}"${tt(a)}>${sideLbl(a)}</span>` : `<span class="offt ${a}"${tt(a)}>${sideLbl(a)}</span><span class="offt ${b}"${tt(b)}>${sideLbl(b)}</span>`;
 }
 function swellGauge(c){
   const pc = v => Math.max(0, Math.min(100, v / 4 * 100));
@@ -2141,6 +2171,27 @@ function turnOf(c){
   const rot = ((b - a + 540) % 360) - 180;
   return Math.abs(rot) >= 30 ? {a, b, rot} : null;
 }
+// Le vent change pendant le créneau : force (forcit / faiblit) et, en Surf, passage offshore / travers / onshore
+function windChange(c){
+  const out = [];
+  const w = c.hw || [], t = c.ht || [];
+  if (w.length >= 3) {
+    const k = w.length >= 4 ? 2 : 1, a = w.slice(0, k).reduce((p, q) => p + q, 0) / k, b = w.slice(-k).reduce((p, q) => p + q, 0) / k;
+    if (Math.abs(b - a) >= 5) {
+      const mid = (a + b) / 2, up = b > a;
+      let i = w.findIndex(v => up ? v >= mid : v <= mid); if (i < 1) i = 1;
+      out.push(`<span class="wc ${up ? "up" : "dn"}">${up ? "▲ Le vent forcit" : "▼ Le vent faiblit"} vers ${hhmm(t[i])} <small>(${Math.round(a)} → ${Math.round(b)} nds)</small></span>`);
+    }
+  }
+  if (MODE === "surf" && c.hside) {
+    const ph = [];
+    c.hside.forEach((sd, i) => { if (sd && (!ph.length || ph.at(-1).sd !== sd)) ph.push({sd, t: t[i]}); });
+    const lb = k => SIDE_LBL[k].toLowerCase();
+    if (ph.length > 1) out.push(`<span class="wc sens">Vent <b class="so-${ph[0].sd}">${lb(ph[0].sd)}</b>`
+      + ph.slice(1).map(x => `, <b class="so-${x.sd}">${lb(x.sd)}</b> à partir de ${hhmm(x.t)}`).join("") + `</span>`);
+  }
+  return out.length ? `<div class="wchg" title="Le vent change pendant la session">${out.join("")}</div>` : "";
+}
 function turnChip(c){
   const t = turnOf(c);
   if (!t) return "";
@@ -2181,7 +2232,7 @@ function surfSlotHTML(spot, c){
     <div class="vals swell"><div class="svl"><span class="hv">${fmt1(c.shlo)}–${fmt1(c.shhi)}<i>m</i></span> · ${c.sp} s · ${swArrow(c.sd)}houle de ${dirName(c.sd)} <small class="hnote">${c.coef === 1 ? "au large" : "estimée au spot (" + (c.coef < 1 ? "abri" : "amplifiée") + " ×" + String(c.coef).replace(".", ",") + ")"}</small>${swellGauge(c)}</div>${sizeScale(c)}</div>
     ${timeline(c)}
     <div class="side">${wxBadge(c)}${miniMap(spot, c)}<div class="dir">${arrow(c.dir)}${dirName(c.dir)}</div></div>
-    ${turnChip(c)}
+    ${turnChip(c)}${windChange(c)}
     <div class="sea surfwind"><span>Vent <b>${bft}</b> (${c.wlo === c.whi ? c.wlo : c.wlo + "–" + c.whi} nds) ${sideTag(c)}</span></div>
     ${seaLine(c)}
     <div class="tag"><span>${c.len} h · <b class="cf">${CONF[c.conf]}</b> ${stormTag(c)}</span>${calLinks(spot, c)}${shareBtn(spot, c)}</div>`;
@@ -2218,7 +2269,7 @@ function render(all, fresh){
           <div class="vals wvals"><div class="svl"><b>${c.wlo}–${c.whi} nds</b> · moy. ${c.wavg}${c.gmax != null ? ` · <span class="gust">rafales ${c.gmax}</span>` : ""}${gauge(c)}</div>${windsock(c.wavg)}</div>
           ${timeline(c)}
           <div class="side">${wxBadge(c)}${miniMap(spot, c)}<div class="dir">${arrow(c.dir)}${dirName(c.dir)}</div></div>
-          ${turnChip(c)}${dangerBtn(spot, c)}
+          ${turnChip(c)}${windChange(c)}${dangerBtn(spot, c)}
           ${seaLine(c)}
           <div class="tag"><span>${c.len} h · <span class="src" title="Modèle utilisé pour trouver ce créneau">${esc(c.src)}</span> · <b class="cf">${CONF[c.conf]}</b>${agText(c)} ${stormTag(c)}</span>${calLinks(spot, c)}${shareBtn(spot, c)}</div></div>`}`;
       }).join("");
