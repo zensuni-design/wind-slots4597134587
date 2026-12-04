@@ -409,11 +409,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 
 /* appli installable : en-tête sous la barre d'état iPhone, bouton Installer, pied de page */
 header{padding-top:max(34px,calc(env(safe-area-inset-top) + 16px))}
-.install{position:absolute;right:max(4vw,14px);top:0;display:inline-flex;align-items:center;gap:6px;width:auto;min-height:38px;padding:0 14px;margin:0;font:400 15px "Lilita One",sans-serif;background:var(--cyan);color:var(--blk);border:2.5px solid var(--blk);box-shadow:3px 3px 0 var(--pink);border-radius:12px}
 .install svg{width:18px;height:18px}
 .install[hidden]{display:none}
 .hwrap{position:relative}
-@media(max-width:480px){.install{position:static;margin-bottom:12px}}
 .credits{max-width:1100px;margin:0 auto;padding:10px max(4vw,14px) max(28px,env(safe-area-inset-bottom));font-size:12px;line-height:1.5;color:var(--muted)}
 .credits p{margin:0 0 6px}
 .credits b{color:#fff}
@@ -486,7 +484,7 @@ header .hwrap{z-index:1}
 .modesw input:checked+span{background:var(--pink)}
 .modesw input:focus-visible+span{outline:3px solid var(--yel);outline-offset:-3px}
 .install:not([hidden])~.modesw{right:calc(max(4vw,14px) + 190px)}
-@media(max-width:600px){.modesw,.install:not([hidden])~.modesw{position:static;display:inline-flex;margin:0 0 10px;vertical-align:top}.install{margin-right:8px}}
+@media(max-width:600px){.modesw,.install:not([hidden])~.modesw{position:static;display:inline-flex;margin:0 0 10px;vertical-align:top}}
 .logo .lw{font-weight:400;color:#fff;display:inline-block}
 .logo .lw.flip{animation:flip .5s ease}
 @keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
@@ -923,6 +921,18 @@ dialog.study{width:min(980px,96vw)}
 
 .sf{font-family:Nunito,sans-serif!important;font-weight:800!important;letter-spacing:0!important}
 @media(max-width:480px){.presets{grid-template-columns:minmax(0,1fr)}.presets .tl0{display:none}#preset{font-size:13.5px;padding-right:26px}}
+
+/* Logo et accroche plus grands ; son et installation déplacés, discrets, en bas de page */
+.logo{font-size:clamp(54px,10vw,108px)!important}
+.tagline{font-size:clamp(15px,1.9vw,20px)!important;max-width:min(27em,48vw)}
+@media(max-width:600px){.tagline{max-width:24em!important}}
+.futil{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.futb{display:inline-flex;align-items:center;gap:6px;width:auto;min-height:30px;margin:0;padding:0 11px;font:700 12px Nunito,sans-serif;color:var(--muted);background:transparent;border:1px solid rgba(255,255,255,.22);border-radius:999px;box-shadow:none;cursor:pointer;transform:none}
+.futb::after{display:none}
+.futb:hover{color:#fff;border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.06);transform:none}
+.futb svg{width:15px;height:15px}
+.futb[hidden]{display:none}
+.futb.sfx .x{display:none}.futb.sfx.off .w{display:none}.futb.sfx.off .x{display:inline}
 </style>
 </head>
 <body>
@@ -930,10 +940,6 @@ dialog.study{width:min(980px,96vw)}
 <header>
   <canvas id="hdrcv" aria-hidden="true"></canvas>
   <div class="hwrap">
-    <button type="button" class="install" id="install" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Installer l'appli</button>
-    <div class="modesw">
-      <button type="button" id="sfx" class="sfx" aria-pressed="true" aria-label="Bruitages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-    </div>
     <h1 class="logo"><b class="lw" id="lw">Surf</b> <span id="lword">Windows</span></h1>
     <p class="tagline" id="tagline"><span class="mg">Wing, windsurf, kite :</span> trouve les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.</p>
   </div>
@@ -1011,7 +1017,8 @@ dialog.study{width:min(980px,96vw)}
   </section>
 </main>
 <footer class="credits">
-  <p><b>Ride Slots !</b> · prévisions indicatives : vérifie toujours les conditions sur place avant d'aller sur l'eau.</p>
+  <div class="futil"><button type="button" id="sfx" class="futb sfx" title="Bruitages" aria-pressed="true" aria-label="Bruitages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Son</span></button><button type="button" class="futb install" id="install" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Installer l'appli</span></button></div>
+  <p><b>Surf Windows</b> · prévisions indicatives : vérifie toujours les conditions sur place avant d'aller sur l'eau.</p>
   <p>Prévisions météo et marines : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, données sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a> (modèles Météo-France, ECMWF, DWD, Met Office).
   Vent en direct : © contributeurs du réseau <a href="https://openwindmap.org" target="_blank" rel="noopener">OpenWindMap</a>.
   Fonds de carte : photos aériennes et Plan IGN © <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a> (Géoplateforme, Licence Ouverte Etalab 2.0) ; lieux © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (recherche de communes via Open-Meteo / GeoNames).</p>
