@@ -1,6 +1,6 @@
 {
-  "name": "Ride Slots !",
-  "short_name": "Ride Slots",
+  "name": "Surf Windows",
+  "short_name": "Surf Windows",
   "description": "Wing, windsurf, kite et surf : les créneaux de vent et de houle sur tes spots favoris.",
   "lang": "fr",
   "start_url": "./",
@@ -9,10 +9,28 @@
   "orientation": "portrait",
   "background_color": "#14123A",
   "theme_color": "#14123A",
-  "categories": ["weather", "sports"],
+  "categories": [
+    "weather",
+    "sports"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

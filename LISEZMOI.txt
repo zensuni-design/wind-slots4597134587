@@ -1,4 +1,4 @@
-RIDE SLOTS ! – mise en ligne
+SURF WINDOWS – mise en ligne
 ============================
 
 Contenu du dossier
@@ -34,10 +34,21 @@ Bon à savoir
 
 Mettre à jour l'appli plus tard
 - Remplace les fichiers dans le dépôt : la tâche se relance et remet le site en ligne.
-- Dans sw.js, change la ligne  const VERSION = "ws-v40";  (ws-v41…)
+- Dans sw.js, change la ligne  const VERSION = "ws-v41";  (ws-v42…)
   pour que les téléphones récupèrent la nouvelle version.
 - Ajouter ou modifier un spot dans index.html suffit : le script lit la liste directement dedans.
 
 Crédits obligatoires
 Le pied de page crédite Open-Meteo (CC BY 4.0), OpenWindMap et l'IGN : ne le supprime pas.
 L'API gratuite d'Open-Meteo est réservée à un usage non commercial (pas de pub ni d'abonnement).
+
+Appli Surf uniquement (depuis ws-v41)
+- La partie Wind est retirée de l'appli et le script ne récupère plus les spots Wind
+  (variable WITH_WIND=1 pour les réactiver). La version complète Wind + Surf (ws-v40) est
+  gardée à part pour en faire une appli distincte.
+
+Étude du spot
+- Images : Copernicus Sentinel-2 (ESA), catalogue Earth Search d'Element 84 et fichiers
+  « sentinel-cogs » d'AWS Open Data, lus directement par le navigateur (bibliothèque geotiff.js).
+- Marée et houle au moment de chaque image : Open-Meteo Marine (historique).
+- Spots près de chez moi : géocodage IGN (Géoplateforme), sans clé.

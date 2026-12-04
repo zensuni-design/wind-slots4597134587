@@ -126,8 +126,9 @@ async function build(kind, spots, parts){
   return ok;
 }
 
-const w = await build("w", wind, ["f", "m", "mw"]);
+// Appli Surf uniquement : les spots Wind ne sont plus récupérés (mettre WITH_WIND=1 pour les réactiver)
+const w = process.env.WITH_WIND ? await build("w", wind, ["f", "m", "mw"]) : [];
 const s = await build("s", surf, ["f", "ms"]);
 writeFileSync(join(OUT, "data", "index.json"), JSON.stringify({t: new Date().toISOString(), w, s}));
 console.log(`Terminé : ${calls} requêtes Open-Meteo.`);
-if (!w.length && !s.length) process.exit(1);
+if (!s.length) process.exit(1);
