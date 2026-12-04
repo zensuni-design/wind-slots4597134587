@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Surf Windows</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;600;700;800&family=VT323&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calme, technique, fin de journée au bord du lac
    IDEA: le tableau de bord d'un anémomètre, la nuit
@@ -772,6 +772,118 @@ dialog.study{width:min(1100px,96vw);max-height:92vh}
 .snear{font-style:normal;align-self:flex-start;padding:1px 8px;border-radius:999px;background:var(--yel);color:#000;font-size:11px}
 .scloud{color:#FFB3C1}
 .scard.part .simg::after{content:"Image partielle (bord de prise de vue)";position:absolute;right:6px;top:6px;font:800 10px Nunito,sans-serif;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:6px}
+
+dialog.study{width:min(980px,96vw)}
+.svbox{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:700px){.svbox{grid-template-columns:1fr}}
+.svbox .simg{border:2px solid #000;border-radius:12px;overflow:hidden}
+.simg .snorth{position:absolute;right:8px;top:8px;font:800 11px Nunito,sans-serif;color:#fff;text-shadow:0 0 3px #000}
+.simg.err .spin::before{display:none}
+.svtxt p{margin:0 0 10px;line-height:1.45}
+.svlead{font-size:15px}
+.svcmp{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:13.5px}
+.svcmp th,.svcmp td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.15);text-align:left}
+.svcmp thead th{color:var(--muted);font-size:12px}
+.svcmp tbody th{color:var(--muted)}
+.svnext{width:auto;min-height:0;margin:0;padding:8px 14px;font:800 14px Nunito,sans-serif;color:#000;background:var(--yel);border:2px solid #000;border-radius:999px;box-shadow:2px 2px 0 #000}
+.svnext::after{display:none}
+.simg.ok canvas{opacity:1}.simg.ok .spin,.simg.err .spin{display:none}
+
+#svimg{touch-action:none;cursor:grab;user-select:none}
+#svimg:active{cursor:grabbing}
+.szoom{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
+.szoom canvas{width:100%;height:100%;display:block}
+.szoom .spt{transform:scale(var(--inv,1))}
+.szb{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px}
+.szb button{width:34px;height:34px;min-height:0;margin:0;padding:0;font:800 18px/1 Nunito,sans-serif;color:#000;background:#fff;border:2px solid #000;border-radius:8px;box-shadow:2px 2px 0 #000}
+.szb button::after{display:none}
+
+.svold{padding:8px 10px;border:2px solid #000;border-radius:10px;background:var(--yel);color:#1a1033;font-weight:800;font-size:13.5px}
+
+/* =========================================================
+   Panneau des critères : style console d'arcade années 80
+   (verre sombre, bord néon, lignes de balayage, LED, afficheurs LCD)
+   ========================================================= */
+.panel{position:relative;overflow:hidden;border:2px solid var(--acc)!important;border-radius:14px;
+  background:linear-gradient(180deg,rgba(20,8,40,.86),rgba(38,8,44,.80))!important;
+  box-shadow:0 0 0 2px #000,0 0 22px color-mix(in srgb,var(--acc) 55%,transparent),inset 0 0 30px color-mix(in srgb,var(--acc) 22%,transparent),6px 6px 0 #000!important}
+.panel::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+.panel::after{content:"";position:absolute;inset:6px;pointer-events:none;z-index:0;
+  background:
+   linear-gradient(var(--acc),var(--acc)) 0 0/14px 3px no-repeat,linear-gradient(var(--acc),var(--acc)) 0 0/3px 14px no-repeat,
+   linear-gradient(var(--acc),var(--acc)) 100% 0/14px 3px no-repeat,linear-gradient(var(--acc),var(--acc)) 100% 0/3px 14px no-repeat,
+   linear-gradient(var(--acc),var(--acc)) 0 100%/14px 3px no-repeat,linear-gradient(var(--acc),var(--acc)) 0 100%/3px 14px no-repeat,
+   linear-gradient(var(--acc),var(--acc)) 100% 100%/14px 3px no-repeat,linear-gradient(var(--acc),var(--acc)) 100% 100%/3px 14px no-repeat;opacity:.9}
+.panel>*{position:relative;z-index:1}
+.phead{display:flex;align-items:center;gap:8px;margin:-2px 0 8px;font:400 18px/1 VT323,ui-monospace,monospace;letter-spacing:2px;text-transform:uppercase;color:var(--acc);text-shadow:0 0 6px var(--acc)}
+.phead i{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--acc) 0 4px,transparent 4px 7px);opacity:.6}
+.pblink{color:var(--yel);text-shadow:0 0 6px var(--yel);animation:pblink 1.2s steps(1) infinite}
+@keyframes pblink{50%{opacity:0}}
+.panel.min .phead{display:none}
+/* libellés en caractères d'écran */
+.panel .ctl .lbl label,.panel .ctl .lbl>span,.panel .tl0{font:400 18px/1 VT323,ui-monospace,monospace!important;letter-spacing:1px;text-transform:uppercase;color:#ffd6ea;text-shadow:0 0 4px rgba(255,61,127,.7)}
+/* valeurs : petit afficheur LCD lumineux */
+.panel .ctl .lbl output{font:400 22px/1 VT323,ui-monospace,monospace!important;letter-spacing:.5px;padding:3px 7px 2px;border-radius:5px;background:#07040f;border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 0 8px rgba(0,0,0,.8);
+  color:var(--lcd,#FFE14D)!important;-webkit-text-fill-color:var(--lcd,#FFE14D)!important;text-shadow:0 0 6px var(--lcd,#FFE14D)}
+.swellc:has(#hmin) .lbl output{--lcd:#00E5FF}
+.swellc:has(#pmin) .lbl output{--lcd:#FFE14D}
+.gustc .lbl output{--lcd:#FF5FA2}
+/* curseurs : barre de LED + bouton carré façon pixel */
+.panel input[type=range]{--c2:#FFE14D;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--c2) 60%,transparent))}
+#bft{--c2:#FF5FA2}
+.panel input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:2px;box-shadow:0 0 0 2px #000;
+  background:repeating-linear-gradient(90deg,var(--c2) 0 6px,transparent 6px 8px) 0/var(--p) 100% no-repeat,repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 6px,transparent 6px 8px),#07040f}
+.panel input[type=range]::-moz-range-track{height:10px;border:2px solid #000;background:repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 6px,transparent 6px 8px),#07040f}
+.panel input[type=range]::-moz-range-progress{height:10px;background:repeating-linear-gradient(90deg,var(--c2) 0 6px,transparent 6px 8px)}
+.panel input[type=range]::-webkit-slider-thumb{width:16px;height:24px;margin-top:-7px;border-radius:3px;background:linear-gradient(180deg,#fff 0 45%,#cfcfe6 45% 55%,#fff 55%);border:2px solid #000;box-shadow:0 0 10px var(--c2),2px 2px 0 #000}
+.panel input[type=range]::-moz-range-thumb{width:12px;height:20px;border-radius:3px;background:#fff;border:2px solid #000;box-shadow:0 0 10px var(--c2),2px 2px 0 #000}
+.panel input[type=range]:hover::-webkit-slider-thumb,.panel input[type=range]:active::-webkit-slider-thumb{background:var(--c2);box-shadow:0 0 16px var(--c2),2px 2px 0 #000}
+/* doubles curseurs (houle, période) */
+.panel .dual::before{top:9px;height:10px;border-radius:2px;box-shadow:0 0 0 2px #000;background:repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 6px,transparent 6px 8px),#07040f}
+.panel .dual .fill{top:9px;height:10px;border-radius:0;background:repeating-linear-gradient(90deg,var(--fc) 0 6px,transparent 6px 8px)!important;filter:drop-shadow(0 0 4px var(--fc))}
+#sdual{--fc:#00E5FF}#sdual input{--c2:#00E5FF}
+#pdual{--fc:#FFE14D}#pdual input{--c2:#FFE14D}
+.panel .dual input{filter:none}
+.panel .dual input::-webkit-slider-runnable-track{background:transparent!important;box-shadow:none!important}
+/* boutons à choix : touches d'arcade qui s'allument */
+.panel .seg3{border:2px solid #000;border-radius:8px;background:#07040f;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.panel .seg3 span{font:400 17px/1 VT323,ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:rgba(230,220,255,.55);padding:6px 0 5px;border-left:2px solid #000;transition:background .15s,color .15s}
+.panel .seg3 input:checked+span{background:rgba(0,229,255,.16);color:#c9fbff;text-shadow:0 0 6px #00E5FF,0 0 12px #00E5FF;box-shadow:inset 0 0 10px rgba(0,229,255,.45),inset 0 -3px 0 #00E5FF}
+.panel .seg3.offs .neg span{color:rgba(255,107,122,.6)}
+.panel .seg3.offs .neg input:checked+span{background:rgba(0,229,255,.16);color:#FF6B7A;text-shadow:0 0 6px #FF3D5E;box-shadow:inset 0 0 10px rgba(0,229,255,.45),inset 0 -3px 0 #00E5FF}
+/* presets : cartouches */
+.panel .pre{font:400 17px/1 VT323,ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;color:#ffd6ea;background:#07040f;border:2px solid #000;border-radius:6px;padding:5px 9px 4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),2px 2px 0 #000}
+.panel .pre:hover{color:#fff;box-shadow:inset 0 0 0 1px var(--acc),0 0 8px var(--acc),2px 2px 0 #000}
+.panel .pre.on{background:var(--yel);color:#000;text-shadow:none;box-shadow:0 0 12px var(--yel),2px 2px 0 #000}
+/* spots favoris : badges néon */
+.panel .chip{background:#07040f;border:2px solid #000;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent),0 0 8px color-mix(in srgb,var(--acc) 35%,transparent);font-weight:800}
+/* gros bouton façon « PRESS START » */
+.panel #go{position:relative;text-transform:uppercase;letter-spacing:1px;border-radius:10px;border:3px solid #000;
+  box-shadow:0 6px 0 color-mix(in srgb,var(--acc) 45%,#000),0 6px 0 2px #000,0 0 18px color-mix(in srgb,var(--acc) 60%,transparent);transition:transform .06s,box-shadow .06s}
+.panel #go::before{content:"▶ ";animation:pblink 1s steps(1) infinite}
+.panel #go:active{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 45%,#000),0 1px 0 2px #000,0 0 10px var(--acc)}
+.panel #status{font:400 17px/1.2 VT323,ui-monospace,monospace;letter-spacing:.5px;color:#d9ccff}
+@media(prefers-reduced-motion:reduce){.pblink,.panel #go::before{animation:none}}
+.panel .ctl{grid-template-columns:66px minmax(0,1fr) auto}
+.panel #go{font-size:17px;letter-spacing:.5px}
+
+/* Couleurs d'origine du panneau : violet uni, bord noir et ombre décalée cyan (détails arcade conservés) */
+.panel,body.mode-surf .panel{background:#3F2A8C!important;border:3px solid #000!important;
+  box-shadow:5px 5px 0 var(--cyan)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.panel::after{background:
+   linear-gradient(#fff,#fff) 0 0/14px 3px no-repeat,linear-gradient(#fff,#fff) 0 0/3px 14px no-repeat,
+   linear-gradient(#fff,#fff) 100% 0/14px 3px no-repeat,linear-gradient(#fff,#fff) 100% 0/3px 14px no-repeat,
+   linear-gradient(#fff,#fff) 0 100%/14px 3px no-repeat,linear-gradient(#fff,#fff) 0 100%/3px 14px no-repeat,
+   linear-gradient(#fff,#fff) 100% 100%/14px 3px no-repeat,linear-gradient(#fff,#fff) 100% 100%/3px 14px no-repeat;opacity:.55}
+.phead{color:#fff;text-shadow:0 0 6px rgba(255,255,255,.6)}
+.phead i{background:repeating-linear-gradient(90deg,#fff 0 4px,transparent 4px 7px);opacity:.5}
+.panel .ctl .lbl label,.panel .ctl .lbl>span,.panel .tl0{color:#fff;text-shadow:none}
+.panel .pre{color:#fff}
+.panel .chip{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.panel #go{background:var(--pink);color:#fff;box-shadow:0 6px 0 #8a1240,0 6px 0 2px #000,0 0 0 transparent}
+.panel #go:active{box-shadow:0 1px 0 #8a1240,0 1px 0 2px #000}
+.panel #status{color:#fff}
 </style>
 </head>
 <body>
@@ -789,6 +901,7 @@ dialog.study{width:min(1100px,96vw);max-height:92vh}
 </header>
 <main>
   <aside class="card panel" aria-label="Réglages">
+    <div class="phead" aria-hidden="true"><span>◆ Réglages</span><i></i><span class="pblink">Prêt</span></div>
     <div class="favrow">
       <div class="favs" id="favs"></div>
       <div class="psum" id="psum"></div>
@@ -877,12 +990,13 @@ dialog.study{width:min(1100px,96vw);max-height:92vh}
   <div class="compass" id="compass"></div>
 </dialog>
 <dialog id="studydlg" class="study" aria-labelledby="studyt">
-  <div class="dhead"><h3 id="studyt">Étude du spot</h3><button type="button" class="ghost close" id="studyclose" aria-label="Fermer">✕</button></div>
-  <p class="hint" id="studyintro"></p>
-  <div class="sfilt" id="studyfilt"></div>
-  <p class="sstat" id="studystat"></p>
-  <div class="sgrid" id="studygrid"></div>
-  <p class="hint">Images : Copernicus Sentinel-2 (ESA), via Earth Search (Element 84, AWS Open Data). Marée et houle au moment de chaque image : Open-Meteo Marine (modèles, maille ~8 km). Coefficient estimé à partir du marnage, indicatif.</p>
+  <div class="dhead"><h3 id="studyt">Vue satellite du spot</h3><button type="button" class="ghost close" id="studyclose" aria-label="Fermer">✕</button></div>
+  <div class="svbox">
+    <div class="simg" id="svimg"><div class="szoom" id="svzoom"><canvas width="600" height="600"></canvas><i class="spt"></i></div><i class="spin"></i><span class="sbar" id="svbar">1 km</span><span class="snorth">N ↑</span>
+      <div class="szb"><button type="button" id="svin" aria-label="Zoomer">+</button><button type="button" id="svout" aria-label="Dézoomer">−</button><button type="button" id="svfit" aria-label="Vue entière">⤢</button></div></div>
+    <div class="svtxt" id="svtxt"><p class="sstat">Recherche d'une vue satellite dans des conditions proches de ton créneau…</p></div>
+  </div>
+  <p class="hint">Images : Copernicus Sentinel-2 (ESA), via Earth Search (Element 84, AWS Open Data). Marée et houle au moment de la prise de vue : Open-Meteo Marine (modèles, maille ~8 km). Coefficient estimé à partir du marnage, indicatif.</p>
 </dialog>
 <dialog id="coefdlg" aria-labelledby="coeft">
   <div class="dhead"><h3 id="coeft">Taille des vagues (effet de repli)</h3><button type="button" class="ghost close" id="coefclose" aria-label="Fermer">✕</button></div>
@@ -1417,12 +1531,14 @@ function setNear(lat, lon, label){
   $("nearwhere").textContent = ""; $("q").value = ""; renderList();
 }
 
-// ---------- Étude du spot : images satellite Sentinel-2 récentes, classées par marée et taille de houle ----------
-// Recherche des passages Sentinel-2 des 12 derniers mois (catalogue STAC Earth Search, sans clé),
-// lecture directe d'un carré de ~5 km autour du spot dans l'image couleur (GeoTIFF optimisé, via geotiff.js),
-// et état de la marée + houle au moment du passage (Open-Meteo Marine, historique + prévisions).
-const STUDY_KM = 2.5;                        // demi-côté du carré affiché (km)
-const studyBtn = (spot, c) => `<button type="button" class="studyb" data-spot="${esc(spot.id)}" data-start="${c.start}" data-end="${c.end}" data-sh="${((c.shlo + c.shhi) / 2).toFixed(2)}" aria-label="Étude du spot : images satellite">🛰️<span>Étude du spot</span></button>`;
+// ---------- Vue satellite du spot : la vue Sentinel-2 la plus récente prise dans des conditions proches du créneau ----------
+// 1. catalogue Earth Search : passages Sentinel-2 des 12 derniers mois (avertissement si la vue a plus d'un mois) ;
+// 2. Open-Meteo Marine : marée et houle à l'heure de chaque passage ;
+// 3. on garde les passages au même stade de marée (montante ou descendante comprise), houle et période proches,
+//    on prend la plus ressemblante, et on lit directement un carré de ~5 km dans l'image couleur (geotiff.js).
+const STUDY_DAYS = 365, FRESH_DAYS = 31;
+const STUDY_KM = 2.5;
+const studyBtn = (spot, c) => `<button type="button" class="studyb" data-spot="${esc(spot.id)}" data-start="${c.start}" data-end="${c.end}" data-sh="${((c.shlo + c.shhi) / 2).toFixed(2)}" data-sp="${c.sp || ""}" aria-label="Vue satellite du spot dans des conditions similaires">🛰️<span>Vue satellite du spot</span></button>`;
 let gtP = null;
 function loadGeoTIFF(){
   if (window.GeoTIFF && window.GeoTIFF.fromUrl) return Promise.resolve(window.GeoTIFF);
@@ -1432,7 +1548,7 @@ function loadGeoTIFF(){
     document.head.appendChild(s);
   });
 }
-// WGS84 -> UTM (zone donnée) : formules classiques de Krüger, précision métrique largement suffisante ici
+// WGS84 -> UTM (formules de Krüger)
 function toUTM(lat, lon, zone, south){
   const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2), r = Math.PI / 180;
   const phi = lat * r, lam = lon * r, lam0 = ((zone - 1) * 6 - 180 + 3) * r;
@@ -1444,131 +1560,193 @@ function toUTM(lat, lon, zone, south){
   if (south) Nn += 10000000;
   return [E, Nn];
 }
-const TIDE_ST = {basse: "Marée basse", mont: "Mi-marée montante", haute: "Marée haute", desc: "Mi-marée descendante"};
-const TIDE_ORDER = ["basse", "mont", "haute", "desc"];
-// État de la marée à l'indice i (heures) d'une série de niveaux : position entre la basse et la pleine mer voisines
-function tideAt(lv, i){
-  if (lv[i] == null) return null;
-  let p = i, q = i;
-  const isExt = j => j > 0 && j < lv.length - 1 && lv[j - 1] != null && lv[j + 1] != null && ((lv[j] >= lv[j - 1] && lv[j] >= lv[j + 1]) || (lv[j] <= lv[j - 1] && lv[j] <= lv[j + 1]));
-  while (p > 0 && !isExt(p)) p--;
-  while (q < lv.length - 1 && !isExt(q)) q++;
-  const lo = Math.min(lv[p], lv[q]), hi = Math.max(lv[p], lv[q]); if (hi - lo < .05) return null;
-  const f = (lv[i] - lo) / (hi - lo), rising = lv[q] > lv[p];
-  return {st: f > .72 ? "haute" : f < .28 ? "basse" : rising ? "mont" : "desc", range: hi - lo};
+// Phase de la marée à l'heure fractionnaire x (indices horaires) : 0 = basse mer, 0,5 = pleine mer, 1 = basse mer suivante.
+// Les pleines/basses mers sont affinées entre deux heures (parabole) ; renvoie aussi le marnage du cycle.
+function tideExtrema(lv){
+  const ex = [];
+  for (let i = 1; i < lv.length - 1; i++) {
+    const a = lv[i - 1], b = lv[i], d = lv[i + 1]; if (a == null || b == null || d == null) continue;
+    const top = b > a && b >= d, bot = b < a && b <= d; if (!top && !bot) continue;
+    const den = a - 2 * b + d, off = den ? Math.max(-.5, Math.min(.5, .5 * (a - d) / den)) : 0;
+    ex.push({x: i + off, hi: top, v: b});
+  }
+  return ex;
+}
+function phaseAt(ex, x){
+  let k = ex.findIndex(e => e.x > x); if (k < 1) return null;
+  const p = ex[k - 1], q = ex[k]; if (p.hi === q.hi) return null;
+  const u = (x - p.x) / (q.x - p.x);
+  return {ph: p.hi ? .5 + u / 2 : u / 2, range: Math.abs(q.v - p.v)};
+}
+const phDist = (a, b) => { const d = Math.abs(a - b) % 1; return Math.min(d, 1 - d); };
+function phaseTxt(ph){
+  // 8 stades lisibles, montante (0 → 0,5) puis descendante (0,5 → 1)
+  if (ph < .06 || ph > .94) return "basse mer";
+  if (ph > .44 && ph < .56) return "pleine mer";
+  const rising = ph < .5, f = rising ? ph * 2 : (1 - ph) * 2; // 0 = basse, 1 = haute
+  return (f < .4 ? "début de" : f < .7 ? "mi-" : "fin de") + (f < .4 ? " marée " : f < .7 ? "marée " : " marée ") + (rising ? "montante" : "descendante");
 }
 let studyCtx = null;
 async function openStudy(b){
   const spot = allSpots().find(s => s.id === b.dataset.spot); if (!spot) return;
-  const dlg = $("studydlg"); dlg.showModal();
-  $("studyt").textContent = "Étude du spot · " + spot.name;
-  $("studyintro").textContent = "Images satellite des 12 derniers mois au-dessus du spot (Sentinel-2, passage vers midi), avec la marée et la houle du moment : pour voir où cassent les vagues et où sont les baïnes selon les conditions.";
-  $("studyfilt").innerHTML = ""; $("studygrid").innerHTML = ""; $("studystat").textContent = "Recherche des images satellite…";
-  const ctx = studyCtx = {spot, ref: null, items: [], filt: {tide: "all", wave: "all"}};
+  $("studydlg").showModal();
+  $("studyt").textContent = "Vue satellite · " + spot.name;
+  const box = $("svimg"), txt = $("svtxt"), cv = box.querySelector("canvas");
+  box.className = "simg"; cv.getContext("2d").clearRect(0, 0, 600, 600); box.querySelector(".spin").textContent = "";
+  txt.innerHTML = `<p class="sstat">Recherche d'une vue satellite dans des conditions proches de ton créneau…</p>`;
+  const ctx = studyCtx = {spot, cands: [], pos: 0};
   try {
-    const now = new Date(), from = new Date(now.getTime() - 365 * 864e5), d = .01;
-    const stac = "https://earth-search.aws.element84.com/v1/search?" + new URLSearchParams({
+    const now = new Date(), from = new Date(now.getTime() - STUDY_DAYS * 864e5), d = .01, iso = x => x.toISOString().slice(0, 10);
+    const endD = new Date(Math.max(now.getTime(), Date.parse(b.dataset.end || now)) + 2 * 864e5);
+    const stacU = "https://earth-search.aws.element84.com/v1/search?" + new URLSearchParams({
       collections: "sentinel-2-l2a", bbox: [spot.lon - d, spot.lat - d, spot.lon + d, spot.lat + d].join(","),
-      datetime: from.toISOString() + "/" + now.toISOString(), limit: 200, sortby: "-properties.datetime"});
-    const iso = x => x.toISOString().slice(0, 10);
-    const endD = new Date(Math.max(now.getTime(), Date.parse(b.dataset.end || now)) + 864e5);
-    const mar = "https://marine-api.open-meteo.com/v1/marine?" + new URLSearchParams({latitude: spot.lat, longitude: spot.lon,
-      hourly: "sea_level_height_msl,swell_wave_height,swell_wave_period,wave_height", timezone: "GMT", cell_selection: "sea",
+      datetime: from.toISOString() + "/" + now.toISOString(), limit: 250, sortby: "-properties.datetime"});
+    const marU = "https://marine-api.open-meteo.com/v1/marine?" + new URLSearchParams({latitude: spot.lat, longitude: spot.lon,
+      hourly: "sea_level_height_msl,swell_wave_height,swell_wave_period,wave_height,wave_period", timezone: "GMT", cell_selection: "sea",
       start_date: iso(from), end_date: iso(endD)});
-    const [sj, mj] = await Promise.all([fetch(stac).then(r => r.json()), fetch(mar).then(r => r.ok ? r.json() : null).catch(() => null)]);
+    const [sj, mj] = await Promise.all([fetch(stacU).then(r => r.json()), fetch(marU).then(r => r.ok ? r.json() : null)]);
     if (ctx !== studyCtx) return;
-    // un passage par jour : la tuile la moins nuageuse
+    const H = mj && mj.hourly; if (!H || !H.sea_level_height_msl) throw new Error("marée");
+    const idx = {}; H.time.forEach((t, i) => idx[t] = i);
+    const lv = H.sea_level_height_msl, ex = tideExtrema(lv);
+    const xOf = t => { const ms = Date.parse(t), d0 = Date.parse(H.time[0] + "Z"); return (ms - d0) / 3600e3; };
+    const swell = i => H.swell_wave_height?.[i] ?? H.wave_height?.[i], per = i => H.swell_wave_period?.[i] ?? H.wave_period?.[i];
+    const k = coefOf(spot);
+    // marnage médian -> coefficient estimé (70 = marée moyenne)
+    const ranges = []; for (let e = 1; e < ex.length; e++) ranges.push(Math.abs(ex[e].v - ex[e - 1].v));
+    ranges.sort((x, y) => x - y); const medR = ranges[Math.floor(ranges.length / 2)] || null;
+    const coefT = r => medR ? Math.max(20, Math.min(120, Math.round(70 * r / medR / 5) * 5)) : null;
+    // référence : milieu du créneau
+    const t0 = Date.parse(new Date(b.dataset.start).toISOString()), t1 = Date.parse(new Date(b.dataset.end).toISOString());
+    const xm = xOf(new Date((t0 + t1) / 2).toISOString()), refP = phaseAt(ex, xm);
+    const ref = {ph: refP && refP.ph, coef: refP && coefT(refP.range), sh: +b.dataset.sh, sp: +b.dataset.sp || per(Math.round(xm))};
+    if (ref.ph == null) throw new Error("marée créneau");
+    // passages peu nuageux, un par jour
     const byDay = {};
     for (const f of sj.features || []) {
-      const cc = f.properties["eo:cloud_cover"], href = f.assets?.visual?.href; if (!href || cc == null || cc > 40) continue;
+      const cc = f.properties["eo:cloud_cover"], href = f.assets?.visual?.href; if (!href || cc == null || cc > 50) continue;
       const day = f.properties.datetime.slice(0, 10);
-      if (!byDay[day] || cc < byDay[day].cc) byDay[day] = {day, dt: f.properties.datetime, cc, href,
+      if (!byDay[day] || cc < byDay[day].cc) byDay[day] = {dt: f.properties.datetime, cc, href,
         epsg: f.properties["proj:epsg"] || +String(f.properties["proj:code"] || "").replace("EPSG:", "")};
     }
-    let items = Object.values(byDay);
-    // marée + houle au moment de chaque passage
-    const H = mj && mj.hourly, idx = {}, lv = H ? H.sea_level_height_msl : null;
-    if (H) H.time.forEach((t, i) => idx[t] = i);
-    const ranges = [];
-    if (lv) for (let i = 1; i < lv.length - 1; i += 6) { const s = tideAt(lv, i); if (s) ranges.push(s.range); }
-    ranges.sort((x, y) => x - y);
-    const medR = ranges.length ? ranges[Math.floor(ranges.length / 2)] : null;
-    const tideCoef = r => medR ? Math.max(20, Math.min(120, Math.round(70 * r / medR / 5) * 5)) : null; // 70 = marnage moyen
-    for (const it of items) {
-      const i = idx[it.dt.slice(0, 13) + ":00"];
-      if (i == null || !H) continue;
-      const ts = lv ? tideAt(lv, i) : null;
-      it.tide = ts && ts.st; it.coef = ts && tideCoef(ts.range);
-      it.sh = H.swell_wave_height?.[i] ?? H.wave_height?.[i]; it.sp = H.swell_wave_period?.[i];
-      if (it.sh != null) it.sh *= coefOf2Spot(spot);
+    const cands = [];
+    for (const it of Object.values(byDay)) {
+      const x = xOf(it.dt), i = Math.round(x), P = phaseAt(ex, x), s = swell(i);
+      if (!P || s == null) continue;
+      it.ph = P.ph; it.coef = coefT(P.range); it.sh = s * k; it.sp = per(i);
+      const dPh = phDist(it.ph, ref.ph), dH = Math.abs(it.sh - ref.sh), dP = it.sp != null && ref.sp ? Math.abs(it.sp - ref.sp) : 0;
+      // niveau de ressemblance : 1 = très proche, 2 = proche, 3 = approchant ; au-delà on écarte
+      it.lvl = dPh <= .05 && dH <= Math.max(.15, ref.sh * .2) && dP <= 2 ? 1
+             : dPh <= .07 && dH <= Math.max(.25, ref.sh * .3) && dP <= 3 ? 2
+             : dPh <= .10 && dH <= Math.max(.35, ref.sh * .45) && dP <= 4 ? 3 : 4;
+      it.score = dPh / .1 + dH / Math.max(.25, ref.sh * .3) + dP / 3;   // écart global (0 = identique)
+      cands.push(it);
     }
-    // conditions du créneau choisi (référence)
-    if (H && b.dataset.start) {
-      const t0 = new Date(b.dataset.start), i = idx[t0.toISOString().slice(0, 13) + ":00"];
-      const ts = lv && i != null ? tideAt(lv, i) : null;
-      ctx.ref = {tide: ts && ts.st, sh: +b.dataset.sh};
-    }
-    // tri : les plus proches des conditions du créneau d'abord, puis les plus récentes
-    const score = it => (ctx.ref && ctx.ref.tide && it.tide === ctx.ref.tide ? 0 : 2) + (ctx.ref && it.sh != null ? Math.abs(it.sh - ctx.ref.sh) : 1.5);
-    items.sort((x, y) => score(x) - score(y) || (y.dt < x.dt ? -1 : 1));
-    ctx.items = items;
-    if (!items.length) { $("studystat").textContent = "Aucune image satellite exploitable trouvée sur les 12 derniers mois (trop de nuages)."; return; }
-    renderStudy(ctx);
+    // priorité : conditions proches (très proches ou proches) et la plus récente ; sinon approchantes et la plus récente ;
+    // en dernier recours, la plus ressemblante de l'année
+    const tier = it => it.lvl <= 2 ? 0 : it.lvl === 3 ? 1 : 2;
+    cands.sort((a, b2) => tier(a) - tier(b2) || (tier(a) < 2 ? (b2.dt > a.dt ? 1 : -1) : a.score - b2.score));
+    ctx.ref = ref; ctx.cands = cands;
+    if (!cands.length) { txt.innerHTML = `<p>Aucune vue satellite dégagée du spot sur les 12 derniers mois.</p>`; box.classList.add("err"); return; }
+    await showCand(ctx, 0);
   } catch(e) {
-    if (ctx === studyCtx) $("studystat").textContent = "Impossible de récupérer les images satellite pour l'instant. Réessaie plus tard.";
+    if (ctx === studyCtx) { txt.innerHTML = `<p>Impossible de récupérer la vue satellite pour l'instant. Réessaie plus tard.</p>`; box.classList.add("err"); }
   }
 }
-const coefOf2Spot = spot => (MODE === "surf" ? coefOf(spot) : 1);
-function renderStudy(ctx){
-  const f = ctx.filt, wz = v => { let k = 0; while (k < WZ.length && v >= WZ[k]) k++; return k; };
-  const chip = (grp, v, lbl, cls = "") => `<button type="button" class="sf${f[grp] === v ? " on" : ""} ${cls}" data-g="${grp}" data-v="${v}">${lbl}</button>`;
-  const refTxt = ctx.ref ? `Ton créneau : <b>${ctx.ref.tide ? TIDE_ST[ctx.ref.tide].toLowerCase() : "marée inconnue"}</b>, houle <b>${fmt1(ctx.ref.sh)} m</b> · les images les plus proches sont en premier.` : "";
-  $("studyfilt").innerHTML = `<div>${refTxt}</div>
-    <div class="sfr"><span>Marée</span>${chip("tide", "all", "Toutes")}${TIDE_ORDER.map(t => chip("tide", t, TIDE_ST[t].replace("Mi-marée", "Mi"))).join("")}</div>
-    <div class="sfr"><span>Houle</span>${chip("wave", "all", "Toutes")}${WZ_LBL.map((l, k) => chip("wave", String(k), l, "wz" + k)).join("")}</div>`;
-  const list = ctx.items.filter(it => (f.tide === "all" || it.tide === f.tide) && (f.wave === "all" || (it.sh != null && String(wz(it.sh)) === f.wave)));
-  $("studystat").textContent = `${list.length} image${list.length > 1 ? "s" : ""} sur ${ctx.items.length} passage${ctx.items.length > 1 ? "s" : ""} peu nuageux en 12 mois.`;
-  $("studygrid").innerHTML = list.map((it, n) => {
-    const dt = new Date(it.dt), when = dt.toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"}) + " · " + dt.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
-    const near = ctx.ref && ctx.ref.tide && it.tide === ctx.ref.tide && it.sh != null && Math.abs(it.sh - ctx.ref.sh) <= .4;
-    return `<figure class="scard${near ? " near" : ""}" data-i="${ctx.items.indexOf(it)}">
-      <div class="simg"><canvas width="400" height="400"></canvas><i class="spin"></i><i class="spt"></i><span class="sbar">1 km</span></div>
-      <figcaption><b>${when}</b>${near ? '<em class="snear">Conditions proches</em>' : ""}
-        <span>${it.tide ? TIDE_ST[it.tide] : "Marée inconnue"}${it.coef ? ` · coef. ≈ ${it.coef}` : ""}</span>
-        <span>${it.sh != null ? `Houle <b>${fmt1(it.sh)} m</b>${it.sp ? ` · ${Math.round(it.sp)} s` : ""}` : "Houle inconnue"} · nuages ${Math.round(it.cc)} %</span></figcaption></figure>`;
-  }).join("");
-  // chargement des images quand elles arrivent à l'écran (chaque image pèse ~1 Mo)
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); drawSat(ctx, e.target); } }), {root: $("studydlg"), rootMargin: "200px"});
-  document.querySelectorAll("#studygrid .scard").forEach(el => io.observe(el));
+// Affiche le candidat n ; s'il est caché par les nuages ou hors image, passe automatiquement au suivant
+async function showCand(ctx, n){
+  const box = $("svimg"), txt = $("svtxt"), cv = box.querySelector("canvas");
+  box.className = "simg"; box.querySelector(".spin").textContent = ""; svReset();
+  for (; n < ctx.cands.length; n++) {
+    if (ctx !== studyCtx) return;
+    const it = ctx.cands[n];
+    txt.innerHTML = `<p class="sstat">Chargement de la vue du ${new Date(it.dt).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"})}…</p>`;
+    try {
+      const GT = await loadGeoTIFF();
+      const zone = it.epsg % 100, south = Math.floor(it.epsg / 100) === 327;
+      const [E, N] = toUTM(ctx.spot.lat, ctx.spot.lon, zone, south), m = STUDY_KM * 1000;
+      const ras = await (await GT.fromUrl(it.href)).readRasters({bbox: [E - m, N - m, E + m, N + m], width: 600, height: 600, interleave: true});
+      let white = 0, empty = 0; const img = new ImageData(600, 600);
+      for (let p = 0, q = 0; p < 360000; p++, q += 3) {
+        const r = ras[q], g = ras[q + 1], bb = ras[q + 2];
+        img.data[p * 4] = r; img.data[p * 4 + 1] = g; img.data[p * 4 + 2] = bb; img.data[p * 4 + 3] = 255;
+        if (!r && !g && !bb) empty++; else if (r > 190 && g > 190 && bb > 190) white++;
+      }
+      if (empty > 360000 * .25 || white > 360000 * .4) continue;   // hors image ou spot sous les nuages : suivant
+      if (ctx !== studyCtx) return;
+      cv.getContext("2d").putImageData(img, 0, 0); box.classList.add("ok");
+      ctx.pos = n; studyText(ctx, it); return;
+    } catch(e) { continue; }
+  }
+  txt.innerHTML = `<p>Les vues trouvées sont toutes masquées par les nuages au-dessus du spot. Réessaie dans quelques jours : le satellite repasse tous les 2 à 5 jours.</p>`; box.classList.add("err");
 }
-async function drawSat(ctx, card){
-  const it = ctx.items[+card.dataset.i], cv = card.querySelector("canvas");
-  try {
-    const GT = await loadGeoTIFF();
-    const zone = it.epsg % 100, south = Math.floor(it.epsg / 100) === 327;
-    const [E, N] = toUTM(ctx.spot.lat, ctx.spot.lon, zone, south), m = STUDY_KM * 1000;
-    const tiff = await GT.fromUrl(it.href);
-    const ras = await tiff.readRasters({bbox: [E - m, N - m, E + m, N + m], width: 400, height: 400, interleave: true});
-    const g = cv.getContext("2d"), img = g.createImageData(400, 400);
-    let white = 0, empty = 0;
-    for (let p = 0, q = 0; p < 400 * 400; p++, q += 3) {
-      const r = ras[q], gg = ras[q + 1], bb = ras[q + 2];
-      img.data[p * 4] = r; img.data[p * 4 + 1] = gg; img.data[p * 4 + 2] = bb; img.data[p * 4 + 3] = 255;
-      if (!r && !gg && !bb) empty++; else if (r > 200 && gg > 200 && bb > 200) white++;
+function studyText(ctx, it){
+  const r = ctx.ref, dt = new Date(it.dt);
+  const date = dt.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", year: "numeric"}), hr = dt.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
+  const days = Math.round((Date.now() - dt) / 864e5), mo = Math.round(days / 30.4);
+  const age = days < 1 ? "aujourd'hui" : days === 1 ? "hier" : days <= 45 ? `il y a ${days} jours` : `il y a ${mo} mois`;
+  const old = days > FRESH_DAYS ? `<p class="svold">⚠ Cette vue date d'il y a ${days <= 45 ? days + " jours" : mo + " mois"} : les bancs de sable ont peut-être changé depuis (tempêtes, grandes marées). Pas de vue plus récente dans des conditions comparables.</p>` : "";
+  const LV = {1: "très proches", 2: "proches", 3: "approchantes"};
+  const more = ctx.cands.length - 1 - ctx.pos;
+  $("svtxt").innerHTML = `
+    ${it.lvl < 4
+      ? `<p class="svlead">Voici à quoi ressemblait le spot le <b>${date} à ${hr}</b> (${age}), dans des conditions <b>${LV[it.lvl]}</b> de celles de ton créneau.</p>`
+      : `<p class="svlead">Voici à quoi ressemblait le spot le <b>${date} à ${hr}</b> (${age}). C'est la vue la plus ressemblante de l'année, mais les conditions <b>diffèrent</b> de celles de ton créneau : compare avec le tableau.</p>`}
+    ${old}
+    <table class="svcmp"><thead><tr><th></th><th>Ton créneau</th><th>Sur l'image</th></tr></thead><tbody>
+      <tr><th>Marée</th><td>${esc(phaseTxt(r.ph))}${r.coef ? ` · coef. ≈ ${r.coef}` : ""}</td><td>${esc(phaseTxt(it.ph))}${it.coef ? ` · coef. ≈ ${it.coef}` : ""}</td></tr>
+      <tr><th>Houle</th><td>${fmt1(r.sh)} m${r.sp ? ` · ${Math.round(r.sp)} s` : ""}</td><td>${fmt1(it.sh)} m${it.sp ? ` · ${Math.round(it.sp)} s` : ""}</td></tr>
+    </tbody></table>
+    <p class="hint">Repère les zones d'écume blanche (là où cassent les vagues) et les passes plus sombres entre les bancs (baïnes, courants). Les bancs de sable bougent avec les tempêtes : plus l'image est récente, plus elle est fiable.</p>
+    ${more > 0 ? `<button type="button" class="svnext" id="svnext">Voir une autre date (${more})</button>` : ""}`;
+}
+// Zoom et déplacement dans la vue satellite : molette, pincement à deux doigts, glisser, double-tap, boutons + / −
+const SVZ = {s: 1, x: 0, y: 0};
+function svApply(){
+  const box = $("svimg"), W = box.clientWidth || 1;
+  SVZ.s = Math.max(1, Math.min(6, SVZ.s));
+  const lim = W * (SVZ.s - 1) / 2; SVZ.x = Math.max(-lim, Math.min(lim, SVZ.x)); SVZ.y = Math.max(-lim, Math.min(lim, SVZ.y));
+  $("svzoom").style.transform = `translate(${SVZ.x}px,${SVZ.y}px) scale(${SVZ.s})`;
+  // échelle : 1 km = 20 % de la largeur à l'échelle 1 ; on l'ajuste (1 km, 500 m, 200 m, 100 m)
+  const pxKm = .2 * W * SVZ.s, km = [1, .5, .2, .1].find(v => pxKm * v <= W * .3) || .1;
+  $("svbar").style.width = (pxKm * km) + "px"; $("svbar").textContent = km >= 1 ? "1 km" : km * 1000 + " m";
+}
+function svZoomAt(f, cx, cy){
+  const box = $("svimg").getBoundingClientRect(), ox = cx - box.left - box.width / 2, oy = cy - box.top - box.height / 2;
+  const s0 = SVZ.s, s1 = Math.max(1, Math.min(6, s0 * f)), k = s1 / s0;
+  SVZ.x = ox - (ox - SVZ.x) * k; SVZ.y = oy - (oy - SVZ.y) * k; SVZ.s = s1; svApply();
+}
+function svReset(){ SVZ.s = 1; SVZ.x = SVZ.y = 0; svApply(); }
+function initSvZoom(){
+  const box = $("svimg"), pts = new Map(); let pinch = null, lastTap = 0;
+  box.addEventListener("wheel", e => { e.preventDefault(); svZoomAt(e.deltaY < 0 ? 1.25 : .8, e.clientX, e.clientY); }, {passive: false});
+  box.addEventListener("pointerdown", e => {
+    if (e.target.closest(".szb")) return;
+    box.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), s: SVZ.s}; }
+    const now = Date.now(); if (pts.size === 1 && now - lastTap < 300) { SVZ.s > 1 ? svReset() : svZoomAt(2.5, e.clientX, e.clientY); } lastTap = now;
+  });
+  box.addEventListener("pointermove", e => {
+    const p = pts.get(e.pointerId); if (!p) return;
+    if (pts.size === 1) { SVZ.x += e.clientX - p.x; SVZ.y += e.clientY - p.y; svApply(); }
+    pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      svZoomAt(pinch.s * d / pinch.d / SVZ.s, (a.x + b.x) / 2, (a.y + b.y) / 2);
     }
-    g.putImageData(img, 0, 0);
-    card.classList.add("ok");
-    if (empty > 400 * 400 * .3) card.classList.add("part");
-    if (white > 400 * 400 * .45) card.querySelector("figcaption").insertAdjacentHTML("beforeend", `<span class="scloud">Spot probablement sous les nuages</span>`);
-  } catch(e) { card.classList.add("err"); card.querySelector(".spin").textContent = "Image indisponible"; }
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+  box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+  $("svin").addEventListener("click", () => { const r = box.getBoundingClientRect(); svZoomAt(1.6, r.left + r.width / 2, r.top + r.height / 2); });
+  $("svout").addEventListener("click", () => { const r = box.getBoundingClientRect(); svZoomAt(1 / 1.6, r.left + r.width / 2, r.top + r.height / 2); });
+  $("svfit").addEventListener("click", svReset);
+  addEventListener("resize", svApply);
 }
 function initStudy(){
+  initSvZoom();
   $("results").addEventListener("click", e => { const b = e.target.closest(".studyb"); if (b) openStudy(b); });
   $("studyclose").addEventListener("click", () => { studyCtx = null; $("studydlg").close(); });
-  $("studyfilt").addEventListener("click", e => {
-    const b = e.target.closest(".sf"); if (!b || !studyCtx) return;
-    studyCtx.filt[b.dataset.g] = b.dataset.v; renderStudy(studyCtx);
-  });
+  $("svtxt").addEventListener("click", e => { if (e.target.closest("#svnext") && studyCtx) showCand(studyCtx, studyCtx.pos + 1); });
 }
 // ---------- Presets : réglages tout prêts selon l'envie du jour ----------
 const PRESETS = [

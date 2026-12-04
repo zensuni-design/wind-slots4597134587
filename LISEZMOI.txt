@@ -34,7 +34,7 @@ Bon à savoir
 
 Mettre à jour l'appli plus tard
 - Remplace les fichiers dans le dépôt : la tâche se relance et remet le site en ligne.
-- Dans sw.js, change la ligne  const VERSION = "ws-v41";  (ws-v42…)
+- Dans sw.js, change la ligne  const VERSION = "ws-v47";  (ws-v48…)
   pour que les téléphones récupèrent la nouvelle version.
 - Ajouter ou modifier un spot dans index.html suffit : le script lit la liste directement dedans.
 
@@ -47,7 +47,7 @@ Appli Surf uniquement (depuis ws-v41)
   (variable WITH_WIND=1 pour les réactiver). La version complète Wind + Surf (ws-v40) est
   gardée à part pour en faire une appli distincte.
 
-Étude du spot
+Vue satellite du spot
 - Images : Copernicus Sentinel-2 (ESA), catalogue Earth Search d'Element 84 et fichiers
   « sentinel-cogs » d'AWS Open Data, lus directement par le navigateur (bibliothèque geotiff.js).
 - Marée et houle au moment de chaque image : Open-Meteo Marine (historique).
