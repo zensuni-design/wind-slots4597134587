@@ -884,6 +884,7 @@ dialog.study{width:min(980px,96vw)}
 .panel #go{background:var(--pink);color:#fff;box-shadow:0 6px 0 #8a1240,0 6px 0 2px #000,0 0 0 transparent}
 .panel #go:active{box-shadow:0 1px 0 #8a1240,0 1px 0 2px #000}
 .panel #status{color:#fff}
+.szb #svenh.on{background:var(--yel)}
 </style>
 </head>
 <body>
@@ -992,8 +993,8 @@ dialog.study{width:min(980px,96vw)}
 <dialog id="studydlg" class="study" aria-labelledby="studyt">
   <div class="dhead"><h3 id="studyt">Vue satellite du spot</h3><button type="button" class="ghost close" id="studyclose" aria-label="Fermer">✕</button></div>
   <div class="svbox">
-    <div class="simg" id="svimg"><div class="szoom" id="svzoom"><canvas width="600" height="600"></canvas><i class="spt"></i></div><i class="spin"></i><span class="sbar" id="svbar">1 km</span><span class="snorth">N ↑</span>
-      <div class="szb"><button type="button" id="svin" aria-label="Zoomer">+</button><button type="button" id="svout" aria-label="Dézoomer">−</button><button type="button" id="svfit" aria-label="Vue entière">⤢</button></div></div>
+    <div class="simg" id="svimg"><div class="szoom" id="svzoom"><canvas width="900" height="900"></canvas><i class="spt"></i></div><i class="spin"></i><span class="sbar" id="svbar">1 km</span><span class="snorth">N ↑</span>
+      <div class="szb"><button type="button" id="svin" aria-label="Zoomer">+</button><button type="button" id="svout" aria-label="Dézoomer">−</button><button type="button" id="svfit" aria-label="Vue entière">⤢</button><button type="button" id="svenh" class="on" aria-pressed="true" aria-label="Contraste renforcé" title="Contraste renforcé / couleurs naturelles">◐</button></div></div>
     <div class="svtxt" id="svtxt"><p class="sstat">Recherche d'une vue satellite dans des conditions proches de ton créneau…</p></div>
   </div>
   <p class="hint">Images : Copernicus Sentinel-2 (ESA), via Earth Search (Element 84, AWS Open Data). Marée et houle au moment de la prise de vue : Open-Meteo Marine (modèles, maille ~8 km). Coefficient estimé à partir du marnage, indicatif.</p>
@@ -1532,12 +1533,14 @@ function setNear(lat, lon, label){
 }
 
 // ---------- Vue satellite du spot : la vue Sentinel-2 la plus récente prise dans des conditions proches du créneau ----------
-// 1. catalogue Earth Search : passages Sentinel-2 des 12 derniers mois (avertissement si la vue a plus d'un mois) ;
+// 1. catalogue Earth Search : tous les passages Sentinel-2 depuis 2022 (avertissement si la vue a plus d'un mois) ;
 // 2. Open-Meteo Marine : marée et houle à l'heure de chaque passage ;
 // 3. on garde les passages au même stade de marée (montante ou descendante comprise), houle et période proches,
 //    on prend la plus ressemblante, et on lit directement un carré de ~5 km dans l'image couleur (geotiff.js).
-const STUDY_DAYS = 365, FRESH_DAYS = 31;
-const STUDY_KM = 2.5;
+// Pas de limite d'ancienneté : on remonte jusqu'au début des données de marée Open-Meteo (janvier 2022).
+// Avertissement si la vue retenue a plus d'un mois (les bancs de sable ont pu bouger).
+const STUDY_FROM = "2022-01-15", FRESH_DAYS = 31;
+const STUDY_KM = 1.5;   // demi-côté : vue de 3 × 3 km
 const studyBtn = (spot, c) => `<button type="button" class="studyb" data-spot="${esc(spot.id)}" data-start="${c.start}" data-end="${c.end}" data-sh="${((c.shlo + c.shhi) / 2).toFixed(2)}" data-sp="${c.sp || ""}" aria-label="Vue satellite du spot dans des conditions similaires">🛰️<span>Vue satellite du spot</span></button>`;
 let gtP = null;
 function loadGeoTIFF(){
@@ -1580,11 +1583,11 @@ function phaseAt(ex, x){
 }
 const phDist = (a, b) => { const d = Math.abs(a - b) % 1; return Math.min(d, 1 - d); };
 function phaseTxt(ph){
-  // 8 stades lisibles, montante (0 → 0,5) puis descendante (0,5 → 1)
+  // 0 = basse mer, 0,5 = pleine mer, 1 = basse mer suivante ; avancement dans la marée montante ou descendante
   if (ph < .06 || ph > .94) return "basse mer";
   if (ph > .44 && ph < .56) return "pleine mer";
-  const rising = ph < .5, f = rising ? ph * 2 : (1 - ph) * 2; // 0 = basse, 1 = haute
-  return (f < .4 ? "début de" : f < .7 ? "mi-" : "fin de") + (f < .4 ? " marée " : f < .7 ? "marée " : " marée ") + (rising ? "montante" : "descendante");
+  const rising = ph < .5, prog = rising ? ph * 2 : (ph - .5) * 2;   // 0 = début, 1 = fin
+  return (prog < .4 ? "début de marée " : prog < .6 ? "mi-marée " : "fin de marée ") + (rising ? "montante" : "descendante");
 }
 let studyCtx = null;
 async function openStudy(b){
@@ -1596,7 +1599,7 @@ async function openStudy(b){
   txt.innerHTML = `<p class="sstat">Recherche d'une vue satellite dans des conditions proches de ton créneau…</p>`;
   const ctx = studyCtx = {spot, cands: [], pos: 0};
   try {
-    const now = new Date(), from = new Date(now.getTime() - STUDY_DAYS * 864e5), d = .01, iso = x => x.toISOString().slice(0, 10);
+    const now = new Date(), from = new Date(STUDY_FROM + "T00:00:00Z"), d = .01, iso = x => x.toISOString().slice(0, 10);
     const endD = new Date(Math.max(now.getTime(), Date.parse(b.dataset.end || now)) + 2 * 864e5);
     const stacU = "https://earth-search.aws.element84.com/v1/search?" + new URLSearchParams({
       collections: "sentinel-2-l2a", bbox: [spot.lon - d, spot.lat - d, spot.lon + d, spot.lat + d].join(","),
@@ -1604,7 +1607,17 @@ async function openStudy(b){
     const marU = "https://marine-api.open-meteo.com/v1/marine?" + new URLSearchParams({latitude: spot.lat, longitude: spot.lon,
       hourly: "sea_level_height_msl,swell_wave_height,swell_wave_period,wave_height,wave_period", timezone: "GMT", cell_selection: "sea",
       start_date: iso(from), end_date: iso(endD)});
-    const [sj, mj] = await Promise.all([fetch(stacU).then(r => r.json()), fetch(marU).then(r => r.ok ? r.json() : null)]);
+    // catalogue par pages de 250 passages (jusqu'à ~1500), en suivant les liens « next »
+    const stacAll = async () => {
+      const feats = []; let url = stacU;
+      for (let k = 0; k < 6 && url; k++) {
+        const j = await fetch(url).then(r => r.json()); feats.push(...(j.features || []));
+        const nx = (j.links || []).find(l => l.rel === "next"); url = nx && (!nx.method || nx.method === "GET") ? nx.href : null;
+        if (ctx !== studyCtx) break;
+      }
+      return {features: feats};
+    };
+    const [sj, mj] = await Promise.all([stacAll(), fetch(marU).then(r => r.ok ? r.json() : null)]);
     if (ctx !== studyCtx) return;
     const H = mj && mj.hourly; if (!H || !H.sea_level_height_msl) throw new Error("marée");
     const idx = {}; H.time.forEach((t, i) => idx[t] = i);
@@ -1636,18 +1649,18 @@ async function openStudy(b){
       it.ph = P.ph; it.coef = coefT(P.range); it.sh = s * k; it.sp = per(i);
       const dPh = phDist(it.ph, ref.ph), dH = Math.abs(it.sh - ref.sh), dP = it.sp != null && ref.sp ? Math.abs(it.sp - ref.sp) : 0;
       // niveau de ressemblance : 1 = très proche, 2 = proche, 3 = approchant ; au-delà on écarte
-      it.lvl = dPh <= .05 && dH <= Math.max(.15, ref.sh * .2) && dP <= 2 ? 1
-             : dPh <= .07 && dH <= Math.max(.25, ref.sh * .3) && dP <= 3 ? 2
-             : dPh <= .10 && dH <= Math.max(.35, ref.sh * .45) && dP <= 4 ? 3 : 4;
+      // seuils serrés : ±30 min de marée, ±15 % de houle, ±1,5 s de période pour « très proches »
+      it.lvl = dPh <= .04 && dH <= Math.max(.15, ref.sh * .15) && dP <= 1.5 ? 1
+             : dPh <= .06 && dH <= Math.max(.2, ref.sh * .22) && dP <= 2 ? 2
+             : dPh <= .09 && dH <= Math.max(.3, ref.sh * .35) && dP <= 3 ? 3 : 4;
       it.score = dPh / .1 + dH / Math.max(.25, ref.sh * .3) + dP / 3;   // écart global (0 = identique)
       cands.push(it);
     }
-    // priorité : conditions proches (très proches ou proches) et la plus récente ; sinon approchantes et la plus récente ;
-    // en dernier recours, la plus ressemblante de l'année
-    const tier = it => it.lvl <= 2 ? 0 : it.lvl === 3 ? 1 : 2;
-    cands.sort((a, b2) => tier(a) - tier(b2) || (tier(a) < 2 ? (b2.dt > a.dt ? 1 : -1) : a.score - b2.score));
+    // priorité à la ressemblance : très proches (la plus récente), puis proches, puis approchantes ;
+    // en dernier recours, la plus ressemblante de toutes
+    cands.sort((a, b2) => a.lvl - b2.lvl || (a.lvl < 4 ? (b2.dt > a.dt ? 1 : -1) : a.score - b2.score));
     ctx.ref = ref; ctx.cands = cands;
-    if (!cands.length) { txt.innerHTML = `<p>Aucune vue satellite dégagée du spot sur les 12 derniers mois.</p>`; box.classList.add("err"); return; }
+    if (!cands.length) { txt.innerHTML = `<p>Aucune vue satellite dégagée du spot trouvée depuis 2022.</p>`; box.classList.add("err"); return; }
     await showCand(ctx, 0);
   } catch(e) {
     if (ctx === studyCtx) { txt.innerHTML = `<p>Impossible de récupérer la vue satellite pour l'instant. Réessaie plus tard.</p>`; box.classList.add("err"); }
@@ -1665,33 +1678,73 @@ async function showCand(ctx, n){
       const GT = await loadGeoTIFF();
       const zone = it.epsg % 100, south = Math.floor(it.epsg / 100) === 327;
       const [E, N] = toUTM(ctx.spot.lat, ctx.spot.lon, zone, south), m = STUDY_KM * 1000;
-      const ras = await (await GT.fromUrl(it.href)).readRasters({bbox: [E - m, N - m, E + m, N + m], width: 600, height: 600, interleave: true});
-      let white = 0, empty = 0; const img = new ImageData(600, 600);
-      for (let p = 0, q = 0; p < 360000; p++, q += 3) {
+      // lecture à la résolution native du satellite (10 m par pixel)
+      const S = Math.round(2 * m / 10);
+      const ras = await (await GT.fromUrl(it.href)).readRasters({bbox: [E - m, N - m, E + m, N + m], width: S, height: S, interleave: true});
+      let white = 0, empty = 0;
+      for (let p = 0, q = 0; p < S * S; p++, q += 3) {
         const r = ras[q], g = ras[q + 1], bb = ras[q + 2];
-        img.data[p * 4] = r; img.data[p * 4 + 1] = g; img.data[p * 4 + 2] = bb; img.data[p * 4 + 3] = 255;
         if (!r && !g && !bb) empty++; else if (r > 190 && g > 190 && bb > 190) white++;
       }
-      if (empty > 360000 * .25 || white > 360000 * .4) continue;   // hors image ou spot sous les nuages : suivant
+      if (empty > S * S * .25 || white > S * S * .4) continue;   // hors image ou spot sous les nuages : suivant
       if (ctx !== studyCtx) return;
-      cv.getContext("2d").putImageData(img, 0, 0); box.classList.add("ok");
+      ctx.raw = {ras, S}; svPaint(); box.classList.add("ok");
       ctx.pos = n; studyText(ctx, it); return;
     } catch(e) { continue; }
   }
   txt.innerHTML = `<p>Les vues trouvées sont toutes masquées par les nuages au-dessus du spot. Réessaie dans quelques jours : le satellite repasse tous les 2 à 5 jours.</p>`; box.classList.add("err");
+}
+// Rendu de la vue : contraste renforcé (étirement des niveaux sur l'eau et le sable, netteté) ou couleurs naturelles,
+// puis agrandissement lissé à la taille de l'écran
+let svEnh = true;
+function svPaint(){
+  const ctx = studyCtx; if (!ctx || !ctx.raw) return;
+  const {ras, S} = ctx.raw, N = S * S, rgb = new Float32Array(N * 3);
+  for (let i = 0; i < N * 3; i++) rgb[i] = ras[i];
+  if (svEnh) {
+    // niveaux communs aux 3 couches (garde les teintes) : on étire entre le fond sombre et l'écume,
+    // puis une courbe qui éclaircit l'eau (c'est là qu'on cherche bancs, baïnes et lignes de déferlement)
+    const hist = new Uint32Array(256); let n = 0;
+    for (let p = 0; p < N; p++) { const r = ras[p * 3], g = ras[p * 3 + 1], b2 = ras[p * 3 + 2]; if (r || g || b2) { hist[Math.round(.299 * r + .587 * g + .114 * b2)]++; n++; } }
+    let p1 = 0, hi = 255, acc = 0;
+    for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n * .01) { p1 = v; break; } }
+    acc = 0; for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= n * .005) { hi = v; break; } }
+    const lo = p1 * .6, span = Math.max(12, hi - lo);
+    for (let p = 0; p < N; p++) {
+      const i = p * 3, y = .299 * rgb[i] + .587 * rgb[i + 1] + .114 * rgb[i + 2];
+      for (let c = 0; c < 3; c++) {
+        const s = y + 1.25 * (rgb[i + c] - y);                           // couleurs un peu plus vives
+        rgb[i + c] = 255 * Math.pow(Math.max(0, Math.min(1, (s - lo) / span)), .6);
+      }
+    }
+    // netteté (masque flou) : renforce les lignes d'écume et les bords des bancs
+    const src = rgb.slice();
+    for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) for (let c = 0; c < 3; c++) {
+      const i = (y * S + x) * 3 + c;
+      const blur = (src[i - 3] + src[i + 3] + src[i - S * 3] + src[i + S * 3] + 4 * src[i]) / 8;
+      rgb[i] = src[i] + .9 * (src[i] - blur);
+    }
+  }
+  const small = document.createElement("canvas"); small.width = small.height = S;
+  const sx = small.getContext("2d"), img = sx.createImageData(S, S);
+  for (let p = 0; p < N; p++) { for (let c = 0; c < 3; c++) img.data[p * 4 + c] = Math.max(0, Math.min(255, rgb[p * 3 + c])); img.data[p * 4 + 3] = 255; }
+  sx.putImageData(img, 0, 0);
+  const cv = $("svimg").querySelector("canvas"), g = cv.getContext("2d");
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  g.clearRect(0, 0, cv.width, cv.height); g.drawImage(small, 0, 0, cv.width, cv.height);
 }
 function studyText(ctx, it){
   const r = ctx.ref, dt = new Date(it.dt);
   const date = dt.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", year: "numeric"}), hr = dt.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
   const days = Math.round((Date.now() - dt) / 864e5), mo = Math.round(days / 30.4);
   const age = days < 1 ? "aujourd'hui" : days === 1 ? "hier" : days <= 45 ? `il y a ${days} jours` : `il y a ${mo} mois`;
-  const old = days > FRESH_DAYS ? `<p class="svold">⚠ Cette vue date d'il y a ${days <= 45 ? days + " jours" : mo + " mois"} : les bancs de sable ont peut-être changé depuis (tempêtes, grandes marées). Pas de vue plus récente dans des conditions comparables.</p>` : "";
+  const old = days > FRESH_DAYS ? `<p class="svold">⚠ Cette vue date d'il y a ${days <= 45 ? days + " jours" : mo + " mois"} : les bancs de sable ont peut-être changé depuis (tempêtes, grandes marées). C'est la plus récente prise dans des conditions aussi proches.</p>` : "";
   const LV = {1: "très proches", 2: "proches", 3: "approchantes"};
   const more = ctx.cands.length - 1 - ctx.pos;
   $("svtxt").innerHTML = `
     ${it.lvl < 4
       ? `<p class="svlead">Voici à quoi ressemblait le spot le <b>${date} à ${hr}</b> (${age}), dans des conditions <b>${LV[it.lvl]}</b> de celles de ton créneau.</p>`
-      : `<p class="svlead">Voici à quoi ressemblait le spot le <b>${date} à ${hr}</b> (${age}). C'est la vue la plus ressemblante de l'année, mais les conditions <b>diffèrent</b> de celles de ton créneau : compare avec le tableau.</p>`}
+      : `<p class="svlead">Voici à quoi ressemblait le spot le <b>${date} à ${hr}</b> (${age}). C'est la vue la plus ressemblante trouvée depuis 2022, mais les conditions <b>diffèrent</b> de celles de ton créneau : compare avec le tableau.</p>`}
     ${old}
     <table class="svcmp"><thead><tr><th></th><th>Ton créneau</th><th>Sur l'image</th></tr></thead><tbody>
       <tr><th>Marée</th><td>${esc(phaseTxt(r.ph))}${r.coef ? ` · coef. ≈ ${r.coef}` : ""}</td><td>${esc(phaseTxt(it.ph))}${it.coef ? ` · coef. ≈ ${it.coef}` : ""}</td></tr>
@@ -1708,7 +1761,7 @@ function svApply(){
   const lim = W * (SVZ.s - 1) / 2; SVZ.x = Math.max(-lim, Math.min(lim, SVZ.x)); SVZ.y = Math.max(-lim, Math.min(lim, SVZ.y));
   $("svzoom").style.transform = `translate(${SVZ.x}px,${SVZ.y}px) scale(${SVZ.s})`;
   // échelle : 1 km = 20 % de la largeur à l'échelle 1 ; on l'ajuste (1 km, 500 m, 200 m, 100 m)
-  const pxKm = .2 * W * SVZ.s, km = [1, .5, .2, .1].find(v => pxKm * v <= W * .3) || .1;
+  const pxKm = W / (2 * STUDY_KM) * SVZ.s, km = [1, .5, .2, .1].find(v => pxKm * v <= W * .3) || .1;
   $("svbar").style.width = (pxKm * km) + "px"; $("svbar").textContent = km >= 1 ? "1 km" : km * 1000 + " m";
 }
 function svZoomAt(f, cx, cy){
@@ -1740,6 +1793,7 @@ function initSvZoom(){
   $("svin").addEventListener("click", () => { const r = box.getBoundingClientRect(); svZoomAt(1.6, r.left + r.width / 2, r.top + r.height / 2); });
   $("svout").addEventListener("click", () => { const r = box.getBoundingClientRect(); svZoomAt(1 / 1.6, r.left + r.width / 2, r.top + r.height / 2); });
   $("svfit").addEventListener("click", svReset);
+  $("svenh").addEventListener("click", () => { svEnh = !svEnh; $("svenh").classList.toggle("on", svEnh); $("svenh").setAttribute("aria-pressed", svEnh); svPaint(); });
   addEventListener("resize", svApply);
 }
 function initStudy(){
