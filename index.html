@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ride Slots">
+<meta name="apple-mobile-web-app-title" content="Surf Slots">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Surf Windows</title>
+<title>Surf Slots !</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -684,7 +684,7 @@ body.mode-surf{--acc:#FF3D7F;--acc2:#FFE14D;--accInk:#fff}
 #go{background:var(--acc);color:var(--accInk);box-shadow:4px 4px 0 var(--acc2)}
 .modesw input:checked+span{background:var(--acc);color:var(--accInk)}
 
-/* Titre « Surf Windows » / « Wind Windows » : premier mot en grand néon (couleur du mode), « Windows » plus petit */
+/* Titre « Surf Slots ! » / « Wind Windows » : premier mot en grand néon (couleur du mode), « Windows » plus petit */
 .logo .lw{font-size:1em!important;color:#fff!important;text-shadow:0 0 2px #fff,0 0 8px var(--acc),0 0 20px var(--acc),0 0 42px var(--acc),0 0 72px var(--acc)!important;animation:neon 7s linear infinite}
 .logo .lw.flip{animation:flip .5s ease}
 .logo span{font-size:.58em!important;color:#fffbe6!important;text-shadow:0 0 2px #fff,0 0 8px var(--acc2),0 0 18px var(--acc2),0 0 34px var(--acc2)!important;animation:none!important;margin-left:.08em}
@@ -933,6 +933,15 @@ dialog.study{width:min(980px,96vw)}
 .futb svg{width:15px;height:15px}
 .futb[hidden]{display:none}
 .futb.sfx .x{display:none}.futb.sfx.off .w{display:none}.futb.sfx.off .x{display:inline}
+
+/* Logo : rangée de créneaux colorés sous le nom */
+.lslots{display:flex;gap:.09em;font-size:clamp(54px,10vw,108px);width:max-content;margin:.08em 0 0 .06em;transform:skewX(-9deg);transform-origin:left bottom}
+.lslots i{display:block;width:.42em;height:.13em;border-radius:.03em;background:#2B2660;border:2px solid #000;outline:1px solid rgba(255,255,255,.18)}
+.lslots i:nth-child(2),.lslots i:nth-child(6){background:#00E5FF;box-shadow:0 0 6px #00E5FF,0 0 16px rgba(0,229,255,.6)}
+.lslots i:nth-child(3){background:#FFE14D;box-shadow:0 0 6px #FFE14D,0 0 16px rgba(255,225,77,.6)}
+.lslots i:nth-child(4){background:#FF3D7F;box-shadow:0 0 6px #FF3D7F,0 0 16px rgba(255,61,127,.6)}
+@media(prefers-reduced-motion:no-preference){.lslots i:nth-child(2),.lslots i:nth-child(3),.lslots i:nth-child(4),.lslots i:nth-child(6){animation:slotpulse 4s ease-in-out infinite}.lslots i:nth-child(3){animation-delay:.4s}.lslots i:nth-child(4){animation-delay:.8s}.lslots i:nth-child(6){animation-delay:1.6s}}
+@keyframes slotpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
 </style>
 </head>
 <body>
@@ -940,7 +949,8 @@ dialog.study{width:min(980px,96vw)}
 <header>
   <canvas id="hdrcv" aria-hidden="true"></canvas>
   <div class="hwrap">
-    <h1 class="logo"><b class="lw" id="lw">Surf</b> <span id="lword">Windows</span></h1>
+    <h1 class="logo"><b class="lw" id="lw">Surf</b> <span id="lword">Slots !</span></h1>
+    <div class="lslots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <p class="tagline" id="tagline"><span class="mg">Wing, windsurf, kite :</span> trouve les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.</p>
   </div>
 </header>
@@ -1018,7 +1028,7 @@ dialog.study{width:min(980px,96vw)}
 </main>
 <footer class="credits">
   <div class="futil"><button type="button" id="sfx" class="futb sfx" title="Bruitages" aria-pressed="true" aria-label="Bruitages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Son</span></button><button type="button" class="futb install" id="install" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Installer l'appli</span></button></div>
-  <p><b>Surf Windows</b> · prévisions indicatives : vérifie toujours les conditions sur place avant d'aller sur l'eau.</p>
+  <p><b>Surf Slots !</b> · prévisions indicatives : vérifie toujours les conditions sur place avant d'aller sur l'eau.</p>
   <p>Prévisions météo et marines : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, données sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a> (modèles Météo-France, ECMWF, DWD, Met Office).
   Vent en direct : © contributeurs du réseau <a href="https://openwindmap.org" target="_blank" rel="noopener">OpenWindMap</a>.
   Fonds de carte : photos aériennes et Plan IGN © <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a> (Géoplateforme, Licence Ouverte Etalab 2.0) ; lieux © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (recherche de communes via Open-Meteo / GeoNames).</p>
@@ -1055,7 +1065,10 @@ dialog.study{width:min(980px,96vw)}
     <li><b>Spot qui prend bien la houle</b> (fonds qui la concentrent) : les vagues sont plus grosses. Monte-le jusqu'à <b>×1,5</b>.</li>
     <li><b>×1</b> : la taille du large, sans correction.</li>
   </ul>
-  <p>La hauteur affichée dans les créneaux, et celle utilisée pour les trouver, est la houle du large multipliée par ce réglage. Compare avec ce que tu vois sur place et ajuste petit à petit.</p>
+  <p>Chaque spot a déjà un réglage de départ, estimé selon son exposition (abri, baie, estuaire, côte nord de la Bretagne, Manche, Méditerranée…).</p>
+  <p>L'appli tient aussi compte, heure par heure, de la <b>direction de la houle</b> par rapport à l'orientation de la plage : une houle de face arrive entière, une houle de travers à moitié environ, une houle de dos à 30 %.</p>
+  <p>En Manche, en mer du Nord et en Méditerranée, les vagues viennent surtout du vent local : on prend alors la hauteur totale des vagues plutôt que la seule houle.</p>
+  <p>La hauteur affichée dans les créneaux, et celle utilisée pour les trouver, est donc la houle du large × ce réglage × l'effet de direction. Compare avec ce que tu vois sur place et ajuste petit à petit.</p>
   <p class="hint">Le réglage est propre à chaque spot et enregistré sur cet appareil : tu le retrouves à tes prochaines visites (mais pas sur un autre téléphone ou navigateur).</p>
 </dialog>
 <dialog id="dangerdlg" aria-labelledby="dangert">
@@ -1075,7 +1088,7 @@ dialog.study{width:min(980px,96vw)}
   <ol class="iossteps">
     <li>Touche le bouton <b>Partager</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M12 3l-4 4M12 3l4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> en bas de Safari.</li>
     <li>Fais défiler et choisis <b>« Sur l'écran d'accueil »</b>.</li>
-    <li>Touche <b>Ajouter</b> : l'icône Ride Slots apparaît avec tes autres applis.</li>
+    <li>Touche <b>Ajouter</b> : l'icône Surf Slots apparaît avec tes autres applis.</li>
   </ol>
 </dialog>
 <dialog id="spotdlg" aria-labelledby="dlgt">
@@ -1212,50 +1225,239 @@ const BASE = SPOT_DB.map(([region, name, lat, lon]) => ({id: slug(name), name, r
 // Spots de surf : [région, nom, lat, lon, orientation de la plage = direction vers le large (degrés), coefficient d'abri (facultatif, 1 = exposé)]
 // Coordonnées et orientations approximatives.
 const SURF_DB = [
-  ["Pays basque","Hendaye",43.375,-1.775,340],
+  ["Pays basque","Hendaye",43.375,-1.775,340,0.7],
+  ["Pays basque","Belharra (vague au large)",43.405,-1.665,330,1.3],
+  ["Pays basque","Saint-Jean-de-Luz – Sainte-Barbe",43.392,-1.663,330,0.8],
+  ["Pays basque","Saint-Jean-de-Luz – Erromardie",43.4,-1.65,315],
+  ["Pays basque","Saint-Jean-de-Luz – Lafitenia",43.41,-1.64,315],
+  ["Pays basque","Saint-Jean-de-Luz – Cenitz",43.418,-1.628,315],
   ["Pays basque","Guéthary",43.425,-1.612,315],
+  ["Pays basque","Guéthary – Avalanche",43.428,-1.62,315,1.1],
+  ["Pays basque","Guéthary – Les Alcyons",43.426,-1.612,310],
+  ["Pays basque","Guéthary – Parlementia",43.428,-1.607,310],
+  ["Pays basque","Bidart – L'Uhabia",43.432,-1.6,300],
   ["Pays basque","Bidart",43.437,-1.595,300],
+  ["Pays basque","Bidart – Erretegia",43.447,-1.59,295],
+  ["Pays basque","Bidart – Ilbarritz",43.455,-1.585,290],
+  ["Pays basque","Biarritz – La Milady",43.463,-1.578,285],
+  ["Pays basque","Biarritz – Marbella",43.468,-1.573,285],
   ["Pays basque","Biarritz – Côte des Basques",43.478,-1.567,280],
-  ["Pays basque","Biarritz – Grande Plage",43.484,-1.560,305],
-  ["Pays basque","Anglet – Les Cavaliers",43.515,-1.535,300],
+  ["Pays basque","Biarritz – Grande Plage",43.484,-1.56,305],
+  ["Pays basque","Anglet – Le VVF",43.49,-1.553,300],
+  ["Pays basque","Anglet – Le Club",43.492,-1.55,300],
+  ["Pays basque","Anglet – Les Sables d'Or",43.494,-1.548,300],
+  ["Pays basque","Anglet – Marinella",43.497,-1.545,300],
+  ["Pays basque","Anglet – Les Corsaires",43.5,-1.542,300],
+  ["Pays basque","Anglet – La Madrague",43.505,-1.54,300],
+  ["Pays basque","Anglet – L'Océan",43.508,-1.538,300],
+  ["Pays basque","Anglet – Les Cavaliers",43.515,-1.535,300,1.1],
+  ["Pays basque","Anglet – La Barre",43.526,-1.522,300],
+  ["Pays basque","Anglet – La Digue",43.53,-1.52,295],
+  ["Landes","Tarnos",43.545,-1.5,285],
+  ["Landes","Ondres",43.575,-1.48,280],
+  ["Landes","Labenne",43.595,-1.465,280],
+  ["Landes","Capbreton – Le Santocha",43.622,-1.457,275],
+  ["Landes","Capbreton – Le Prévent",43.63,-1.454,275],
+  ["Landes","Capbreton – La Centrale",43.638,-1.452,275],
+  ["Landes","Capbreton – La Piste",43.642,-1.451,275],
   ["Landes","Capbreton",43.645,-1.452,270],
-  ["Landes","Hossegor – La Gravière",43.672,-1.445,270],
-  ["Landes","Seignosse – Les Estagnots",43.700,-1.441,275],
-  ["Landes","Vieux-Boucau",43.790,-1.410,280],
+  ["Landes","Capbreton – L'Estacade",43.652,-1.448,270],
+  ["Landes","Hossegor – La Sud",43.662,-1.446,270],
+  ["Landes","Hossegor – La Gravière",43.672,-1.445,270,1.1],
+  ["Landes","Hossegor – La Nord",43.678,-1.444,270,1.1],
+  ["Landes","Hossegor – Les Culs Nus",43.688,-1.443,275],
+  ["Landes","Seignosse – Les Bourdaines",43.696,-1.442,275],
+  ["Landes","Seignosse – Les Estagnots",43.7,-1.441,275],
+  ["Landes","Seignosse – Le Penon",43.706,-1.44,275],
+  ["Landes","Seignosse – Les Casernes",43.716,-1.437,275],
+  ["Landes","Soustons Plage",43.765,-1.42,280],
+  ["Landes","Vieux-Boucau",43.79,-1.41,280],
+  ["Landes","Messanges",43.815,-1.4,280],
   ["Landes","Moliets",43.852,-1.392,280],
-  ["Landes","Mimizan",44.215,-1.300,275],
-  ["Gironde","Biscarrosse Plage",44.450,-1.255,275],
-  ["Gironde","Cap Ferret – Plage de l'Horizon",44.660,-1.255,270],
+  ["Landes","Saint-Girons Plage",43.955,-1.36,280],
+  ["Landes","Cap de l'Homy",44.04,-1.335,275],
+  ["Landes","Contis",44.09,-1.32,275],
+  ["Landes","Mimizan",44.215,-1.3,275],
+  ["Landes","Biscarrosse Plage",44.45,-1.255,275],
+  ["Gironde","La Teste – La Salie",44.51,-1.262,275],
+  ["Gironde","Cap Ferret – Plage de l'Horizon",44.66,-1.255,270],
+  ["Gironde","Le Truc Vert",44.72,-1.25,275],
+  ["Gironde","Le Grand Crohot",44.78,-1.238,275],
+  ["Gironde","La Jenny",44.865,-1.218,275],
   ["Gironde","Le Porge Océan",44.893,-1.215,275],
   ["Gironde","Lacanau Océan",44.995,-1.205,275],
-  ["Gironde","Carcans Plage",45.085,-1.190,275],
-  ["Gironde","Hourtin Plage",45.180,-1.170,280],
-  ["Gironde","Montalivet",45.375,-1.160,280],
+  ["Gironde","Carcans Plage",45.085,-1.19,275],
+  ["Gironde","Hourtin Plage",45.18,-1.17,280],
+  ["Gironde","Le Pin Sec",45.27,-1.165,280],
+  ["Gironde","Montalivet",45.375,-1.16,280],
+  ["Gironde","Le Gurp",45.44,-1.155,280],
+  ["Gironde","L'Amélie",45.49,-1.15,285],
+  ["Gironde","Soulac",45.515,-1.13,290],
+  ["Gironde","Le Verdon – Plage de la Pointe",45.555,-1.098,300],
+  ["Charente-Maritime","Royan – Grande Plage",45.622,-1.022,200,0.4],
   ["Charente-Maritime","Royan – Pontaillac",45.628,-1.051,215,0.6],
-  ["Charente-Maritime","Saint-Palais-sur-Mer",45.640,-1.092,220,0.8],
+  ["Charente-Maritime","Vaux – Nauzan",45.635,-1.068,225,0.7],
+  ["Charente-Maritime","Saint-Palais-sur-Mer",45.64,-1.092,220,0.8],
   ["Charente-Maritime","La Palmyre – Côte Sauvage",45.705,-1.235,265],
-  ["Charente-Maritime","Oléron – Vert Bois",45.876,-1.255,250],
-  ["Vendée","Les Sables-d'Olonne",46.490,-1.790,210],
-  ["Vendée","Bretignolles-sur-Mer",46.630,-1.880,250],
-  ["Vendée","Saint-Gilles-Croix-de-Vie",46.690,-1.950,250],
-  ["Bretagne","Quiberon – Côte sauvage",47.490,-3.150,260],
-  ["Bretagne","Guidel – Le Loch",47.760,-3.520,225],
-  ["Bretagne","La Torche",47.840,-4.350,260],
-  ["Bretagne","Crozon – La Palue",48.210,-4.550,270],
-  ["Normandie","Siouville",49.560,-1.850,270],
-  ["Normandie","Vauville",49.630,-1.850,270],
-  ["Normandie","Asnelles",49.340,-0.580,0],
-  ["Normandie","Saint-Aubin-sur-Mer",49.330,-0.390,0],
-  ["Normandie","Le Havre",49.490,0.095,270],
-  ["Normandie","Étretat",49.710,0.200,320],
-  ["Normandie","Pourville-sur-Mer",49.920,1.030,340],
+  ["Charente-Maritime","Oléron – Saint-Trojan",45.83,-1.24,250,0.7],
+  ["Charente-Maritime","Oléron – Grand Village",45.86,-1.258,250,0.9],
+  ["Charente-Maritime","Oléron – Vert Bois",45.876,-1.255,250,0.9],
+  ["Charente-Maritime","Oléron – Les Huttes",46.025,-1.4,300,0.9],
+  ["Charente-Maritime","Oléron – Les Boulassiers",46.012,-1.392,290,0.9],
+  ["Charente-Maritime","Oléron – Chassiron",46.045,-1.41,330,0.8],
+  ["Charente-Maritime","Oléron – Le Douhet",46.005,-1.322,40,0.5],
+  ["Charente-Maritime","Aytré",46.125,-1.12,250,0.4],
+  ["Charente-Maritime","Ré – Rivedoux",46.16,-1.27,150,0.5],
+  ["Charente-Maritime","Ré – Les Grenettes",46.155,-1.33,210,0.8],
+  ["Charente-Maritime","Ré – Gros Jonc",46.175,-1.39,210,0.8],
+  ["Charente-Maritime","Ré – La Couarde",46.19,-1.425,210,0.8],
+  ["Charente-Maritime","Ré – Le Lizay",46.25,-1.505,20,0.5],
+  ["Vendée","La Tranche-sur-Mer",46.343,-1.43,200,0.8],
+  ["Vendée","La Tranche – La Terrière",46.352,-1.47,210,0.8],
+  ["Vendée","Longeville – Bud Bud",46.395,-1.52,210],
+  ["Vendée","Jard – La Mine",46.415,-1.59,210],
+  ["Vendée","Les Sables – Tanchet",46.488,-1.765,210],
+  ["Vendée","Les Sables-d'Olonne",46.49,-1.79,210],
+  ["Vendée","Les Sables – L'Aubraie",46.51,-1.805,250],
+  ["Vendée","Olonne – Sauveterre",46.545,-1.825,250],
+  ["Vendée","Olonne – Plage des Granges",46.56,-1.84,250],
+  ["Vendée","Bretignolles-sur-Mer",46.63,-1.88,250],
+  ["Vendée","Bretignolles – Les Dunes",46.622,-1.876,250],
+  ["Vendée","Bretignolles – La Sauzaie",46.65,-1.9,250],
+  ["Vendée","Saint-Gilles-Croix-de-Vie",46.69,-1.95,250],
+  ["Vendée","Saint-Jean-de-Monts",46.775,-2.08,250],
+  ["Vendée","Noirmoutier – Barbâtre",46.93,-2.2,250,0.8],
+  ["Loire-Atlantique","Préfailles",47.13,-2.23,230,0.8],
+  ["Loire-Atlantique","Saint-Brevin – L'Ermitage",47.233,-2.17,240,0.5],
+  ["Loire-Atlantique","Pornichet – Sainte-Marguerite",47.252,-2.312,210,0.5],
+  ["Loire-Atlantique","Pornichet",47.258,-2.35,200,0.4],
+  ["Loire-Atlantique","Batz-sur-Mer – La Govelle",47.27,-2.46,210,0.9],
+  ["Loire-Atlantique","Batz-sur-Mer – Plage Valentin",47.276,-2.485,210,0.9],
+  ["Loire-Atlantique","La Turballe",47.335,-2.51,270,0.6],
+  ["Bretagne","Belle-Île – Les Donnant",47.333,-3.23,270,1.1],
+  ["Bretagne","Quiberon – Port Bara",47.495,-3.14,270],
+  ["Bretagne","Quiberon – Côte sauvage",47.49,-3.15,260],
+  ["Bretagne","Quiberon – Port Blanc",47.505,-3.145,270],
+  ["Bretagne","Barre d'Étel",47.645,-3.21,240,0.9],
+  ["Bretagne","Larmor-Plage – Toulhars",47.705,-3.38,180,0.6],
+  ["Bretagne","Ploemeur – Les Kaolins",47.715,-3.43,230,0.9],
+  ["Bretagne","Guidel – Le Loch",47.76,-3.52,225,0.9],
+  ["Bretagne","Guidel-Plage",47.768,-3.527,225,0.9],
+  ["Bretagne","Clohars-Carnoët – Le Kérou",47.77,-3.58,200,0.8],
+  ["Bretagne","Lesconil",47.793,-4.21,180,0.8],
+  ["Bretagne","La Torche",47.84,-4.35,260,1.1],
+  ["Bretagne","Penmarch – Pors Carn",47.83,-4.355,250],
+  ["Bretagne","Pouldreuzic – Penhors",47.937,-4.393,250],
+  ["Bretagne","Plouhinec – Gwendrez",48.0,-4.505,200,0.9],
+  ["Bretagne","Audierne – La Gamelle",48.01,-4.54,200,0.9],
+  ["Bretagne","Primelin – Saint-Tugen",48.017,-4.63,200,0.9],
+  ["Bretagne","Baie des Trépassés",48.045,-4.708,270],
+  ["Bretagne","Cléden-Cap-Sizun – Porz Théolen",48.05,-4.64,320],
+  ["Bretagne","Douarnenez",48.1,-4.34,0,0.6],
+  ["Bretagne","Sainte-Anne-la-Palud",48.135,-4.27,270,0.8],
+  ["Bretagne","Crozon – Cap de la Chèvre",48.175,-4.55,230,0.8],
+  ["Bretagne","Crozon – Pors Ar Vag",48.198,-4.553,270],
+  ["Bretagne","Crozon – La Palue",48.21,-4.55,270],
+  ["Bretagne","Crozon – Lostmarc'h",48.226,-4.56,270],
+  ["Bretagne","Crozon – Pointe de Dinan",48.237,-4.56,270],
+  ["Bretagne","Crozon – Kerloc'h",48.255,-4.57,270],
+  ["Bretagne","Camaret – Anse de Pen-Hat",48.278,-4.62,270],
+  ["Bretagne","Plouzané – Le Petit Minou",48.338,-4.617,210,0.7],
+  ["Bretagne","Plouzané – Dalbosc",48.34,-4.605,200,0.7],
+  ["Bretagne","Locmaria-Plouzané – Trégana",48.345,-4.635,200,0.8],
+  ["Bretagne","Locmaria-Plouzané – Porsmilin",48.354,-4.672,200,0.8],
+  ["Bretagne","Le Conquet – Les Blancs Sablons",48.37,-4.765,300,0.9],
+  ["Bretagne","Lampaul-Plouarzel – Le Gouérou",48.45,-4.785,270],
+  ["Bretagne","Landunvez – Penfoul",48.535,-4.76,270,0.9],
+  ["Bretagne","Plouguerneau – Corn ar Gazel",48.62,-4.57,300,0.8],
+  ["Bretagne","Kerlouan – Boutrouilles",48.668,-4.395,0,0.8],
+  ["Bretagne","Santec – Le Dossen",48.698,-4.015,300,0.7],
+  ["Bretagne","Plougasnou – Primel-Trégastel",48.712,-3.818,0,0.6],
+  ["Bretagne","Locquirec – Moulin de la Rive",48.68,-3.665,330,0.5],
+  ["Bretagne","Locquirec – Les Sables Blancs",48.686,-3.655,330,0.5],
+  ["Bretagne","Locquirec – Pors Ar Villec",48.69,-3.64,0,0.5],
+  ["Bretagne","Perros-Guirec",48.822,-3.455,0,0.5],
+  ["Bretagne","Trévou-Tréguignec – Trestel",48.822,-3.345,20,0.5],
+  ["Bretagne","Cap Fréhel",48.68,-2.32,0,0.5],
+  ["Bretagne","Saint-Lunaire – Les Longchamps",48.638,-2.125,330,0.5],
+  ["Bretagne","Saint-Malo – Le Sillon",48.66,-2.005,330,0.5],
+  ["Normandie","Carolles",48.75,-1.57,270,0.6],
+  ["Normandie","Surtainville",49.457,-1.82,270,0.8],
+  ["Normandie","Le Rozel",49.48,-1.845,270,0.8],
+  ["Normandie","Sciotot",49.507,-1.857,270,0.8],
+  ["Normandie","Diélette",49.553,-1.862,270,0.8],
+  ["Normandie","Siouville",49.56,-1.85,270,0.8],
+  ["Normandie","Biville",49.61,-1.84,270,0.8],
+  ["Normandie","Vauville",49.63,-1.85,270,0.8],
+  ["Normandie","Tourlaville – Collignon",49.656,-1.568,0,0.5],
+  ["Normandie","Bretteville-en-Saire",49.66,-1.533,10,0.5],
+  ["Normandie","Maupertus – L'Anse du Brick",49.668,-1.475,0,0.5],
+  ["Normandie","Asnelles",49.34,-0.58,0,0.8],
+  ["Normandie","Courseulles-sur-Mer",49.337,-0.457,0,0.8],
+  ["Normandie","Saint-Aubin-sur-Mer",49.33,-0.39,0,0.8],
+  ["Normandie","Trouville",49.367,0.08,330,0.6],
+  ["Normandie","Le Havre",49.49,0.095,270,0.7],
+  ["Normandie","Étretat",49.71,0.2,320],
+  ["Normandie","Vaucottes",49.73,0.29,320],
+  ["Normandie","Yport",49.738,0.313,320],
+  ["Normandie","Les Petites Dalles",49.818,0.553,330],
+  ["Normandie","Veules-les-Roses",49.877,0.8,0],
+  ["Normandie","Pourville-sur-Mer",49.92,1.03,340],
+  ["Normandie","Berneval",49.963,1.19,340],
+  ["Hauts-de-France","Mers-les-Bains",50.068,1.385,320],
   ["Hauts-de-France","Berck-sur-Mer",50.405,1.555,270],
-  ["Hauts-de-France","Le Touquet",50.525,1.580,270],
-  ["Hauts-de-France","Hardelot",50.635,1.580,270],
-  ["Hauts-de-France","Le Portel",50.710,1.565,280],
-  ["Hauts-de-France","Wimereux",50.770,1.605,280],
-  ["Hauts-de-France","Wissant",50.890,1.660,320],
-  ["Hauts-de-France","Dunkerque – Malo-les-Bains",51.050,2.405,345]
+  ["Hauts-de-France","Le Touquet",50.525,1.58,270],
+  ["Hauts-de-France","Hardelot",50.635,1.58,270],
+  ["Hauts-de-France","Équihen-Plage",50.678,1.565,270],
+  ["Hauts-de-France","Le Portel",50.71,1.565,280],
+  ["Hauts-de-France","Wimereux",50.77,1.605,280],
+  ["Hauts-de-France","Wimereux – La Pointe aux Oies",50.785,1.603,280],
+  ["Hauts-de-France","Audresselles",50.823,1.592,280],
+  ["Hauts-de-France","Cap Gris-Nez",50.868,1.585,270],
+  ["Hauts-de-France","Wissant",50.89,1.66,320],
+  ["Hauts-de-France","Calais",50.965,1.85,340,0.8],
+  ["Hauts-de-France","Dunkerque – Malo-les-Bains",51.05,2.405,345,0.8],
+  ["Occitanie","Argelès-sur-Mer",42.555,3.045,90],
+  ["Occitanie","Saint-Cyprien",42.62,3.037,90],
+  ["Occitanie","Canet-Plage",42.7,3.038,90],
+  ["Occitanie","Leucate-Plage",42.91,3.055,100],
+  ["Occitanie","Port-la-Nouvelle",43.01,3.065,110],
+  ["Occitanie","Gruissan-Plage",43.093,3.115,130],
+  ["Occitanie","Gruissan – Les Ayguades",43.115,3.13,130],
+  ["Occitanie","Valras-Plage",43.245,3.297,160],
+  ["Occitanie","Agde – La Tamarissière",43.29,3.44,180],
+  ["Occitanie","Sète",43.38,3.62,150],
+  ["Occitanie","Palavas-les-Flots",43.525,3.93,170],
+  ["Occitanie","Carnon",43.545,3.985,170],
+  ["Occitanie","La Grande-Motte",43.555,4.08,170],
+  ["Occitanie","Les Saintes-Maries-de-la-Mer",43.45,4.425,180],
+  ["Provence-Alpes-Côte d'Azur","Martigues – Carro",43.33,5.04,230],
+  ["Provence-Alpes-Côte d'Azur","Martigues – Anse du Verdon",43.328,5.062,180,0.9],
+  ["Provence-Alpes-Côte d'Azur","Martigues – La Couronne",43.332,5.072,180,0.9],
+  ["Provence-Alpes-Côte d'Azur","Martigues – Tamaris",43.337,5.09,180,0.9],
+  ["Provence-Alpes-Côte d'Azur","Sausset-les-Pins",43.33,5.11,190,0.9],
+  ["Provence-Alpes-Côte d'Azur","Marseille – Le Prado",43.258,5.373,250,0.8],
+  ["Provence-Alpes-Côte d'Azur","Cassis",43.212,5.537,190,0.7],
+  ["Provence-Alpes-Côte d'Azur","La Ciotat",43.175,5.61,150,0.7],
+  ["Provence-Alpes-Côte d'Azur","Saint-Cyr – Les Lecques",43.18,5.69,200,0.8],
+  ["Provence-Alpes-Côte d'Azur","Bandol",43.135,5.745,200,0.7],
+  ["Provence-Alpes-Côte d'Azur","Six-Fours",43.09,5.805,250],
+  ["Provence-Alpes-Côte d'Azur","La Seyne – Fabregas",43.07,5.89,170,0.7],
+  ["Provence-Alpes-Côte d'Azur","La Seyne – Les Sablettes",43.08,5.895,160,0.7],
+  ["Provence-Alpes-Côte d'Azur","Le Lavandou",43.135,6.37,180,0.6],
+  ["Provence-Alpes-Côte d'Azur","Sainte-Maxime – La Garonnette",43.34,6.68,120,0.5],
+  ["Provence-Alpes-Côte d'Azur","Cannes",43.548,7.02,180,0.5],
+  ["Provence-Alpes-Côte d'Azur","Villefranche-sur-Mer",43.7,7.31,160,0.5],
+  ["Provence-Alpes-Côte d'Azur","Roquebrune – Baie du Soleil",43.765,7.47,150,0.5],
+  ["Corse","Farinole",42.735,9.33,270],
+  ["Corse","Ostriconi",42.66,9.06,330],
+  ["Corse","Losari",42.645,9.0,0],
+  ["Corse","Algajola",42.61,8.86,330],
+  ["Corse","Lumio",42.59,8.815,330],
+  ["Corse","Baie de Liscia",42.06,8.74,240,0.9],
+  ["Corse","Capo di Feno",41.96,8.6,250],
+  ["Corse","Pietrosella – Le Rupione",41.83,8.77,200,0.8],
+  ["Corse","Pinarello",41.68,9.38,90,0.9]
 ];
 const SURF_BASE = SURF_DB.map(([region, name, lat, lon, face, coef]) => ({id: slug(name), name, region, lat, lon, face, coef: coef ?? 1, sea: true}));
 const SURF_DEF = {favs: ["lacanau-ocean", "hossegor-la-graviere"], custom: [], faces: {}, coefs: {}};
@@ -1299,6 +1501,10 @@ function toggleFav(spot){
 const faceOf = spot => store.surf.faces[spot.id] ?? spot.face ?? guessFace(spot);
 // Coefficient du spot : la houle du large est multipliée par ce facteur pour estimer la houle au spot
 // (< 1 : spot abrité ; > 1, jusqu'à ×1,5 : spot qui amplifie la houle)
+// Exposition : Manche (à l'est du Cotentin), mer du Nord et Méditerranée = mers de vent, on prend la hauteur totale des vagues
+const isWindSea = spot => spot.sea && ((spot.lat < 44.5 && spot.lon > 2.5) || (spot.lat > 49.2 && spot.lon > -1.45));
+// Direction de la houle par rapport à la plage : de face (écart ≤ 35°) = 100 %, de travers ≈ 50 %, de dos = 30 %
+const dirF = (sd, face) => { if (sd == null || face == null) return 1; const a = Math.abs(((sd - face) % 360 + 540) % 360 - 180); return a <= 35 ? 1 : a >= 110 ? .3 : 1 - .7 * (a - 35) / 75; };
 const coefOf = spot => (store.surf.coefs || {})[spot.id] ?? spot.coef ?? 1;
 const COEFS = [1.5, 1.4, 1.3, 1.2, 1.1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3];
 function guessFace(s){
@@ -1653,7 +1859,7 @@ async function openStudy(b){
       collections: "sentinel-2-l2a", bbox: [spot.lon - d, spot.lat - d, spot.lon + d, spot.lat + d].join(","),
       datetime: from.toISOString() + "/" + now.toISOString(), limit: 250, sortby: "-properties.datetime"});
     const marU = "https://marine-api.open-meteo.com/v1/marine?" + new URLSearchParams({latitude: spot.lat, longitude: spot.lon,
-      hourly: "sea_level_height_msl,swell_wave_height,swell_wave_period,wave_height", timezone: "GMT", cell_selection: "sea",
+      hourly: "sea_level_height_msl,swell_wave_height,swell_wave_period,swell_wave_direction,wave_height,wave_period,wave_direction", timezone: "GMT", cell_selection: "sea",
       start_date: iso(from), end_date: iso(endD)});
     const stacAll = async () => {
       const feats = []; let url = stacU;
@@ -1669,7 +1875,10 @@ async function openStudy(b){
     const H = mj && mj.hourly; if (!H || !H.sea_level_height_msl) throw new Error("marée");
     const lv = H.sea_level_height_msl, ex = tideExtrema(lv), t0 = Date.parse(H.time[0] + "Z");
     const xOf = ms => (ms - t0) / 3600e3;
-    const swell = i => H.swell_wave_height?.[i] ?? H.wave_height?.[i], per = i => H.swell_wave_period?.[i];
+    const wsea = isWindSea(spot), fc = faceOf(spot);
+    const pk = (a, b, i) => H[a]?.[i] ?? H[b]?.[i];
+    const swell = i => (wsea ? pk("wave_height", "swell_wave_height", i) : pk("swell_wave_height", "wave_height", i)) * dirF(wsea ? pk("wave_direction", "swell_wave_direction", i) : pk("swell_wave_direction", "wave_direction", i), fc);
+    const per = i => wsea ? pk("wave_period", "swell_wave_period", i) : pk("swell_wave_period", "wave_period", i);
     const kSpot = coefOf(spot);
     const ranges = []; for (let e = 1; e < ex.length; e++) ranges.push(Math.abs(ex[e].v - ex[e - 1].v));
     ranges.sort((x, y) => x - y); const medR = ranges[Math.floor(ranges.length / 2)] || null;
@@ -2270,16 +2479,16 @@ function shareText(spot, c){
   const when = `${dayLabel(c.day)}, ${hhmm(c.start)}–${hhmm(c.end)}`;
   if (MODE === "surf") {
     const side = c.sideBest ? " " + SIDE_LBL[c.sideBest].toLowerCase() : "";
-    return `🌊 ${spot.name} · ${when} : houle ${fmt1(c.shlo)}–${fmt1(c.shhi)} m · ${c.sp} s, vent ${c.bfthi} Bft${side}. Trouvé avec Surf Windows !`;
+    return `🌊 ${spot.name} · ${when} : houle ${fmt1(c.shlo)}–${fmt1(c.shhi)} m · ${c.sp} s, vent ${c.bfthi} Bft${side}. Trouvé avec Surf Slots !`;
   }
   const w = c.wlo === c.whi ? `${c.wlo}` : `${c.wlo}–${c.whi}`;
-  return `🌬️ ${spot.name} · ${when} : ${w} nds de ${dirName(c.dir)}${c.gmax != null ? ` (rafales ${c.gmax})` : ""}. Trouvé avec Wind Windows !`;
+  return `🌬️ ${spot.name} · ${when} : ${w} nds de ${dirName(c.dir)}${c.gmax != null ? ` (rafales ${c.gmax})` : ""}. Trouvé avec Wind Slots !`;
 }
 const shareBtn = (spot, c) => `<button type="button" class="share" data-text="${esc(shareText(spot, c))}" aria-label="Partager ce créneau">${SHARE_ICO}<span>Partager</span></button>`;
 async function shareSlot(b){
   const text = b.dataset.text, url = location.origin + location.pathname;
   try {
-    if (navigator.share) { await navigator.share({title: MODE === "surf" ? "Surf Windows !" : "Wind Windows !", text, url}); return; }
+    if (navigator.share) { await navigator.share({title: MODE === "surf" ? "Surf Slots !" : "Wind Slots !", text, url}); return; }
     await navigator.clipboard.writeText(text + "\n" + url);
     const s = b.querySelector("span"); s.textContent = "Copié !"; setTimeout(() => s.textContent = "Partager", 1800);
   } catch(e) { /* partage annulé par l'utilisateur */ }
@@ -2752,10 +2961,11 @@ function findSurfSlots(data, s, sea, spot){
     const day = t.slice(0, 10), [rise, set] = sun[day] || [];
     const j = sea.idx[t];
     const w = pick(h, "wind_speed_10m", i), dir = pick(h, "wind_direction_10m", i), g = pick(h, "wind_gusts_10m", i);
-    const shRaw = j == null ? null : pickM("swell_wave_height", "wave_height", j);
-    const sh = shRaw == null ? null : shRaw * coef;
-    const sp = j == null ? null : pickM("swell_wave_period", "wave_period", j);
-    const sd = j == null ? null : pickM("swell_wave_direction", "wave_direction", j);
+    const ws_ = isWindSea(spot);
+    const shRaw = j == null ? null : ws_ ? pickM("wave_height", "swell_wave_height", j) : pickM("swell_wave_height", "wave_height", j);
+    const sp = j == null ? null : ws_ ? pickM("wave_period", "swell_wave_period", j) : pickM("swell_wave_period", "wave_period", j);
+    const sd = j == null ? null : ws_ ? pickM("wave_direction", "swell_wave_direction", j) : pickM("swell_wave_direction", "wave_direction", j);
+    const sh = shRaw == null ? null : shRaw * coef * dirF(sd, face);
     const side = windSide(dir, face), bft = w == null ? null : toBft(w);
     const tide = med || j == null ? null : tideState(M, j);
     const daylight = rise && t >= rise.slice(0, 13) + ":00" && t <= addMin(set, -30);
@@ -2918,7 +3128,7 @@ const wzLegend = () => MODE === "surf"
 function surfSlotHTML(spot, c){
   const bft = c.bftlo === c.bfthi ? `${c.bfthi} Bft` : `${c.bftlo}–${c.bfthi} Bft`;
   return `<div class="time">${hhmm(c.start)} – ${hhmm(c.end)}</div>
-    <div class="vals swell"><div class="svl"><span class="hv">${fmt1(c.shlo)}–${fmt1(c.shhi)}<i>m</i></span> · ${c.sp} s · ${swArrow(c.sd)}houle de ${dirName(c.sd)} <small class="hnote">${c.coef === 1 ? "au large" : "estimée au spot (" + (c.coef < 1 ? "abri" : "amplifiée") + " ×" + String(c.coef).replace(".", ",") + ")"}</small>${swellGauge(c)}</div>${sizeScale(c)}</div>
+    <div class="vals swell"><div class="svl"><span class="hv">${fmt1(c.shlo)}–${fmt1(c.shhi)}<i>m</i></span> · ${c.sp} s · ${swArrow(c.sd)}houle de ${dirName(c.sd)} <small class="hnote">${"estimée au spot" + (c.coef === 1 ? "" : " (×" + String(c.coef).replace(".", ",") + ")")}</small>${swellGauge(c)}</div>${sizeScale(c)}</div>
     ${timeline(c)}
     <div class="side">${wxBadge(c)}${miniMap(spot, c)}<div class="dir">${arrow(c.dir)}${dirName(c.dir)}</div></div>
     ${turnChip(c)}${windChange(c)}

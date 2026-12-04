@@ -72,7 +72,7 @@ async function fetchPart(part, spots){
       let j = await get(u); if (!Array.isArray(j)) j = [j];
       b.forEach((s, k) => { if (j[k]) out[s.id] = j[k]; });
     } catch(e) { console.log(`  ✗ ${part} ${b.map(s => s.id).join(", ")} : ${e.message}`); }
-    await sleep(400);
+    await sleep(1500);   // ~230 spots : on reste sous la limite d'Open-Meteo par minute
   }
   return out;
 }
