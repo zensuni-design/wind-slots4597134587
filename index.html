@@ -1873,11 +1873,11 @@ function initStudy(){
 }
 // ---------- Presets : réglages tout prêts selon l'envie du jour ----------
 const PRESETS = [
-  {id: "long",  lbl: "Longboard tranquille (moins de 50 cm)", v: {hmin: .3, hmax: .5}},
-  {id: "raiso", lbl: "Raisonnable (50 à 100 cm)",             v: {hmin: .5, hmax: 1}},
-  {id: "pous",  lbl: "Ça commence à pousser (1 à 1,5 m)",     v: {hmin: 1, hmax: 1.5}},
-  {id: "gros",  lbl: "Assez gros (1,5 à 2 m)",                v: {hmin: 1.5, hmax: 2}},
-  {id: "charge", lbl: "Ça charge (plus de 2 m)",              v: {hmin: 2, hmax: 4}}
+  {id: "long",  lbl: "Longboard tranquille (moins de 50 cm)", v: {hmin: .3, hmax: .5, days: 5}},
+  {id: "raiso", lbl: "Raisonnable (50 à 100 cm)",             v: {hmin: .5, hmax: 1, days: 5}},
+  {id: "pous",  lbl: "Ça commence à pousser (1 à 1,5 m)",     v: {hmin: 1, hmax: 1.5, days: 5}},
+  {id: "gros",  lbl: "Assez gros (1,5 à 2 m)",                v: {hmin: 1.5, hmax: 2, days: 5}},
+  {id: "charge", lbl: "Ça charge (plus de 2 m)",              v: {hmin: 2, hmax: 4, days: 5}}
 ];
 const presetMatch = s => (PRESETS.find(p => Object.entries(p.v).every(([k, v]) => Math.abs(+s[k] - v) < .01)) || {}).id || "";
 function renderPresets(){
@@ -1893,7 +1893,7 @@ function applyPreset(id){
 function initPresets(){
   renderPresets();
   $("preset").addEventListener("change", e => { e.stopPropagation(); applyPreset($("preset").value); });
-  for (const k of ["hmin", "hmax"]) $(k).addEventListener("input", () => renderPresets());
+  for (const k of ["hmin", "hmax", "days"]) $(k).addEventListener("input", () => renderPresets());
 }
 function initNear(){
   const n = load().near; if (n && n.lat != null) { nearC = {lat: n.lat, lon: n.lon, label: n.label}; if (n.km) $("nearkm").value = n.km; }
