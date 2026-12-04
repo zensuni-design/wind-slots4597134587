@@ -944,6 +944,10 @@ dialog.study{width:min(980px,96vw)}
 .seg.wz0,.seg.wz1,.seg.wz2,.seg.wz3,.seg.wz4,.seg.wz5{color:#fff;text-shadow:0 1px 0 #000;box-shadow:inset 0 -4px 0 var(--cyan)}
 .seg.c2[class*=" wz"]{box-shadow:inset 0 -4px 0 var(--yel)}.seg.c3[class*=" wz"]{box-shadow:inset 0 -4px 0 var(--far)}
 .seg.wz0{background:#34307A}.seg.wz1{background:#2F5BFF}.seg.wz2{background:#0A88B0}.seg.wz3{background:#6236E6}.seg.wz4{background:#9A1F96}.seg.wz5{background:#A8123C}
+
+/* Petite tête ronde dans le créneau, selon la taille des vagues */
+.slot .time{display:flex;align-items:center;gap:10px}
+.slot .time .head{width:44px;height:44px;flex:none;border-radius:50%;border:2.5px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.55);background:#141228}
 </style>
 </head>
 <body>
@@ -3135,9 +3139,12 @@ const wzClass = c => " wz" + (MODE === "surf" ? wzOf(c) : wnOf(c));
 const wzLegend = () => MODE === "surf"
   ? `<div class="wzleg" aria-label="Couleur des créneaux selon la taille des vagues"><span>Couleur = taille des vagues :</span>${WZ_LBL.map((l, k) => `<i class="wz${k}">${l}</i>`).join("")}</div>`
   : `<div class="wzleg" aria-label="Couleur des créneaux selon le vent moyen"><span>Couleur = vent moyen :</span>${WN_LBL.map((l, k) => `<i class="wz${WN_CLS[k]}">${l}</i>`).join("")}</div>`;
+// Petite tête selon la taille des vagues (dessins de l'auteur), une par classe de taille
+const HEADS = {0: "t0", 1: "t1", 2: "t2", 3: "t3", 4: "t4", 5: "t5"};
+const headImg = c => { const k = wzOf(c), f = HEADS[k]; return f ? `<img class="head" src="img/${f}.webp" alt="" width="128" height="128" loading="lazy" title="Vagues ${WZ_LBL[k]}">` : ""; };
 function surfSlotHTML(spot, c){
   const bft = c.bftlo === c.bfthi ? `${c.bfthi} Bft` : `${c.bftlo}–${c.bfthi} Bft`;
-  return `<div class="time">${hhmm(c.start)} – ${hhmm(c.end)}</div>
+  return `<div class="time">${hhmm(c.start)} – ${hhmm(c.end)}${headImg(c)}</div>
     <div class="vals swell"><div class="svl"><span class="hv">${fmt1(c.shlo)}–${fmt1(c.shhi)}<i>m</i></span> · ${c.sp} s · ${swArrow(c.sd)}houle de ${dirName(c.sd)} <small class="hnote">${"estimée au spot" + (c.coef === 1 ? "" : " (×" + String(c.coef).replace(".", ",") + ")")}</small>${swellGauge(c)}</div>${sizeScale(c)}</div>
     ${timeline(c)}
     <div class="side">${wxBadge(c)}${miniMap(spot, c)}<div class="dir">${arrow(c.dir)}${dirName(c.dir)}</div></div>
