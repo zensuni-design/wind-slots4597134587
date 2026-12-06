@@ -1111,6 +1111,8 @@ header{min-height:clamp(150px,18vw,240px)!important}
 
 .s2wxi{width:48px!important;height:50px!important}
 .s2temps b.ta{color:#FF8FC0}.s2temps b.tw{color:#FFE14D}
+
+.vide{max-width:260px!important;margin:0 auto 14px!important}
 </style>
 </head>
 <body>
@@ -3390,7 +3392,7 @@ function render(all, fresh){
   const results = all.filter(r => r.error || (r.slots && r.slots.length));
   const none = all.filter(r => !r.error && r.slots && !r.slots.length).map(r => r.spot.name);
   const foot = none.length ? `<p class="none">Aucun créneau pour : ${none.map(esc).join(", ")}.</p>` : "";
-  if (!results.length) { $("results").innerHTML = `<figure class="vide"><img src="img/vide.webp" alt="Pas de vagues : on reste à la maison" width="720" height="645"></figure><p class="intro">Pas de créneau <span>pour l'instant.</span></p><p class="none">${MODE === "surf" ? "Aucun spot favori n'a de houle et de vent dans tes critères" : "Aucun spot favori n'a de vent dans ta fourchette"} sur la période. Élargis la fourchette ou ajoute des jours.</p>${diagHTML(read())}`; return; }
+  if (!results.length) { $("results").innerHTML = `<figure class="vide"><img src="img/vide.webp" alt="Pas de créneau : l'écureuil attend les vagues" width="480" height="467"></figure><p class="intro">Pas de créneau <span>pour l'instant.</span></p><p class="none">${MODE === "surf" ? "Aucun spot favori n'a de houle et de vent dans tes critères" : "Aucun spot favori n'a de vent dans ta fourchette"} sur la période. Élargis la fourchette ou ajoute des jours.</p>${diagHTML(read())}`; return; }
   $("results").innerHTML = overview(results) + wzLegend() + foot + results.map(({spot, slots, error}) => {
     let body;
     if (error) body = `<p class="empty err">Prévisions indisponibles (${esc(error)}).</p>`;
