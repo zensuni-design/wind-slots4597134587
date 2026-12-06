@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Surf Slots">
+<meta name="apple-mobile-web-app-title" content="Surf Windows">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Surf Slots !</title>
+<title>Surf Windows</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -684,7 +684,7 @@ body.mode-surf{--acc:#FF3D7F;--acc2:#FFE14D;--accInk:#fff}
 #go{background:var(--acc);color:var(--accInk);box-shadow:4px 4px 0 var(--acc2)}
 .modesw input:checked+span{background:var(--acc);color:var(--accInk)}
 
-/* Titre « Surf Slots ! » / « Wind Windows » : premier mot en grand néon (couleur du mode), « Windows » plus petit */
+/* Titre « Surf Windows » / « Wind Windows » : premier mot en grand néon (couleur du mode), « Windows » plus petit */
 .logo .lw{font-size:1em!important;color:#fff!important;text-shadow:0 0 2px #fff,0 0 8px var(--acc),0 0 20px var(--acc),0 0 42px var(--acc),0 0 72px var(--acc)!important;animation:neon 7s linear infinite}
 .logo .lw.flip{animation:flip .5s ease}
 .logo span{font-size:.58em!important;color:#fffbe6!important;text-shadow:0 0 2px #fff,0 0 8px var(--acc2),0 0 18px var(--acc2),0 0 34px var(--acc2)!important;animation:none!important;margin-left:.08em}
@@ -948,6 +948,61 @@ dialog.study{width:min(980px,96vw)}
 /* Petite tête ronde dans le créneau, selon la taille des vagues */
 .slot .time{display:flex;align-items:center;gap:10px}
 .slot .time .head{width:44px;height:44px;flex:none;border-radius:50%;border:2.5px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.55);background:#141228}
+
+/* ---------- Créneau surf allégé (s2) ---------- */
+.slot.s2{display:flex!important;flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px}
+.slot.s2>*{grid-column:auto!important;margin:0}
+.s2top{display:flex;align-items:center;gap:12px}
+.s2top .head{width:56px;height:56px;flex:none;border-radius:50%;border:3px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.5);background:#141228}
+.s2t{flex:1;min-width:0}
+.slot.s2 .time{font-size:22px;line-height:1.1;display:block}
+.s2meta{font-size:12.5px;font-weight:700;opacity:.85;margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.s2meta .cf{font-size:11px;padding:1px 7px}
+.slot.s2 .wx{flex:none;font-size:15px;gap:4px;opacity:.9}.slot.s2 .wx svg{width:24px;height:26px}.slot.s2 .wx .feel{display:none}
+.s2hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;background:rgba(0,0,0,.18);border-radius:12px;padding:8px 10px 6px 12px}
+.s2h{display:flex;flex-direction:column;gap:2px;min-width:0}
+.slot.s2 .hv{font-size:40px;line-height:1}
+.slot.s2 .hv i{font-size:.5em}
+.s2sw{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800}
+.s2sw svg{width:20px;height:20px}
+.slot.s2 .sscale{width:auto;height:84px;flex:none;margin:0}
+.s2wind{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:14px;font-weight:700}
+.s2wind small{opacity:.75;font-weight:600}
+.s2wa svg{width:20px!important;height:20px!important;filter:none!important;vertical-align:-4px}
+.s2wind .offt{font-size:11px;padding:0 7px}
+.s2sub{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;font-weight:600;opacity:.8;margin-top:-6px}
+.s2sub .turn,.s2sub .wc{all:unset;display:inline-flex;align-items:center;gap:4px}
+.s2sub svg{width:13px;height:13px}
+.s2sub .wc .offt{font-size:10px;padding:0 5px}
+.slot.s2 .tl{margin:14px 0 14px}
+.s2tide{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;opacity:.9;margin-top:-4px}
+.s2tide svg{width:16px;height:16px;flex:none}
+.s2act{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18)}
+.s2act .share,.s2act .studyb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:800 12.5px Nunito,sans-serif;color:#fff;padding:6px 11px;border:1.5px solid rgba(255,255,255,.45);border-radius:999px}
+.s2act .share:hover,.s2act .studyb:hover{background:rgba(255,255,255,.12)}
+.s2act .share svg{width:14px;height:14px}
+.s2act .cal{font-size:12px;opacity:.9;gap:4px;margin-left:auto}
+.s2act .cal a{font-size:12px}
+@media(max-width:600px){.slot.s2 .hv{font-size:34px}.slot.s2 .sscale{height:72px}.s2act .cal{margin-left:0;width:100%}}
+
+.s2wx{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.s2sst{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;opacity:.85}.s2sst svg{width:15px;height:15px}
+.s2sub .offt{all:unset;font-weight:800}.s2sub .offt.off{color:#7DFFB8}.s2sub .offt.side{color:#FFE14D}.s2sub .offt.on{color:#FF8FA8}
+.slot.s2 .sscale{height:96px}
+.s2hero{align-items:center}
+.s2act .studyb span{font-size:12.5px}
+
+.s2head{width:96px;height:96px;flex:none;margin:-14px -6px -8px -8px;overflow:visible}
+.s2arc{font:800 11.5px Nunito,sans-serif;fill:#FFE14D;letter-spacing:.2px;paint-order:stroke;stroke:#000;stroke-width:2.6px;stroke-linejoin:round}
+@media(max-width:600px){.s2head{width:88px;height:88px}}
+
+.s2sub .wc b{all:unset;font-weight:800}.s2sub .wc b.so-off{color:#7DFFB8}.s2sub .wc b.so-side{color:#FFE14D}.s2sub .wc b.so-on{color:#FF8FA8}
+.s2sw{white-space:nowrap}
+.s2head{width:116px;height:116px;margin:-18px -8px -10px -10px}
+.s2arc{font-size:11px}
+@media(max-width:600px){.s2head{width:104px;height:104px}.slot.s2 .time{font-size:19px}.s2top{gap:8px}.s2wx .wx span{font-size:14px}}
+
+
 </style>
 </head>
 <body>
@@ -955,7 +1010,7 @@ dialog.study{width:min(980px,96vw)}
 <header>
   <canvas id="hdrcv" aria-hidden="true"></canvas>
   <div class="hwrap">
-    <h1 class="logo"><b class="lw" id="lw">Surf</b> <span id="lword">Slots !</span></h1>
+    <h1 class="logo"><b class="lw" id="lw">Surf</b> <span id="lword">Windows</span></h1>
     <div class="lslots" id="lslots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <p class="tagline" id="tagline"><span class="mg">Wing, windsurf, kite :</span> trouve les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.</p>
   </div>
@@ -1034,7 +1089,7 @@ dialog.study{width:min(980px,96vw)}
 </main>
 <footer class="credits">
   <div class="futil"><button type="button" id="sfx" class="futb sfx" title="Bruitages" aria-pressed="true" aria-label="Bruitages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Son</span></button><button type="button" class="futb install" id="install" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Installer l'appli</span></button></div>
-  <p><b>Surf Slots !</b> · prévisions indicatives : vérifie toujours les conditions sur place avant d'aller sur l'eau.</p>
+  <p><b>Surf Windows</b> · prévisions indicatives : vérifie toujours les conditions sur place avant d'aller sur l'eau.</p>
   <p>Prévisions météo et marines : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, données sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a> (modèles Météo-France, ECMWF, DWD, Met Office).
   Vent en direct : © contributeurs du réseau <a href="https://openwindmap.org" target="_blank" rel="noopener">OpenWindMap</a>.
   Fonds de carte : photos aériennes et Plan IGN © <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a> (Géoplateforme, Licence Ouverte Etalab 2.0) ; lieux © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (recherche de communes via Open-Meteo / GeoNames).</p>
@@ -1094,7 +1149,7 @@ dialog.study{width:min(980px,96vw)}
   <ol class="iossteps">
     <li>Touche le bouton <b>Partager</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M12 3l-4 4M12 3l4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> en bas de Safari.</li>
     <li>Fais défiler et choisis <b>« Sur l'écran d'accueil »</b>.</li>
-    <li>Touche <b>Ajouter</b> : l'icône Surf Slots apparaît avec tes autres applis.</li>
+    <li>Touche <b>Ajouter</b> : l'icône Surf Windows apparaît avec tes autres applis.</li>
   </ol>
 </dialog>
 <dialog id="spotdlg" aria-labelledby="dlgt">
@@ -2493,16 +2548,16 @@ function shareText(spot, c){
   const when = `${dayLabel(c.day)}, ${hhmm(c.start)}–${hhmm(c.end)}`;
   if (MODE === "surf") {
     const side = c.sideBest ? " " + SIDE_LBL[c.sideBest].toLowerCase() : "";
-    return `🌊 ${spot.name} · ${when} : houle ${fmt1(c.shlo)}–${fmt1(c.shhi)} m · ${c.sp} s, vent ${c.bfthi} Bft${side}. Trouvé avec Surf Slots !`;
+    return `🌊 ${spot.name} · ${when} : houle ${fmt1(c.shlo)}–${fmt1(c.shhi)} m · ${c.sp} s, vent ${c.bfthi} Bft${side}. Trouvé avec Surf Windows`;
   }
   const w = c.wlo === c.whi ? `${c.wlo}` : `${c.wlo}–${c.whi}`;
-  return `🌬️ ${spot.name} · ${when} : ${w} nds de ${dirName(c.dir)}${c.gmax != null ? ` (rafales ${c.gmax})` : ""}. Trouvé avec Wind Slots !`;
+  return `🌬️ ${spot.name} · ${when} : ${w} nds de ${dirName(c.dir)}${c.gmax != null ? ` (rafales ${c.gmax})` : ""}. Trouvé avec Wind Windows`;
 }
 const shareBtn = (spot, c) => `<button type="button" class="share" data-text="${esc(shareText(spot, c))}" aria-label="Partager ce créneau">${SHARE_ICO}<span>Partager</span></button>`;
 async function shareSlot(b){
   const text = b.dataset.text, url = location.origin + location.pathname;
   try {
-    if (navigator.share) { await navigator.share({title: MODE === "surf" ? "Surf Slots !" : "Wind Slots !", text, url}); return; }
+    if (navigator.share) { await navigator.share({title: MODE === "surf" ? "Surf Windows" : "Wind Windows", text, url}); return; }
     await navigator.clipboard.writeText(text + "\n" + url);
     const s = b.querySelector("span"); s.textContent = "Copié !"; setTimeout(() => s.textContent = "Partager", 1800);
   } catch(e) { /* partage annulé par l'utilisateur */ }
@@ -3128,8 +3183,8 @@ function dangerBtn(spot, c){
   return `<button type="button" class="danger" aria-label="Vent offshore : pourquoi c'est dangereux" title="Vent offshore : pourquoi c'est dangereux">${DANGER_ICO}<span>${lbl}</span></button>`;
 }
 // Classe de couleur du créneau surf selon la taille des vagues annoncée (moyenne de la fourchette)
-const WZ = [0.5, 0.9, 1.2, 1.5, 2];
-const WZ_LBL = ["< 0,5 m", "0,5–0,9", "0,9–1,2", "1,2–1,5", "1,5–2 m", "> 2 m"];
+const WZ = [0.5, 1, 1.2, 1.5, 2];
+const WZ_LBL = ["< 0,5 m", "0,5–1", "1–1,2", "1,2–1,5", "1,5–2 m", "> 2 m"];
 const wzOf = c => { const v = (c.shlo + c.shhi) / 2; let k = 0; while (k < WZ.length && v >= WZ[k]) k++; return k; };
 // Mode Wind : même palette selon le vent moyen du créneau (5 classes ; on saute le violet pour bien les distinguer)
 const WN = [8, 12, 15, 20], WN_CLS = [0, 1, 2, 4, 5];
@@ -3140,18 +3195,33 @@ const wzLegend = () => MODE === "surf"
   ? `<div class="wzleg" aria-label="Couleur des créneaux selon la taille des vagues"><span>Couleur = taille des vagues :</span>${WZ_LBL.map((l, k) => `<i class="wz${k}">${l}</i>`).join("")}</div>`
   : `<div class="wzleg" aria-label="Couleur des créneaux selon le vent moyen"><span>Couleur = vent moyen :</span>${WN_LBL.map((l, k) => `<i class="wz${WN_CLS[k]}">${l}</i>`).join("")}</div>`;
 // Petite tête selon la taille des vagues (dessins de l'auteur), une par classe de taille
-const HEADS = {0: "t0", 1: "t1", 2: "t2", 3: "t3", 4: "t4", 5: "t5"};
+const HEADS = {0: "h0", 1: "h1", 2: "h2", 3: "h3", 4: "h4", 5: "h5"};
+const HEAD_LBL = ["moins de 50 cm", "50 cm à 1 m", "1 m à 1,20 m", "1,20 à 1,50 m", "1,50 à 2 m", "plus de 2 m"];
+// Tête ronde avec l'échelle de taille écrite en arc au-dessus
+const headBadge = c => {
+  const k = wzOf(c), f = HEADS[k]; if (!f) return "";
+  const id = "ha" + Math.random().toString(36).slice(2, 8);
+  return `<svg class="s2head" viewBox="0 0 100 100" role="img" aria-label="Vagues ${HEAD_LBL[k]}"><defs><path id="${id}" d="M13 58 A37 37 0 0 1 87 58"/><clipPath id="${id}c"><circle cx="50" cy="60" r="31"/></clipPath></defs>
+    <text class="s2arc"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${HEAD_LBL[k]}</textPath></text>
+    <image href="img/${f}.webp" x="19" y="29" width="62" height="62" clip-path="url(#${id}c)" preserveAspectRatio="xMidYMid slice"/>
+    <circle cx="50" cy="60" r="31" fill="none" stroke="#000" stroke-width="3"/></svg>`;
+};
 const headImg = c => { const k = wzOf(c), f = HEADS[k]; return f ? `<img class="head" src="img/${f}.webp" alt="" width="128" height="128" loading="lazy" title="Vagues ${WZ_LBL[k]}">` : ""; };
 function surfSlotHTML(spot, c){
+  // Créneau surf, version allégée : en-tête (tête + horaire), la houle en grand avec son échelle, le vent sur une ligne,
+  // la frise avec la marée, puis les actions en petits boutons. Le toucher ouvre la grande carte animée.
   const bft = c.bftlo === c.bfthi ? `${c.bfthi} Bft` : `${c.bftlo}–${c.bfthi} Bft`;
-  return `<div class="time">${hhmm(c.start)} – ${hhmm(c.end)}${headImg(c)}</div>
-    <div class="vals swell"><div class="svl"><span class="hv">${fmt1(c.shlo)}–${fmt1(c.shhi)}<i>m</i></span> · ${c.sp} s · ${swArrow(c.sd)}houle de ${dirName(c.sd)} <small class="hnote">${"estimée au spot" + (c.coef === 1 ? "" : " (×" + String(c.coef).replace(".", ",") + ")")}</small>${swellGauge(c)}</div>${sizeScale(c)}</div>
+  const nds = c.wlo === c.whi ? c.wlo : c.wlo + "–" + c.whi;
+  const hv = c.shlo === c.shhi || fmt1(c.shlo) === fmt1(c.shhi) ? fmt1(c.shhi) : `${fmt1(c.shlo)}–${fmt1(c.shhi)}`;
+  const sst = c.sea && c.sea.sst != null ? `<span class="s2sst" title="Température de l'eau">${WAVE}${c.sea.sst}°</span>` : "";
+  const sub = [turnChip(c), windChange(c)].filter(Boolean).join("");
+  const note = "Houle estimée au spot" + (c.coef === 1 ? "" : " (×" + String(c.coef).replace(".", ",") + ")");
+  return `<div class="s2top">${headBadge(c)}<div class="s2t"><div class="time">${hhmm(c.start)} – ${hhmm(c.end)}</div><div class="s2meta">${c.len} h · <b class="cf">${CONF[c.conf]}</b> ${stormTag(c)}</div></div><div class="s2wx">${wxBadge(c)}${sst}</div></div>
+    <div class="s2hero"><div class="s2h"><span class="hv" title="${note}">${hv}<i> m</i></span><span class="s2sw">${swArrow(c.sd)}houle ${dirName(c.sd)} · ${c.sp} s</span></div>${sizeScale(c)}</div>
+    <div class="s2wind"><span class="s2wa">${arrow(c.dir)}</span><span>Vent ${dirName(c.dir)} <b>${bft}</b> <small>(${nds} nds)</small></span>${sideTag(c)}</div>
+    ${sub ? `<div class="s2sub">${sub}</div>` : ""}
     ${timeline(c)}
-    <div class="side">${wxBadge(c)}${miniMap(spot, c)}<div class="dir">${arrow(c.dir)}${dirName(c.dir)}</div></div>
-    ${turnChip(c)}${windChange(c)}
-    <div class="sea surfwind"><span>Vent <b>${bft}</b> (${c.wlo === c.whi ? c.wlo : c.wlo + "–" + c.whi} nds) ${sideTag(c)}</span></div>
-    ${seaLine(c)}
-    <div class="tag"><span>${c.len} h · <b class="cf">${CONF[c.conf]}</b> ${stormTag(c)}</span>${calLinks(spot, c)}${shareBtn(spot, c)}${studyBtn(spot, c)}</div>`;
+    <div class="s2act">${shareBtn(spot, c)}${studyBtn(spot, c)}${calLinks(spot, c).replace("Ajouter au calendrier ", "Agenda ").replace("Apple / Outlook (ICS)", "Apple / Outlook")}</div>`;
 }
 
 function faceBtn(spot){
@@ -3180,7 +3250,7 @@ function render(all, fresh){
         const head = c.day !== last ? `<div class="day">${esc(dayLabel(c.day))}</div>` : "";
         last = c.day;
         const isNew = fresh.has(spot.id + c.start);
-        return head + `${(SLOTREG[slotId(spot, c)] = {spot, c}, "")}<div class="slot c${c.conf}${wzClass(c)}" id="${slotId(spot, c)}" tabindex="0" data-spot="${spot.id}" data-dir="${Math.round(c.dir)}" data-w="${c.wavg}">
+        return head + `${(SLOTREG[slotId(spot, c)] = {spot, c}, "")}<div class="slot c${c.conf}${wzClass(c)}${MODE === "surf" ? " s2" : ""}" id="${slotId(spot, c)}" tabindex="0" data-spot="${spot.id}" data-dir="${Math.round(c.dir)}" data-w="${c.wavg}">
           ${MODE === "surf" ? surfSlotHTML(spot, c) + "</div>" : `<div class="time">${hhmm(c.start)} – ${hhmm(c.end)}${isNew ? '<span class="new">nouveau</span>' : ""}</div>
           <div class="vals wvals"><div class="svl"><b>${c.wlo}–${c.whi} nds</b> · moy. ${c.wavg}${c.gmax != null ? ` · <span class="gust">rafales ${c.gmax}</span>` : ""}${gauge(c)}</div>${windsock(c.wavg)}</div>
           ${timeline(c)}

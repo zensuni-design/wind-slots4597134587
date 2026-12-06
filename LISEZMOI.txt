@@ -1,4 +1,4 @@
-SURF SLOTS ! – mise en ligne
+SURF WINDOWS – mise en ligne
 ============================
 
 Contenu du dossier
@@ -34,7 +34,7 @@ Bon à savoir
 
 Mettre à jour l'appli plus tard
 - Remplace les fichiers dans le dépôt : la tâche se relance et remet le site en ligne.
-- Dans sw.js, change la ligne  const VERSION = "ws-v61";  (ws-v61…)
+- Dans sw.js, change la ligne  const VERSION = "ws-v72";  (ws-v72…)
   pour que les téléphones récupèrent la nouvelle version.
 - Ajouter ou modifier un spot dans index.html suffit : le script lit la liste directement dedans.
 
@@ -53,52 +53,87 @@ Vues satellites du spot
 - Marée et houle au moment de chaque image : Open-Meteo Marine (historique).
 - Spots près de chez moi : géocodage IGN (Géoplateforme), sans clé.
 
-ws-v61
+ws-v72
 - "Vues satellites du spot" : pour chaque spot, 4 vues (marée basse, mi-marée montante, marée haute,
   mi-marée descendante) selon la houle (0,5 / 1 / 1,5 / 2 m) et le coefficient (petit < 60, moyen 60-90, grand > 90).
   Chaque vue est la plus récente prise dans ces conditions ; avertissement au-delà d'un mois ; touche une vue pour zoomer.
 - Presets en liste déroulante (Longboard tranquille, Raisonnable, Ça commence à pousser, Assez gros, Ça charge).
 - Panneau des réglages : même police que le reste de l'appli.
 
-ws-v61
+ws-v72
 - Logo et texte d'accroche plus grands.
 - Boutons Son et Installer l'appli déplacés en bas de page, plus discrets.
 
-ws-v61
+ws-v72
 - Les presets règlent aussi le nombre de jours sur 5.
 
-ws-v61
+ws-v72
 - 233 spots de surf (base : liste YaduSurf), dont la Méditerranée (Occitanie, PACA, Corse) et la Loire-Atlantique.
 - Biscarrosse rangé dans les Landes.
 - Pré-calcul : pause de 1,5 s entre les requêtes pour rester sous la limite Open-Meteo.
 
-ws-v61
+ws-v72
 - Pondération de chaque spot selon son exposition (abris, baies, côte nord bretonne, Manche, Méditerranée), recalée sur YaduSurf pour 8 spots de référence (écart moyen < 10 %).
 - Effet de la direction de la houle par rapport à la plage, heure par heure.
 - Manche, mer du Nord et Méditerranée : hauteur totale des vagues (mer de vent) au lieu de la seule houle.
 
-ws-v61
+ws-v72
 - Calage YaduSurf retiré : pondération selon la seule exposition du spot (+ direction de la houle).
 
-ws-v61
-- Nom : Surf Slots !
+ws-v72
+- Nom : Surf Windows
 
-ws-v61
-- Logo : rangée de créneaux colorés sous « Surf Slots ! ».
+ws-v72
+- Logo : rangée de créneaux colorés sous « Surf Windows ».
 
-ws-v61
+ws-v72
 - Logo : les créneaux colorés défilent vers la droite (2 pas par seconde).
 - Vue d'ensemble : chaque case a la couleur de taille de vagues de son créneau ; la fiabilité devient un trait en bas.
 - Cartes : flèches de houle en jaune.
 
-ws-v61
+ws-v72
 - Créneaux : petite tête ronde selon la taille des vagues (dossier img/ : t0 < 0,5 m, t2 0,9–1,2 m, t4 1,5–2 m, t5 > 2 m).
 
-ws-v61
+ws-v72
 - Tête pour 0,5–0,9 m (img/t1.webp).
 
-ws-v61
+ws-v72
 - Tête pour 1,2–1,5 m (img/t3.webp) : les 6 tailles ont leur tête.
 
-ws-v61
+ws-v72
 - Nouvelle tête pour 1,2–1,5 m (img/t3.webp).
+
+ws-v72
+- Tailles de vagues : < 0,5 / 0,5–1 / 1–1,2 / 1,2–1,5 / 1,5–2 / > 2 m.
+- Têtes réattribuées (img/h0 à h5.webp, les anciens t0 à t5 ne servent plus) ; le clin d'œil retourné pour regarder à gauche.
+
+ws-v72
+- Têtes : nouvelle tête pour < 0,5 m (casquette et cheveux complétés), nouvel ordre des 5 autres.
+
+ws-v72
+- Nouvelle tête pour < 0,5 m (img/h0.webp).
+
+ws-v72
+- Nouvelle tête pour < 0,5 m (img/h0.webp).
+
+ws-v72
+- Tête > 2 m retournée (regarde à gauche).
+
+ws-v72
+- Nouvelle tête pour > 2 m (img/h5.webp).
+
+ws-v72
+- Têtes : la fille aux cheveux bleus passe à < 0,5 m ; nouvelle tête pour > 2 m.
+
+ws-v72
+- Retour aux têtes de la v67 (< 0,5 m : fille aux lunettes ; > 2 m : fille aux cheveux bleus).
+
+ws-v72
+- Créneaux surf allégés : tête plus grande avec la taille écrite en arc, houle en grand avec son échelle, vent sur une ligne, plus de mini-carte, actions en petits boutons.
+- Nom : Surf Windows. Logo néon avec contours.
+
+ws-v72
+- Logo : retour à l'effet néon d'origine.
+
+ws-v72
+- Têtes retournées : elles regardent vers la droite (vers le contenu du créneau).
