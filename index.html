@@ -1070,8 +1070,9 @@ header{min-height:clamp(150px,18vw,240px)!important}
 @media(max-width:600px){.s2head{width:70px;height:70px}.slot.s2 .hv{font-size:52px!important}}
 
 /* Vue carte : plein écran, sans fond, seulement la carte */
-#mapdlg.map-dlg{width:100vw!important;max-width:100vw!important;max-height:100vh;margin:0;padding:8px!important;background:transparent!important;border:0!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;gap:8px;inset:0;height:100vh;justify-content:center}
+#mapdlg.map-dlg{width:100vw!important;max-width:100vw!important;max-height:100vh;margin:0;padding:8px!important;background:transparent!important;border:0!important;box-shadow:none!important;flex-direction:column;align-items:center;gap:8px;inset:0;height:100vh;justify-content:center}
 #mapdlg.map-dlg[open]{display:flex}
+#mapdlg:not([open]){display:none!important}
 #mapdlg::backdrop{background:rgba(8,5,20,.9)}
 #mapdlg .bigmap{margin:0;border-radius:12px}
 .mapx{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:5;width:44px;height:44px;min-height:0;padding:0;margin:0;border-radius:50%;font:900 20px Nunito,sans-serif;color:#000;background:var(--yel);border:3px solid #000;box-shadow:3px 3px 0 var(--pink)}
@@ -1091,6 +1092,15 @@ header{min-height:clamp(150px,18vw,240px)!important}
 #regf option{background:#1a1033}
 .regclr{width:auto;min-height:0;margin:0;padding:8px 12px;font:800 13px Nunito,sans-serif;color:#000;background:var(--yel);border:2px solid #000;border-radius:999px;box-shadow:none}
 .regclr[hidden]{display:none}
+
+.mlegd{position:absolute;left:8px;top:8px;z-index:500;display:flex;gap:12px;padding:5px 10px;font:800 13px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.6);border-radius:8px}
+.mlegd span{display:inline-flex;align-items:center;gap:6px}
+.mlegd i{display:inline-block;width:22px;height:0;position:relative}
+.mlegd i.lgw{border-top:3px solid #FFC72C}
+.mlegd i.lgs{border-top:3px dashed #E2725B}
+.mlegd i::after{content:"";position:absolute;right:-1px;top:-6px;border:4.5px solid transparent;border-left:7px solid currentColor}
+.mlegd i.lgw::after{color:#FFC72C}.mlegd i.lgs::after{color:#E2725B}
+.mlegd i::after{border-right:0}
 </style>
 </head>
 <body>
@@ -2949,7 +2959,7 @@ function openMap(id){
   const ph = mapPhases(c), steps = $("mapsteps");
   const S = Math.round(Math.min(innerWidth - 16, innerHeight - (ph.length > 1 ? 120 : 70), 900));
   box.style.width = box.style.height = S + "px";
-  box.innerHTML = `<div id="lmap"></div><canvas id="windcv"></canvas><span class="mtag" id="mtag"></span>`;
+  box.innerHTML = `<div id="lmap"></div><canvas id="windcv"></canvas><span class="mlegd"><span><i class="lgw"></i>Vent</span>${MODE === "surf" ? `<span><i class="lgs"></i>Houle</span>` : ""}</span><span class="mtag" id="mtag"></span>`;
   const show = k => {
     const p = ph[k];
     animateWind($("windcv"), S, p.dir, p.w, MODE === "surf" ? p.sd : null, p.sp);
@@ -3075,7 +3085,7 @@ function animateWind(cv, S, dir, w, sdir, sper){
       if (a.x < -m) a.x += S + 2 * m; if (a.x > S + m) a.x -= S + 2 * m;
       if (a.y < -m) a.y += S + 2 * m; if (a.y > S + m) a.y -= S + 2 * m;
       const tx = a.x - svx * a.l, ty = a.y - svy * a.l, hx = -svy, hy = svx, hs = 4.5;
-      for (const [col, lw] of [["rgba(0,0,0,.65)", 4], ["#FFE14D", 2]]) {
+      for (const [col, lw] of [["rgba(0,0,0,.7)", 5], ["#E2725B", 2.6]]) {
         g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round";
         g.setLineDash([3, 3]); g.beginPath(); g.moveTo(tx, ty); g.lineTo(a.x - svx * 3, a.y - svy * 3); g.stroke();
         g.setLineDash([]); g.beginPath();
@@ -3089,7 +3099,7 @@ function animateWind(cv, S, dir, w, sdir, sper){
       if (a.x < -m) a.x += S + 2 * m; if (a.x > S + m) a.x -= S + 2 * m;
       if (a.y < -m) a.y += S + 2 * m; if (a.y > S + m) a.y -= S + 2 * m;
       const tx = a.x - vx * a.l, ty = a.y - vy * a.l, hx = -vy, hy = vx, hs = 5;
-      for (const [col, lw] of [["rgba(0,0,0,.6)", 4.5], [a.p > .8 && sdir == null ? "#FFE14D" : "#fff", 2.2]]) {
+      for (const [col, lw] of [["rgba(0,0,0,.65)", 5], ["#FFC72C", 2.6]]) {
         g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round";
         g.beginPath(); g.moveTo(tx, ty); g.lineTo(a.x, a.y);
         g.moveTo(a.x - vx * hs + hx * hs * .8, a.y - vy * hs + hy * hs * .8); g.lineTo(a.x, a.y);
@@ -3100,7 +3110,7 @@ function animateWind(cv, S, dir, w, sdir, sper){
   };
   rafId = requestAnimationFrame(draw);
 }
-function closeMap(){ $("mapdlg").close(); }
+function closeMap(){ cancelAnimationFrame(rafId); const d = $("mapdlg"); if (d.open) d.close(); }
 const SLOTREG = {};
 // ================= MODE SURF =================
 // Houle (Open-Meteo Marine) : houle primaire si disponible, sinon hauteur/période des vagues
