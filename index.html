@@ -1035,6 +1035,39 @@ header{min-height:clamp(150px,18vw,240px)!important}
 /* « Installer l'appli » plus visible */
 .futb.install{color:#000;background:var(--yel);border:2px solid #000;box-shadow:2px 2px 0 var(--pink)}
 .futb.install:hover{color:#000;background:#fff3a0}
+
+/* Téléphone : blocs sur toute la largeur de l'écran, marges intérieures réduites, textes un peu plus grands */
+@media(max-width:600px){
+  main{padding-left:0!important;padding-right:0!important;gap:16px}
+  main>*,#results>.card,#results>.ov,.panel{border-radius:0!important;border-left:0!important;border-right:0!important;box-shadow:0 4px 0 var(--pink)!important}
+  .panel,#results>.card,#results>.ov{padding-left:10px!important;padding-right:10px!important}
+  #results{gap:16px}
+  .slot.s2{padding:14px 12px!important;margin-left:0;margin-right:0}
+  .wzleg,.ovleg,#results>p{padding-left:10px;padding-right:10px}
+  .slot.s2 .time{font-size:22px!important}
+  .s2meta{font-size:14px}
+  .slot.s2 .hv{font-size:42px!important}
+  .s2sw,.s2wind{font-size:16px}
+  .s2sub{font-size:13.5px}
+  .s2act .share,.s2act .studyb{font-size:14px}
+  .s2act .cal,.s2act .cal a{font-size:13.5px}
+  .slot.s2 .tl em{font-size:12px}
+  .spot h2,.spot .sh{font-size:24px}
+  .panel .ctl .lbl label,.panel .ctl .lbl>span,.panel .tl0{font-size:16px!important}
+  .seg{min-height:40px}
+}
+
+@media(max-width:600px){
+  #results>.card.spot{padding-left:0!important;padding-right:0!important}
+  .spot>*:not(.slot){padding-left:10px;padding-right:10px}
+  .spot .slot.s2{border-radius:0!important;border-left:0!important;border-right:0!important;box-shadow:0 4px 0 var(--pink)!important;margin-left:0!important;margin-right:0!important}
+}
+
+.s2head{width:72px;height:72px;flex:none;border-radius:50%;border:3px solid #000;box-shadow:2px 2px 0 rgba(0,0,0,.5);background:#141228;margin:0}
+.slot.s2 .hv{font-size:50px}
+.s2long{color:#FF4D4D;font-weight:900}
+.s2snow{width:18px;height:18px;margin-top:2px}
+@media(max-width:600px){.s2head{width:70px;height:70px}.slot.s2 .hv{font-size:52px!important}}
 </style>
 </head>
 <body>
@@ -1102,7 +1135,7 @@ header{min-height:clamp(150px,18vw,240px)!important}
     </div>
     <div id="surftide" hidden>
       <div class="ctl tidec" role="group" aria-label="Marées acceptées, hors Méditerranée (plusieurs choix possibles)"><span class="tl0" title="Hors Méditerranée">Marée</span>
-        <div class="seg3"><label><input type="checkbox" name="stide" value="high"><span>Haute</span></label><label><input type="checkbox" name="stide" value="mid"><span>Mi</span></label><label><input type="checkbox" name="stide" value="low"><span>Basse</span></label></div>
+        <div class="seg3"><label title="Décochée : seule la pleine mer ± 1 h 30 est écartée"><input type="checkbox" name="stide" value="high"><span>Haute</span></label><label><input type="checkbox" name="stide" value="mid"><span>Mi</span></label><label><input type="checkbox" name="stide" value="low"><span>Basse</span></label></div>
       </div>
     </div>
     <div id="windsea">
@@ -3083,6 +3116,9 @@ function findSurfSlots(data, s, sea, spot){
   const sun = {}; d.time.forEach((day, i) => { if (rises[i] && sets[i]) sun[day] = [rises[i], sets[i]]; });
   const M = sea.h, pickM = (a, b, i) => (M[a] && M[a][i] != null) ? M[a][i] : (M[b] ? M[b][i] : null);
   const offsOK = offsSet(s.offs), stideOK = tideSet(s.stide, ["high", "mid", "low"]);
+  // Marée haute décochée : on n'écarte que la pleine mer ± 1 h 30 (le reste de la marée haute est accepté)
+  const pmX = M.sea_level_height_msl ? tideExtrema(M.sea_level_height_msl).filter(e => e.hi).map(e => e.x) : [];
+  const nearPM = j => pmX.some(x => Math.abs(x - j) <= 1.5);
   let cur = null;
   const close = () => { if (cur && cur.hours.length >= s.dmin) out.push(cur); cur = null; };
   h.time.forEach((t, i) => {
@@ -3099,7 +3135,7 @@ function findSurfSlots(data, s, sea, spot){
     const daylight = rise && t >= rise.slice(0, 13) + ":00" && t <= addMin(set, -30);
     const good = daylight && sh != null && sh >= s.hmin && (s.hmax >= 2.5 || sh <= s.hmax) && sp != null && sp >= s.pmin && (s.pmax >= 20 || sp <= s.pmax) && bft != null && bft <= s.bft
       && (side == null || offsOK.has(side) || (side === "on" && bft <= 1))   // onshore très faible (≤ 1 Bft) : peu d'effet sur les vagues
-      && (tide == null || stideOK.has(tide));
+      && (tide == null || stideOK.has(tide) || (tide === "high" && !stideOK.has("high") && (stideOK.has("mid") || stideOK.has("low")) && j != null && !nearPM(j)));
     const hr = {t, w, g, dir, sh, sp, sd, side, bft, tide,
       tp: pick(h, "temperature_2m", i), wc: pick(h, "weather_code", i), at: pick(h, "apparent_temperature", i), cp: pick(h, "cape", i)};
     if (good && cur && cur.day === day && cur.next === i) { cur.hours.push(hr); cur.next = i + 1; }
@@ -3259,11 +3295,7 @@ const HEAD_LBL = ["moins de 50 cm", "50 cm à 1 m", "1 m à 1,20 m", "1,20 à 1,
 // Tête ronde avec l'échelle de taille écrite en arc au-dessus
 const headBadge = c => {
   const k = wzOf(c), f = HEADS[k]; if (!f) return "";
-  const id = "ha" + Math.random().toString(36).slice(2, 8);
-  return `<svg class="s2head" viewBox="0 0 100 100" role="img" aria-label="Vagues ${HEAD_LBL[k]}"><defs><path id="${id}" d="M13 58 A37 37 0 0 1 87 58"/><clipPath id="${id}c"><circle cx="50" cy="60" r="31"/></clipPath></defs>
-    <text class="s2arc"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${HEAD_LBL[k]}</textPath></text>
-    <image href="img/${f}.webp" x="19" y="29" width="62" height="62" clip-path="url(#${id}c)" preserveAspectRatio="xMidYMid slice"/>
-    <circle cx="50" cy="60" r="31" fill="none" stroke="#000" stroke-width="3"/></svg>`;
+  return `<img class="s2head" src="img/${f}.webp" alt="" width="128" height="128" title="Vagues ${HEAD_LBL[k]}">`;
 };
 const headImg = c => { const k = wzOf(c), f = HEADS[k]; return f ? `<img class="head" src="img/${f}.webp" alt="" width="128" height="128" loading="lazy" title="Vagues ${WZ_LBL[k]}">` : ""; };
 function surfSlotHTML(spot, c){
@@ -3272,11 +3304,13 @@ function surfSlotHTML(spot, c){
   const bft = c.bftlo === c.bfthi ? `${c.bfthi} Bft` : `${c.bftlo}–${c.bfthi} Bft`;
   const nds = c.wlo === c.whi ? c.wlo : c.wlo + "–" + c.whi;
   const hv = c.shlo === c.shhi || fmt1(c.shlo) === fmt1(c.shhi) ? fmt1(c.shhi) : `${fmt1(c.shlo)}–${fmt1(c.shhi)}`;
+  const cold = (c.tlo != null && c.tlo < 5) || (c.sea && c.sea.sst != null && c.sea.sst < 10);
+  const SNOW = `<svg class="s2snow" viewBox="0 0 24 24" aria-label="Froid" role="img"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5" fill="none" stroke="#B9F3FF" stroke-width="2" stroke-linecap="round"/></svg>`;
   const sst = c.sea && c.sea.sst != null ? `<span class="s2sst" title="Température de l'eau">${WAVE}${c.sea.sst}°</span>` : "";
   const sub = [turnChip(c), windChange(c)].filter(Boolean).join("");
   const note = "Houle estimée au spot" + (c.coef === 1 ? "" : " (×" + String(c.coef).replace(".", ",") + ")");
-  return `<div class="s2top">${headBadge(c)}<div class="s2t"><div class="time">${hhmm(c.start)} – ${hhmm(c.end)}</div><div class="s2meta">${c.len} h · <b class="cf">${CONF[c.conf]}</b> ${stormTag(c)}</div></div><div class="s2wx">${wxBadge(c)}${sst}</div></div>
-    <div class="s2hero"><div class="s2h"><span class="hv" title="${note}">${hv}<i> m</i></span><span class="s2sw">${swArrow(c.sd)}houle ${dirName(c.sd)} · ${c.sp} s</span></div>${sizeScale(c)}</div>
+  return `<div class="s2top">${headBadge(c)}<div class="s2t"><div class="time">${hhmm(c.start)} – ${hhmm(c.end)}</div><div class="s2meta">${c.len} h · <b class="cf">${CONF[c.conf]}</b> ${stormTag(c)}</div></div><div class="s2wx">${wxBadge(c)}${sst}${cold ? SNOW : ""}</div></div>
+    <div class="s2hero"><div class="s2h"><span class="hv" title="${note}">${hv}<i> m</i></span><span class="s2sw">${swArrow(c.sd)}houle ${dirName(c.sd)} · ${c.sp > 12 ? `<b class="s2long">${c.sp} s</b>` : c.sp + " s"}</span></div>${sizeScale(c)}</div>
     <div class="s2wind"><span class="s2wa">${arrow(c.dir)}</span><span>Vent ${dirName(c.dir)} <b>${bft}</b> <small>(${nds} nds)</small></span>${sideTag(c)}</div>
     ${sub ? `<div class="s2sub">${sub}</div>` : ""}
     ${timeline(c)}
