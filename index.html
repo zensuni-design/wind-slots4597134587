@@ -1014,6 +1014,10 @@ header{min-height:clamp(150px,18vw,240px)!important}
 
 .presets{grid-template-columns:auto minmax(0,1fr)!important}
 @media(max-width:480px){.presets .tl0{display:block!important}}
+
+/* Image affichée quand il n'y a aucun créneau */
+.vide{margin:0 0 14px;max-width:520px}
+.vide img{display:block;width:100%;height:auto;border:3px solid #000;border-radius:16px;box-shadow:5px 5px 0 var(--pink)}
 </style>
 </head>
 <body>
@@ -3257,7 +3261,7 @@ function render(all, fresh){
   const results = all.filter(r => r.error || (r.slots && r.slots.length));
   const none = all.filter(r => !r.error && r.slots && !r.slots.length).map(r => r.spot.name);
   const foot = none.length ? `<p class="none">Aucun créneau pour : ${none.map(esc).join(", ")}.</p>` : "";
-  if (!results.length) { $("results").innerHTML = `<p class="intro">Pas de créneau <span>pour l'instant.</span></p><p class="none">${MODE === "surf" ? "Aucun spot favori n'a de houle et de vent dans tes critères" : "Aucun spot favori n'a de vent dans ta fourchette"} sur la période. Élargis la fourchette ou ajoute des jours.</p>${diagHTML(read())}`; return; }
+  if (!results.length) { $("results").innerHTML = `<figure class="vide"><img src="img/vide.webp" alt="Pas de vagues : on reste à la maison" width="720" height="645"></figure><p class="intro">Pas de créneau <span>pour l'instant.</span></p><p class="none">${MODE === "surf" ? "Aucun spot favori n'a de houle et de vent dans tes critères" : "Aucun spot favori n'a de vent dans ta fourchette"} sur la période. Élargis la fourchette ou ajoute des jours.</p>${diagHTML(read())}`; return; }
   $("results").innerHTML = overview(results) + wzLegend() + foot + results.map(({spot, slots, error}) => {
     let body;
     if (error) body = `<p class="empty err">Prévisions indisponibles (${esc(error)}).</p>`;
