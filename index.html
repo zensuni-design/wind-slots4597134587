@@ -1068,6 +1068,29 @@ header{min-height:clamp(150px,18vw,240px)!important}
 .s2long{color:#FF4D4D;font-weight:900}
 .s2snow{width:18px;height:18px;margin-top:2px}
 @media(max-width:600px){.s2head{width:70px;height:70px}.slot.s2 .hv{font-size:52px!important}}
+
+/* Vue carte : plein écran, sans fond, seulement la carte */
+#mapdlg.map-dlg{width:100vw!important;max-width:100vw!important;max-height:100vh;margin:0;padding:8px!important;background:transparent!important;border:0!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;gap:8px;inset:0;height:100vh;justify-content:center}
+#mapdlg.map-dlg[open]{display:flex}
+#mapdlg::backdrop{background:rgba(8,5,20,.9)}
+#mapdlg .bigmap{margin:0;border-radius:12px}
+.mapx{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:5;width:44px;height:44px;min-height:0;padding:0;margin:0;border-radius:50%;font:900 20px Nunito,sans-serif;color:#000;background:var(--yel);border:3px solid #000;box-shadow:3px 3px 0 var(--pink)}
+.mtag{position:absolute;left:8px;bottom:8px;z-index:500;max-width:calc(100% - 16px);padding:4px 9px;font:800 12.5px Nunito,sans-serif;color:#fff;background:rgba(0,0,0,.6);border-radius:8px}
+.mapsteps{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+.mapsteps span{font:800 13px Nunito,sans-serif;color:#fff;opacity:.85}
+.mapsteps button{width:auto;min-height:0;margin:0;padding:6px 12px;font:800 14px Nunito,sans-serif;color:#fff;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.5);border-radius:999px;box-shadow:none}
+.mapsteps button.on{color:#000;background:var(--yel);border-color:#000}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Bouton « Vue carte » dans le créneau */
+.s2act .mapb{display:inline-flex;align-items:center;gap:7px;width:auto;min-height:0;margin:0;padding:8px 16px;font:900 15px Nunito,sans-serif;color:#000;background:var(--yel);border:2.5px solid #000;border-radius:999px;box-shadow:3px 3px 0 #000;cursor:pointer}
+.s2act .mapb svg{width:18px;height:18px}
+.slot.s2{cursor:default}
+
+.spotf{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+#regf{flex:1;min-width:0;padding:8px 10px;font:800 14px Nunito,sans-serif;color:#fff;background:#07040f;border:2px solid #000;border-radius:8px}
+#regf option{background:#1a1033}
+.regclr{width:auto;min-height:0;margin:0;padding:8px 12px;font:800 13px Nunito,sans-serif;color:#000;background:var(--yel);border:2px solid #000;border-radius:999px;box-shadow:none}
+.regclr[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1087,7 +1110,6 @@ header{min-height:clamp(150px,18vw,240px)!important}
     <div class="favrow">
       <div class="favs" id="favs"></div>
       <div class="psum" id="psum"></div>
-      <button type="button" class="ghost" id="nearbtn" aria-label="Spots près de chez moi" title="Spots près de chez moi">📍</button>
       <button type="button" class="ghost" id="addspot" aria-label="Ajouter des spots">+ Spot</button>
       <button type="button" class="tog" id="tog" aria-expanded="true" aria-controls="pbody" title="Réduire les critères">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1161,11 +1183,10 @@ header{min-height:clamp(150px,18vw,240px)!important}
   Fonds de carte : photos aériennes et Plan IGN © <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a> (Géoplateforme, Licence Ouverte Etalab 2.0) ; lieux © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (recherche de communes via Open-Meteo / GeoNames).</p>
 </footer>
 <dialog id="mapdlg" aria-labelledby="mapt">
-  <div class="dhead"><h3 id="mapt"></h3><button type="button" class="ghost close" id="mapclose" aria-label="Fermer">✕</button></div>
-  <p class="mapsub" id="mapsub"></p>
+  <h3 id="mapt" class="sr">Carte du créneau</h3><button type="button" class="mapx" id="mapclose" aria-label="Fermer">✕</button>
   <div class="bigmap" id="bigmap"></div>
-  <p class="maphint">Zoome avec deux doigts (ou la molette) ; une fois zoomé, fais glisser pour te déplacer dans le cadre.</p>
-  <p class="mapinfo" id="mapinfo"></p>
+  <div class="mapsteps" id="mapsteps" hidden></div>
+  <p class="mapsub" id="mapsub" hidden></p><p class="mapinfo" id="mapinfo" hidden></p>
 </dialog>
 <dialog id="facedlg" aria-labelledby="facet">
   <div class="dhead"><h3 id="facet">Orientation de la plage</h3><button type="button" class="ghost close" id="faceclose" aria-label="Fermer">✕</button></div>
@@ -1221,17 +1242,7 @@ header{min-height:clamp(150px,18vw,240px)!important}
 <dialog id="spotdlg" aria-labelledby="dlgt">
   <div class="dhead"><h3 id="dlgt">Spots</h3><button type="button" class="ghost close" id="closedlg" aria-label="Fermer">✕</button></div>
   <p class="hint">Touche l'étoile pour mettre un spot en favori : seuls tes favoris sont vérifiés.</p>
-  <div class="near" id="near">
-    <div class="nearh">📍 Spots près de chez moi</div>
-    <div class="nearrow">
-      <button type="button" id="nearloc">Me localiser</button>
-      <span class="nearor">ou</span>
-      <form id="nearform" class="nearaddr"><input id="nearaddr" type="search" placeholder="Adresse ou ville" autocomplete="street-address"><button type="submit" aria-label="Chercher autour de cette adresse">OK</button></form>
-    </div>
-    <div class="nearrow"><label for="nearkm">Rayon</label>
-      <select id="nearkm"><option value="25">25 km</option><option value="50">50 km</option><option value="100" selected>100 km</option><option value="150">150 km</option><option value="250">250 km</option></select>
-      <span id="nearwhere" class="nearwhere"></span></div>
-  </div>
+  <div class="spotf"><select id="regf" aria-label="Filtrer par région"><option value="">Toutes les régions</option></select><button type="button" id="regclr" class="regclr" hidden>✕ Tout voir</button></div>
   <input id="q" type="search" placeholder="Rechercher un spot, une région, une commune…" autocomplete="off">
   <div id="spotlist"></div>
 </dialog>
@@ -1850,7 +1861,7 @@ function init(){
     labels(true); save(read());
   });
   setMode(MODE, false);
-  initFace(); initCoef(); initCoefInfo(); initDanger(); initSfx(); initDiag(); initNear(); initPresets(); initStudy(); initLogoSlots();
+  initFace(); initCoef(); initCoefInfo(); initDanger(); initSfx(); initDiag(); initRegions(); initPresets(); initStudy(); initLogoSlots();
   if (DON_URL) { $("donb").href = DON_URL; $("donb").hidden = false; }
   $("go").addEventListener("click", async () => {
     // Sur téléphone : comme une ancre, on descend jusqu'aux créneaux (les critères restent au-dessus)
@@ -1887,14 +1898,8 @@ function init(){
   // Toucher ou cliquer un créneau : il s'allume et sa carte s'ouvre en grand avec le vent animé
   R.addEventListener("click", e => {
     const sh = e.target.closest(".share"); if (sh) { shareSlot(sh); return; }
-    if (e.target.closest("a, button")) return;
-    const s = e.target.closest(".slot"); if (!s) return;
-    SFX.play("coin"); setActive(s); openMap(s.id);
-  });
-  R.addEventListener("keydown", e => {
-    if (e.target.closest("a, button")) return;
-    const s = e.target.closest(".slot");
-    if (s && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setActive(s); openMap(s.id); }
+    const mb = e.target.closest(".mapb");
+    if (mb) { const s = mb.closest(".slot"); SFX.play("coin"); setActive(s); openMap(s.id); }
   });
   $("mapclose").addEventListener("click", closeMap);
   $("mapdlg").addEventListener("click", e => { if (e.target === $("mapdlg")) closeMap(); });
@@ -2264,7 +2269,15 @@ function initPresets(){
   for (const k of ["hmin", "hmax", "pmin", "pmax", "dmin", "days", "bft"]) $(k).addEventListener("input", () => renderPresets());
   document.querySelectorAll("input[name=offs]").forEach(cb => cb.addEventListener("change", () => renderPresets()));
 }
-function initNear(){
+// Filtre des spots par région (liste déroulante) ; « Tout voir » annule le filtre
+function initRegions(){
+  const regs = [...new Set(allSpots().map(s => s.region))];
+  $("regf").innerHTML = `<option value="">Toutes les régions</option>` + regs.map(r => `<option>${esc(r)}</option>`).join("");
+  const upd = () => { $("regclr").hidden = !$("regf").value; renderList(); };
+  $("regf").addEventListener("change", upd);
+  $("regclr").addEventListener("click", () => { $("regf").value = ""; upd(); });
+}
+function initNear_unused(){
   const n = load().near; if (n && n.lat != null) { nearC = {lat: n.lat, lon: n.lon, label: n.label}; if (n.km) $("nearkm").value = n.km; }
   $("nearbtn").addEventListener("click", () => { $("spotdlg").showModal(); $("q").value = ""; geoHits = []; renderList(); if (!nearC) $("nearloc").focus(); });
   $("nearkm").addEventListener("change", () => { if (nearC) { save({near: {...nearC, km: +$("nearkm").value}}); renderList(); } });
@@ -2296,9 +2309,8 @@ function initNear(){
 }
 function renderList(){
   if (!$("spotdlg").open) return;
-  if (nearC && !$("q").value.trim()) { $("spotlist").innerHTML = nearList() + `<button type="button" class="geo nearclr" id="nearclr">Voir tous les spots</button>`; return; }
-  const q = norm($("q").value.trim());
-  const list = allSpots().filter(s => !q || norm(s.name + " " + s.region).includes(q));
+  const q = norm($("q").value.trim()), rf = $("regf").value;
+  const list = allSpots().filter(s => (!rf || s.region === rf) && (!q || norm(s.name + " " + s.region).includes(q)));
   const groups = {};
   for (const s of list) (groups[s.region] = groups[s.region] || []).push(s);
   let html = Object.keys(groups).map(r => `<div class="grp">${esc(r)}</div>` + groups[r].map(row).join("")).join("");
@@ -2909,36 +2921,55 @@ function loadLeaflet(){
   });
   return leafletP;
 }
+// Étapes du créneau : on coupe quand le vent ou la houle tourne d'au moins 25° par rapport au début de l'étape
+function mapPhases(c){
+  const n = (c.ht || []).length; if (!n) return [{i0: 0, i1: 0, dir: c.dir, w: c.wavg, sd: c.sd, sp: c.sp, t0: c.start, t1: c.end}];
+  const dd = (a, b) => a == null || b == null ? 0 : Math.abs(((b - a + 540) % 360) - 180);
+  const circ = a => { let x = 0, y = 0; a.forEach(v => { if (v != null) { x += Math.sin(v * Math.PI / 180); y += Math.cos(v * Math.PI / 180); } }); return (Math.atan2(x, y) * 180 / Math.PI + 360) % 360; };
+  const hd = c.hdirs || [], hs = c.hsd || [], out = []; let s0 = 0;
+  for (let i = 1; i <= n; i++) {
+    if (i === n || dd(hd[s0], hd[i]) >= 25 || dd(hs[s0], hs[i]) >= 25) {
+      const w = c.hw.slice(s0, i), sp = (c.hsp || []).slice(s0, i).filter(v => v != null);
+      out.push({i0: s0, i1: i, dir: circ(hd.slice(s0, i)), w: w.reduce((p, q) => p + q, 0) / w.length,
+        sd: hs.length ? circ(hs.slice(s0, i)) : c.sd, sp: sp.length ? sp.reduce((p, q) => p + q, 0) / sp.length : c.sp,
+        t0: c.ht[s0], t1: addMin(c.ht[i - 1], 60)});
+      s0 = i;
+    }
+  }
+  return out;
+}
 function openMap(id){
   const reg = SLOTREG[id]; if (!reg) return;
   const {spot, c} = reg, d = $("mapdlg");
-  d.className = "map-dlg" + wzClass(c);   // même couleur que le créneau (taille des vagues)
+  d.className = "map-dlg";
   $("mapt").textContent = spot.name;
-  const dl = dayLabel(c.day);
-  $("mapsub").textContent = `${dl.charAt(0).toUpperCase() + dl.slice(1)} · ${hhmm(c.start)} – ${hhmm(c.end)}`;
-  const to = dirName((c.dir + 180) % 360);
-  if (MODE === "surf") $("mapinfo").innerHTML = `<span class="mleg"><i class="lw"></i>vent <i class="ls"></i>houle (de ${dirName(c.sd)})</span>Houle <b>${fmt1(c.shlo) === fmt1(c.shhi) ? fmt1(c.shhi) : fmt1(c.shlo) + "–" + fmt1(c.shhi)} m</b> · ${c.sp} s · vent <b>${c.bfthi} Bft</b> de ${dirName(c.dir)} ${sideTag(c)}`
-    + ` · <a href="https://www.openstreetmap.org/?mlat=${spot.lat}&mlon=${spot.lon}#map=13/${spot.lat}/${spot.lon}" target="_blank" rel="noopener">ouvrir la carte</a>`;
-  else $("mapinfo").innerHTML = `<b>${c.wlo}–${c.whi} nds</b> (moy. ${c.wavg}${c.gmax != null ? `, rafales ${c.gmax}` : ""}) · vent de <b>${dirName(c.dir)}</b>, il souffle vers ${to}`
-    + ` · <a href="https://www.openstreetmap.org/?mlat=${spot.lat}&mlon=${spot.lon}#map=13/${spot.lat}/${spot.lon}" target="_blank" rel="noopener">ouvrir la carte</a>`;
   const box = $("bigmap");
   d.showModal();
-  // taille du carré = largeur disponible dans la fenêtre (mesurée une fois ouverte)
-  const S = Math.round(Math.min(440, box.parentElement.clientWidth - 40, innerHeight * 0.55));
+  // carré aussi grand que possible : toute la largeur de l'écran (ou la hauteur dispo)
+  const ph = mapPhases(c), steps = $("mapsteps");
+  const S = Math.round(Math.min(innerWidth - 16, innerHeight - (ph.length > 1 ? 120 : 70), 900));
   box.style.width = box.style.height = S + "px";
-  box.innerHTML = `<div id="lmap"></div><canvas id="windcv"></canvas>`;
+  box.innerHTML = `<div id="lmap"></div><canvas id="windcv"></canvas><span class="mtag" id="mtag"></span>`;
+  const show = k => {
+    const p = ph[k];
+    animateWind($("windcv"), S, p.dir, p.w, MODE === "surf" ? p.sd : null, p.sp);
+    $("mtag").innerHTML = `<b>${hhmm(p.t0)}–${hhmm(p.t1)}</b> · vent ${dirName(p.dir)} ${toBft(p.w)} Bft · houle ${dirName(p.sd)}`;
+    steps.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === k));
+  };
+  steps.hidden = ph.length < 2;
+  steps.innerHTML = ph.length < 2 ? "" : `<span>Le vent ou la houle tournent :</span>` + ph.map((p, k) => `<button type="button" data-k="${k}">${hhmm(p.t0)}–${hhmm(p.t1)}</button>`).join("");
+  steps.onclick = e => { const b = e.target.closest("button[data-k]"); if (b) show(+b.dataset.k); };
   // Carte interactive (zoom à deux doigts / molette, déplacement au doigt) ; sinon carte fixe
   loadLeaflet().then(L => {
     if (!d.open) return;
     lmap = L.map("lmap", {zoomControl: true, attributionControl: true, zoomSnap: 0.5}).setView([spot.lat, spot.lon], 12);
     L.tileLayer(IGN_ORTHO, {maxZoom: 19, attribution: 'Photos aériennes © <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a>'}).addTo(lmap);
     L.circleMarker([spot.lat, spot.lon], {radius: 8, color: "#fff", weight: 2, fillColor: "#FF3D7F", fillOpacity: 1}).addTo(lmap);
-    // on peut zoomer, mais pas sortir du cadre visible à l'ouverture ni dézoomer au-delà
     lmap.setMaxBounds(lmap.getBounds()); lmap.options.maxBoundsViscosity = 1; lmap.setMinZoom(lmap.getZoom());
   }).catch(() => {
     $("lmap").innerHTML = tilesHTML(spot, 12, S) + `<span class="pin"></span><span class="osm">© IGN</span>`;
   });
-  animateWind($("windcv"), S, c.dir, c.wavg, MODE === "surf" ? c.sd : null, c.sp);
+  show(0);
 }
 // Mini-carte d'un créneau : photo IGN + flèches qui défilent (vent blanc ; houle cyan en pointillés en Surf)
 const MM = 64;
@@ -3156,7 +3187,7 @@ function findSurfSlots(data, s, sea, spot){
       shlo: Math.min(...shs), shhi: Math.max(...shs), shavg: avg(shs), sp: Math.round(avg(H_.map(x => x.sp))), sd: circ(H_.map(x => x.sd)),
       wlo: Math.round(Math.min(...ws)), whi: Math.round(Math.max(...ws)), wavg: Math.round(avg(ws)), gmax: gs.length ? Math.round(Math.max(...gs)) : null,
       bftlo: Math.min(...H_.map(x => x.bft)), bfthi: Math.max(...H_.map(x => x.bft)), dir: circ(H_.map(x => x.dir)), hdirs: H_.map(x => x.dir),
-      hw: ws, ht: H_.map(x => x.t), hside: H_.map(x => x.side),
+      hw: ws, ht: H_.map(x => x.t), hside: H_.map(x => x.side), hsd: H_.map(x => x.sd), hsp: H_.map(x => x.sp),
       side: best === worst ? best : best && worst ? best + "-" + worst : null, sideBest: best, sideWorst: worst,
       face: faceOf(spot), coef, src: "Météo-France + houle Open-Meteo",
       ...weather(H_), ...confidence(off, null)};
@@ -3314,7 +3345,7 @@ function surfSlotHTML(spot, c){
     <div class="s2wind"><span class="s2wa">${arrow(c.dir)}</span><span>Vent ${dirName(c.dir)} <b>${bft}</b> <small>(${nds} nds)</small></span>${sideTag(c)}</div>
     ${sub ? `<div class="s2sub">${sub}</div>` : ""}
     ${timeline(c)}
-    <div class="s2act">${shareBtn(spot, c)}${studyBtn(spot, c)}${calLinks(spot, c).replace("Ajouter au calendrier ", "Agenda ").replace("Apple / Outlook (ICS)", "Apple / Outlook")}</div>`;
+    <div class="s2act"><button type="button" class="mapb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5z M9 4v13.5 M15 6.5V20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Vue carte</button>${shareBtn(spot, c)}${calLinks(spot, c).replace("Ajouter au calendrier ", "Agenda ").replace("Apple / Outlook (ICS)", "Apple / Outlook")}</div>`;
 }
 
 function faceBtn(spot){
