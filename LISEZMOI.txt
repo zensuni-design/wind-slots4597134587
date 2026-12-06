@@ -34,7 +34,7 @@ Bon à savoir
 
 Mettre à jour l'appli plus tard
 - Remplace les fichiers dans le dépôt : la tâche se relance et remet le site en ligne.
-- Dans sw.js, change la ligne  const VERSION = "ws-v129";  (ws-v129…)
+- Dans sw.js, change la ligne  const VERSION = "ws-v130";  (ws-v130…)
   pour que les téléphones récupèrent la nouvelle version.
 - Ajouter ou modifier un spot dans index.html suffit : le script lit la liste directement dedans.
 
@@ -53,265 +53,268 @@ Vues satellites du spot
 - Marée et houle au moment de chaque image : Open-Meteo Marine (historique).
 - Spots près de chez moi : géocodage IGN (Géoplateforme), sans clé.
 
-ws-v129
+ws-v130
 - "Vues satellites du spot" : pour chaque spot, 4 vues (marée basse, mi-marée montante, marée haute,
   mi-marée descendante) selon la houle (0,5 / 1 / 1,5 / 2 m) et le coefficient (petit < 60, moyen 60-90, grand > 90).
   Chaque vue est la plus récente prise dans ces conditions ; avertissement au-delà d'un mois ; touche une vue pour zoomer.
 - Presets en liste déroulante (Longboard tranquille, Raisonnable, Ça commence à pousser, Assez gros, Ça charge).
 - Panneau des réglages : même police que le reste de l'appli.
 
-ws-v129
+ws-v130
 - Logo et texte d'accroche plus grands.
 - Boutons Son et Installer l'appli déplacés en bas de page, plus discrets.
 
-ws-v129
+ws-v130
 - Les presets règlent aussi le nombre de jours sur 5.
 
-ws-v129
+ws-v130
 - 233 spots de surf (base : liste YaduSurf), dont la Méditerranée (Occitanie, PACA, Corse) et la Loire-Atlantique.
 - Biscarrosse rangé dans les Landes.
 - Pré-calcul : pause de 1,5 s entre les requêtes pour rester sous la limite Open-Meteo.
 
-ws-v129
+ws-v130
 - Pondération de chaque spot selon son exposition (abris, baies, côte nord bretonne, Manche, Méditerranée), recalée sur YaduSurf pour 8 spots de référence (écart moyen < 10 %).
 - Effet de la direction de la houle par rapport à la plage, heure par heure.
 - Manche, mer du Nord et Méditerranée : hauteur totale des vagues (mer de vent) au lieu de la seule houle.
 
-ws-v129
+ws-v130
 - Calage YaduSurf retiré : pondération selon la seule exposition du spot (+ direction de la houle).
 
-ws-v129
+ws-v130
 - Nom : Surf Windows
 
-ws-v129
+ws-v130
 - Logo : rangée de créneaux colorés sous « Surf Windows ».
 
-ws-v129
+ws-v130
 - Logo : les créneaux colorés défilent vers la droite (2 pas par seconde).
 - Vue d'ensemble : chaque case a la couleur de taille de vagues de son créneau ; la fiabilité devient un trait en bas.
 - Cartes : flèches de houle en jaune.
 
-ws-v129
+ws-v130
 - Créneaux : petite tête ronde selon la taille des vagues (dossier img/ : t0 < 0,5 m, t2 0,9–1,2 m, t4 1,5–2 m, t5 > 2 m).
 
-ws-v129
+ws-v130
 - Tête pour 0,5–0,9 m (img/t1.webp).
 
-ws-v129
+ws-v130
 - Tête pour 1,2–1,5 m (img/t3.webp) : les 6 tailles ont leur tête.
 
-ws-v129
+ws-v130
 - Nouvelle tête pour 1,2–1,5 m (img/t3.webp).
 
-ws-v129
+ws-v130
 - Tailles de vagues : < 0,5 / 0,5–1 / 1–1,2 / 1,2–1,5 / 1,5–2 / > 2 m.
 - Têtes réattribuées (img/h0 à h5.webp, les anciens t0 à t5 ne servent plus) ; le clin d'œil retourné pour regarder à gauche.
 
-ws-v129
+ws-v130
 - Têtes : nouvelle tête pour < 0,5 m (casquette et cheveux complétés), nouvel ordre des 5 autres.
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (img/h0.webp).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (img/h0.webp).
 
-ws-v129
+ws-v130
 - Tête > 2 m retournée (regarde à gauche).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour > 2 m (img/h5.webp).
 
-ws-v129
+ws-v130
 - Têtes : la fille aux cheveux bleus passe à < 0,5 m ; nouvelle tête pour > 2 m.
 
-ws-v129
+ws-v130
 - Retour aux têtes de la v67 (< 0,5 m : fille aux lunettes ; > 2 m : fille aux cheveux bleus).
 
-ws-v129
+ws-v130
 - Créneaux surf allégés : tête plus grande avec la taille écrite en arc, houle en grand avec son échelle, vent sur une ligne, plus de mini-carte, actions en petits boutons.
 - Nom : Surf Windows. Logo néon avec contours.
 
-ws-v129
+ws-v130
 - Logo : retour à l'effet néon d'origine.
 
-ws-v129
+ws-v130
 - Têtes retournées : elles regardent vers la droite (vers le contenu du créneau).
 
-ws-v129
+ws-v130
 - Rectangles sous le titre : fins, sans néon, fixes.
 - En-tête moins haut.
 
-ws-v129
+ws-v130
 - Réglages : « Prêt » retiré ; « Presets : » devant la liste ; 6 presets = les 6 tailles des têtes (période 6–20 s, 2 h, 4 jours, 4 Bft, offshore + travers).
 - Période jusqu'à 20 s (20 = sans limite).
 - Onshore décoché : les heures d'onshore à 1 Bft ou moins restent acceptées.
 
-ws-v129
+ws-v130
 - Aucun créneau : image dessinée (img/vide.webp) au-dessus du message.
 
-ws-v129
+ws-v130
 - Phrase d'accroche sans « Surf : ».
 
-ws-v129
+ws-v130
 - Têtes : nouvelle pour < 0,5 m (fond bleu ciel) ; la fille aux lunettes passe à 0,5–1 m.
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (chapeau rouge, sable en bas).
 
-ws-v129
+ws-v130
 - Tête < 0,5 m : il sourit.
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (selfie au casque).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (les deux qui rigolent).
 
-ws-v129
+ws-v130
 - Tête < 0,5 m recadrée : les mains sont visibles.
 
-ws-v129
+ws-v130
 - Tête < 0,5 m : tache bleue retirée des cheveux.
 
-ws-v129
+ws-v130
 - Aucun créneau : bruitage « croa croa » de grenouille (si les bruitages sont activés).
 
-ws-v129
+ws-v130
 - Fenêtre de la carte : même couleur que le créneau (taille des vagues).
 
-ws-v129
+ws-v130
 - Bouton « Installer l'appli » en jaune.
 - Bouton de don en haut à droite (masqué tant que DON_URL est vide).
 
-ws-v129
+ws-v130
 - Bouton « Soutenir sur Ko-fi » en haut à droite, masqué : renseigner le lien Ko-fi dans DON_URL (index.html) pour l'afficher.
 
-ws-v129
+ws-v130
 - Bouton Ko-fi : sans logo (texte seul), toujours masqué.
 
-ws-v129
+ws-v130
 - Taille des vagues : jauge de 0,2 m à 2,5 m ; 2,5 m = « 2,5 m et plus » (sans limite haute).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour 0,5–1 m (barbu qui regarde en l'air, en miroir).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (main sur la tête).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (mangeur de pizza, en miroir, peau plus claire).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (clin d'œil, pull vert).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (barbu de profil, lunettes rondes, en miroir).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (guitariste, fond ciel / mer / sable).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (blonde, pouce en bas, fond ciel / mer / sable).
 
-ws-v129
+ws-v130
 - Têtes : < 0,5 m = moustache et lunettes roses ; 0,5–1 m = fille aux cheveux bleus ; > 2 m = blonde au pouce baissé.
 
-ws-v129
+ws-v130
 - Tête < 0,5 m : peau bronzée, cheveux et moustache roux foncé.
 
-ws-v129
+ws-v130
 - Tête < 0,5 m : cheveux et moustache plus foncés, lunettes moins roses.
 
-ws-v129
+ws-v130
 - Tête < 0,5 m : fond bleu clair, lunettes vertes.
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (brosse à dents).
 
-ws-v129
+ws-v130
 - Tête < 0,5 m : retour au gars à moustache (bronzé, roux, lunettes vertes, fond bleu clair).
 
-ws-v129
+ws-v130
 - Tête < 0,5 m : gars à moustache refait depuis le dessin d'origine.
 
-ws-v129
+ws-v130
 - Tête < 0,5 m : peau bronzée, coupe mulet, retournée.
 
-ws-v129
+ws-v130
 - Tête < 0,5 m : mèche de droite du mulet retirée.
 
-ws-v129
+ws-v130
 - Téléphone : blocs sur toute la largeur, marges réduites, textes plus grands.
 
-ws-v129
+ws-v130
 - Téléphone : créneaux aussi en pleine largeur.
 
-ws-v129
+ws-v130
 - Créneaux : tête sans texte en arc, houle plus grande, période > 12 s en rouge gras, flocon si air < 5° ou eau < 10°.
 - Marée haute décochée : seule la pleine mer ± 1 h 30 est écartée.
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (yeux fermés, haut orange).
 
-ws-v129
+ws-v130
 - Zoom bloqué sur téléphone.
 - Nouvelle tête pour < 0,5 m (écureuil à lunettes).
 
-ws-v129
+ws-v130
 - Écureuil (< 0,5 m) plus détaillé.
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (barbu à la chemise patchwork, en miroir).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour 0,5–1 m (main en visière).
 
-ws-v129
+ws-v130
 - Tête 0,5–1 m : lunettes de soleil et barbe de 3 jours.
 
-ws-v129
+ws-v130
 - Nouvelle tête pour 0,5–1 m (barbu qui lève le doigt, en miroir).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour 0,5–1 m (rieur à lunettes, palmiers).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour 0,5–1 m (femme aux lèvres rouges).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour 0,5–1 m (barbu détendu, en miroir, fond plage).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour 0,5–1 m (les trois qui rigolent, en miroir).
 
-ws-v129
+ws-v130
 - Tête 0,5–1 m : retour au barbu détendu (fond plage).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour 0,5–1 m (moustachu aux lunettes violettes, en miroir).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour 0,5–1 m (moustachu hilare, chemise vache).
 
-ws-v129
+ws-v130
 - Nouvelle tête pour < 0,5 m (fumeur, fond bleu nuit).
 
-ws-v129
+ws-v130
 - Tête 0,5–1 m : fille aux cheveux bleus (clin d'œil).
 
-ws-v129
+ws-v130
 - Tête < 0,5 m : moustachu aux lunettes roses.
 
-ws-v129
+ws-v130
 - Tête < 0,5 m : lunettes orange, peau bronzée.
 
-ws-v129
+ws-v130
 - Créneaux : vues satellites retirées ; toucher le créneau n'ouvre plus la carte ; bouton « Vue carte ».
 - Vue carte : plein écran, seulement la carte ; étapes horaires si le vent ou la houle tournent (≥ 25°).
 
-ws-v129
+ws-v130
 - Spots : recherche par adresse (📍) retirée ; filtre par région (liste déroulante + « Tout voir »).
 
-ws-v129
+ws-v130
 - Vue carte : bug de fermeture sur PC corrigé ; légende Vent / Houle ; vent en or, houle en terracotta.
+
+ws-v130
+- Nouvelle tête pour 0,5–1 m (blond aux yeux fermés).
