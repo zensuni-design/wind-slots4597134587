@@ -1066,8 +1066,8 @@ header{min-height:clamp(150px,18vw,240px)!important}
       <div class="ctl swellc">
         <div class="lbl"><span>Houle</span><output id="o-swell"></output></div>
         <div class="dual" id="sdual"><span class="fill"></span>
-          <input type="range" id="hmin" min="0.3" max="4" step="0.1" aria-label="Houle minimale">
-          <input type="range" id="hmax" min="0.3" max="4" step="0.1" aria-label="Houle maximale">
+          <input type="range" id="hmin" min="0.2" max="2.5" step="0.1" aria-label="Houle minimale">
+          <input type="range" id="hmax" min="0.2" max="2.5" step="0.1" aria-label="Houle maximale">
         </div>
       </div>
       <div class="ctl swellc">
@@ -1632,7 +1632,7 @@ function labels(changed){
   set("o-dmin", "≥ " + s.dmin + " h");
   set("o-days", s.days + (s.days > 1 ? " jours" : " jour"));
   set("o-wave", s.wave >= NOWAVE ? "toutes" : "≤ " + String(s.wave).replace(".", ",") + " m");
-  set("o-swell", `${fmt1(s.hmin)}–${fmt1(s.hmax)} m`);
+  set("o-swell", s.hmax >= 2.5 ? `≥ ${fmt1(s.hmin)} m` : `${fmt1(s.hmin)}–${fmt1(s.hmax)} m`);
   set("o-pmin", s.pmax >= 20 ? `≥ ${s.pmin} s` : `${s.pmin}–${s.pmax} s`);
   set("o-bft", "≤ " + s.bft + " Bft");
   for (const k of ["gmax","dmin","days","wave","bft"]) $(k).style.setProperty("--p", pct($(k)) + "%");
@@ -1688,7 +1688,7 @@ function setMin(on){
   for (const el of $("pbody").querySelectorAll("input")) el.tabIndex = on ? -1 : 0;
   if (on) {
     const s = read();
-    if (MODE === "surf") $("psum").innerHTML = `<b>${fmt1(s.hmin)}–${fmt1(s.hmax)} m</b> · ${s.pmax >= 20 ? "≥ " + s.pmin : s.pmin + "–" + s.pmax} s · ≤ ${s.bft} Bft ${offsTxt(s.offs)} · ≥ ${s.dmin} h · ${s.days} j · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
+    if (MODE === "surf") $("psum").innerHTML = `<b>${s.hmax >= 2.5 ? "≥ " + fmt1(s.hmin) : fmt1(s.hmin) + "–" + fmt1(s.hmax)} m</b> · ${s.pmax >= 20 ? "≥ " + s.pmin : s.pmin + "–" + s.pmax} s · ≤ ${s.bft} Bft ${offsTxt(s.offs)} · ≥ ${s.dmin} h · ${s.days} j · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
     else $("psum").innerHTML = `<b>${s.wmin}–${s.wmax} nds</b> · raf. ≤ ${s.gmax} · ≥ ${s.dmin} h · ${s.days} j${s.wave < NOWAVE ? " · vagues ≤ " + String(s.wave).replace(".", ",") + " m" : ""}${s.tide !== "any" ? " · marée " + tideTxt(s.tide) : ""} · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
   }
   save({min: on});
@@ -1790,7 +1790,9 @@ function initSfx(){
 }
 function init(){
   const s = load();
-  if (s.pmax === 18) s.pmax = 20;   // ancienne échelle (18 = sans limite)
+  if (s.pmax === 18) s.pmax = 20;
+  if (s.hmax > 2.5) s.hmax = 2.5;   // la jauge s'arrête à 2,5 m = « 2,5 m et plus »
+  if (s.hmin > 2.5) s.hmin = 2.5;   // ancienne échelle (18 = sans limite)
   for (const k of ["wmin","wmax","gmax","dmin","days","wave","hmin","hmax","pmin","pmax","bft"]) $(k).value = s[k] ?? DEF[k];
   // sens du vent (Surf) : plusieurs cases, au moins une cochée
   { const S = offsSet(s.offs); for (const cb of document.querySelectorAll("input[name=offs]")) {
@@ -2194,12 +2196,12 @@ function initStudy(){
 // ---------- Presets : réglages tout prêts selon l'envie du jour ----------
 const PRESET_BASE = {pmin: 6, pmax: 20, dmin: 2, days: 4, bft: 4, offs: "off,side"};
 const PRESETS = [
-  {id: "s0", lbl: "Moins de 50 cm",  v: {hmin: .3, hmax: .5}},
+  {id: "s0", lbl: "Moins de 50 cm",  v: {hmin: .2, hmax: .5}},
   {id: "s1", lbl: "50 cm à 1 m",     v: {hmin: .5, hmax: 1}},
   {id: "s2", lbl: "1 m à 1,20 m",    v: {hmin: 1, hmax: 1.2}},
   {id: "s3", lbl: "1,20 à 1,50 m",   v: {hmin: 1.2, hmax: 1.5}},
   {id: "s4", lbl: "1,50 à 2 m",      v: {hmin: 1.5, hmax: 2}},
-  {id: "s5", lbl: "Plus de 2 m",     v: {hmin: 2, hmax: 4}}
+  {id: "s5", lbl: "Plus de 2 m",     v: {hmin: 2, hmax: 2.5}}
 ].map(p => ({...p, v: {...PRESET_BASE, ...p.v}}));
 const sameOffs = (a, b) => { const A = offsSet(a), B = offsSet(b); return A.size === B.size && [...A].every(x => B.has(x)); };
 const presetMatch = s => (PRESETS.find(p => Object.entries(p.v).every(([k, v]) => k === "offs" ? sameOffs(s.offs, v) : Math.abs(+s[k] - v) < .01)) || {}).id || "";
@@ -2948,8 +2950,8 @@ function diagnose(s){
   const C = MODE === "surf" ? [
     {id: "pmin", lbl: "Période min.", fmt: v => `≥ ${v} s`, steps: rng(s.pmin - 1, 5, -1)},
     {id: "pmax", lbl: "Période max.", fmt: v => v >= 20 ? "sans limite" : `≤ ${v} s`, steps: rng((s.pmax ?? 20) + 1, 20, 1)},
-    {id: "hmin", lbl: "Houle min.", fmt: v => `${fmt1(v)} m`, steps: rng(s.hmin - .1, .3, -.1)},
-    {id: "hmax", lbl: "Houle max.", fmt: v => `${fmt1(v)} m`, steps: rng(s.hmax + .1, 4, .1)},
+    {id: "hmin", lbl: "Houle min.", fmt: v => `${fmt1(v)} m`, steps: rng(s.hmin - .1, .2, -.1)},
+    {id: "hmax", lbl: "Houle max.", fmt: v => v >= 2.5 ? "sans limite" : `${fmt1(v)} m`, steps: rng(s.hmax + .1, 2.5, .1)},
     {id: "bft", lbl: "Vent", fmt: v => `≤ ${v} Bft`, steps: rng(s.bft + 1, 7, 1)},
     {id: "offs", multi: 1, lbl: "Sens du vent", fmt: v => offsTxt(v), steps: (() => { const S = offsSet(s.offs), st = [];
       for (const k of ["side", "off", "on"]) if (!S.has(k)) { S.add(k); st.push([...S].join(",")); } return st; })()},
@@ -3095,7 +3097,7 @@ function findSurfSlots(data, s, sea, spot){
     const side = windSide(dir, face), bft = w == null ? null : toBft(w);
     const tide = med || j == null ? null : tideState(M, j);
     const daylight = rise && t >= rise.slice(0, 13) + ":00" && t <= addMin(set, -30);
-    const good = daylight && sh != null && sh >= s.hmin && sh <= s.hmax && sp != null && sp >= s.pmin && (s.pmax >= 20 || sp <= s.pmax) && bft != null && bft <= s.bft
+    const good = daylight && sh != null && sh >= s.hmin && (s.hmax >= 2.5 || sh <= s.hmax) && sp != null && sp >= s.pmin && (s.pmax >= 20 || sp <= s.pmax) && bft != null && bft <= s.bft
       && (side == null || offsOK.has(side) || (side === "on" && bft <= 1))   // onshore très faible (≤ 1 Bft) : peu d'effet sur les vagues
       && (tide == null || stideOK.has(tide));
     const hr = {t, w, g, dir, sh, sp, sd, side, bft, tide,
