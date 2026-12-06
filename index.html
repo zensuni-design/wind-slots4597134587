@@ -1101,6 +1101,16 @@ header{min-height:clamp(150px,18vw,240px)!important}
 .mlegd i::after{content:"";position:absolute;right:-1px;top:-6px;border:4.5px solid transparent;border-left:7px solid currentColor}
 .mlegd i.lgw::after{color:#FFC72C}.mlegd i.lgs::after{color:#E2725B}
 .mlegd i::after{border-right:0}
+
+.s2wxi{width:34px;height:36px}
+.s2temps{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;font-weight:700;margin-top:-2px}
+.s2temps b{font-weight:900;color:#fff}
+.s2temps small{opacity:.8;font-weight:600}
+.s2alert{padding:7px 10px;font:900 14px Nunito,sans-serif;color:#fff;background:#C8102E;border:2px solid #000;border-radius:10px;box-shadow:2px 2px 0 #000}
+@media(max-width:600px){.s2temps{font-size:15px}.s2alert{font-size:15px}}
+
+.s2wxi{width:48px!important;height:50px!important}
+.s2temps b.ta{color:#FF8FC0}.s2temps b.tw{color:#FFE14D}
 </style>
 </head>
 <body>
@@ -2605,7 +2615,8 @@ function weather(hours){
   const capeMax = cps.length ? Math.max(...cps) : 0, stormCode = hours.some(x => [95, 96, 99].includes(x.wc));
   const storm = stormCode || capeMax >= 1000 ? 2 : capeMax >= 400 ? 1 : 0;
   return {tlo: tps.length ? Math.round(Math.min(...tps)) : null, thi: tps.length ? Math.round(Math.max(...tps)) : null, wx: worst >= 0 ? WX[worst] : null,
-    feel: ats.length ? Math.round(Math.min(...ats)) : null, storm, cape: Math.round(capeMax)};
+    feel: ats.length ? Math.round(Math.min(...ats)) : null, storm, cape: Math.round(capeMax),
+    heavy: hours.some(x => [65, 67, 82].includes(x.wc)), snowy: hours.some(x => [71, 73, 75, 77, 85, 86].includes(x.wc)), foggy: hours.some(x => [45, 48].includes(x.wc))};
 }
 const CLOUD = (x, y, s, fill = "#d7e3e6") => `<path transform="translate(${x} ${y}) scale(${s})" d="M7 18h11a4.5 4.5 0 0 0 .6-8.96A6 6 0 0 0 7.1 9.6 4.2 4.2 0 0 0 7 18z" fill="${fill}"/>`;
 const SUN = (x, y, r) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#ffc94a"/>${[0,45,90,135,180,225,270,315].map(a => `<line x1="0" y1="${-r - 2}" x2="0" y2="${-r - 4.5}" stroke="#ffc94a" stroke-width="1.8" stroke-linecap="round" transform="rotate(${a})"/>`).join("")}</g>`;
@@ -3347,10 +3358,16 @@ function surfSlotHTML(spot, c){
   const hv = c.shlo === c.shhi || fmt1(c.shlo) === fmt1(c.shhi) ? fmt1(c.shhi) : `${fmt1(c.shlo)}–${fmt1(c.shhi)}`;
   const cold = (c.tlo != null && c.tlo < 5) || (c.sea && c.sea.sst != null && c.sea.sst < 10);
   const SNOW = `<svg class="s2snow" viewBox="0 0 24 24" aria-label="Froid" role="img"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5" fill="none" stroke="#B9F3FF" stroke-width="2" stroke-linecap="round"/></svg>`;
-  const sst = c.sea && c.sea.sst != null ? `<span class="s2sst" title="Température de l'eau">${WAVE}${c.sea.sst}°</span>` : "";
+  const tA = c.tlo == null ? "" : (c.tlo === c.thi ? `${c.tlo}°` : `${c.tlo}–${c.thi}°`);
+  const sst = c.sea && c.sea.sst != null ? `<span class="s2t2">Température de l'eau : <b class="tw">${c.sea.sst}°</b></span>` : "";
+  const air = tA ? `<span class="s2t2">Température de l'air : <b class="ta">${tA}</b>${c.feel != null && c.feel < c.tlo - 1 ? ` <small>(ressenti ${c.feel}°)</small>` : ""}</span>` : "";
+  const al = [c.storm === 2 ? "risque d'orage" : c.storm ? "orage possible" : "", c.gmax != null && c.gmax >= 35 ? `rafales jusqu'à ${c.gmax} nds` : "",
+    c.heavy ? "fortes pluies" : "", c.snowy ? "neige" : "", c.foggy ? "brouillard" : ""].filter(Boolean);
+  const alert = al.length ? `<div class="s2alert" role="alert">⚠️ Alerte météo : ${al.join(", ")}</div>` : "";
   const sub = [turnChip(c), windChange(c)].filter(Boolean).join("");
   const note = "Houle estimée au spot" + (c.coef === 1 ? "" : " (×" + String(c.coef).replace(".", ",") + ")");
-  return `<div class="s2top">${headBadge(c)}<div class="s2t"><div class="time">${hhmm(c.start)} – ${hhmm(c.end)}</div><div class="s2meta">${c.len} h · <b class="cf">${CONF[c.conf]}</b> ${stormTag(c)}</div></div><div class="s2wx">${wxBadge(c)}${sst}${cold ? SNOW : ""}</div></div>
+  return `<div class="s2top">${headBadge(c)}<div class="s2t"><div class="time">${hhmm(c.start)} – ${hhmm(c.end)}</div><div class="s2meta">${c.len} h · <b class="cf">${CONF[c.conf]}</b></div></div><div class="s2wx">${c.wx ? `<svg class="s2wxi" viewBox="0 0 24 26" role="img" aria-label="${esc(c.wx.lbl)}"><title>${esc(c.wx.lbl)}</title>${ICONS[c.wx.k]}</svg>` : ""}${cold ? SNOW : ""}</div></div>
+    ${alert}${air || sst ? `<div class="s2temps">${air}${sst}</div>` : ""}
     <div class="s2hero"><div class="s2h"><span class="hv" title="${note}">${hv}<i> m</i></span><span class="s2sw">${swArrow(c.sd)}houle ${dirName(c.sd)} · ${c.sp > 12 ? `<b class="s2long">${c.sp} s</b>` : c.sp + " s"}</span></div>${sizeScale(c)}</div>
     <div class="s2wind"><span class="s2wa">${arrow(c.dir)}</span><span>Vent ${dirName(c.dir)} <b>${bft}</b> <small>(${nds} nds)</small></span>${sideTag(c)}</div>
     ${sub ? `<div class="s2sub">${sub}</div>` : ""}
