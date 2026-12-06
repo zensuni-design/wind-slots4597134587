@@ -1003,6 +1003,17 @@ dialog.study{width:min(980px,96vw)}
 @media(max-width:600px){.s2head{width:104px;height:104px}.slot.s2 .time{font-size:19px}.s2top{gap:8px}.s2wx .wx span{font-size:14px}}
 
 
+
+/* Rectangles sous le titre : fins, sans néon, fixes */
+.lslots{gap:.07em;margin-top:.1em}
+.lslots i{height:.055em!important;width:.4em!important;border-width:1px!important;outline:0!important;box-shadow:none!important}
+.lslots i.k1,.lslots i.k2,.lslots i.k3{box-shadow:none!important}
+/* En-tête moins haut : la voiture prend moins de place */
+header{min-height:clamp(150px,18vw,240px)!important}
+@media(max-width:600px){header{min-height:262px!important;background-size:auto 150px!important}}
+
+.presets{grid-template-columns:auto minmax(0,1fr)!important}
+@media(max-width:480px){.presets .tl0{display:block!important}}
 </style>
 </head>
 <body>
@@ -1017,7 +1028,7 @@ dialog.study{width:min(980px,96vw)}
 </header>
 <main>
   <aside class="card panel" aria-label="Réglages">
-    <div class="phead" aria-hidden="true"><span>◆ Réglages</span><i></i><span class="pblink">Prêt</span></div>
+    <div class="phead" aria-hidden="true"><span>◆ Réglages</span><i></i></div>
     <div class="favrow">
       <div class="favs" id="favs"></div>
       <div class="psum" id="psum"></div>
@@ -1029,7 +1040,7 @@ dialog.study{width:min(980px,96vw)}
     </div>
     <div class="pbody" id="pbody"><div>
     <div id="surfctl" hidden>
-      <div class="presets"><label class="tl0" for="preset">Envie</label><select id="preset" aria-label="Taille de vagues souhaitée"></select></div>
+      <div class="presets"><label class="tl0" for="preset">Presets :</label><select id="preset" aria-label="Taille de vagues souhaitée"></select></div>
       <div class="ctl swellc">
         <div class="lbl"><span>Houle</span><output id="o-swell"></output></div>
         <div class="dual" id="sdual"><span class="fill"></span>
@@ -1040,13 +1051,13 @@ dialog.study{width:min(980px,96vw)}
       <div class="ctl swellc">
         <div class="lbl"><span title="Période de la houle : courte = houle molle, longue = houle puissante">Période</span><output id="o-pmin"></output></div>
         <div class="dual" id="pdual"><span class="fill"></span>
-          <input type="range" id="pmin" min="5" max="18" step="1" aria-label="Période minimale">
-          <input type="range" id="pmax" min="5" max="18" step="1" aria-label="Période maximale">
+          <input type="range" id="pmin" min="5" max="20" step="1" aria-label="Période minimale">
+          <input type="range" id="pmax" min="5" max="20" step="1" aria-label="Période maximale">
         </div>
       </div>
       <div class="ctl gustc"><div class="lbl"><label for="bft" title="Force maximale du vent (échelle de Beaufort)">Vent</label><output id="o-bft"></output></div><input type="range" id="bft" min="1" max="7" step="1"></div>
       <div class="ctl tidec" role="group" aria-label="Directions de vent acceptées par rapport à la plage (plusieurs choix possibles)"><span class="tl0" title="Offshore = vent de terre, idéal pour le surf ; onshore = vent de mer, vagues hachées">Sens</span>
-        <div class="seg3 offs"><label><input type="checkbox" name="offs" value="off"><span>Offshore</span></label><label><input type="checkbox" name="offs" value="side"><span>Travers</span></label><label class="neg" title="Vent de mer : vagues hachées, peu surfables"><input type="checkbox" name="offs" value="on"><span>Onshore</span></label></div>
+        <div class="seg3 offs"><label><input type="checkbox" name="offs" value="off"><span>Offshore</span></label><label><input type="checkbox" name="offs" value="side"><span>Travers</span></label><label class="neg" title="Vent de mer : vagues hachées, peu surfables. Décoché, un onshore très faible (1 Bft ou moins) reste accepté."><input type="checkbox" name="offs" value="on"><span>Onshore</span></label></div>
       </div>
     </div>
     <div id="windctl">
@@ -1527,7 +1538,7 @@ const DEF_CUSTOM = [
   {id: "geo-nancy",     name: "Nancy",     region: "Mes lieux ajoutés", lat: 48.692, lon: 6.184}
 ];
 const DEF_FAVS = ["etang-de-leucate", "geo-perpignan", "la-torche", "geo-nancy"];
-const DEF = {wmin:12, wmax:25, gmax:30, dmin:2, days:4, wave:4.5, tide:"any", hmin:0.8, hmax:2.5, pmin:8, pmax:18, bft:4, offs:"off,side", stide:"any", mode:"surf"};
+const DEF = {wmin:12, wmax:25, gmax:30, dmin:2, days:4, wave:4.5, tide:"any", hmin:0.8, hmax:2.5, pmin:8, pmax:20, bft:4, offs:"off,side", stide:"any", mode:"surf"};
 const KEY = "creneaux-vent-v1";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1600,7 +1611,7 @@ function labels(changed){
   set("o-days", s.days + (s.days > 1 ? " jours" : " jour"));
   set("o-wave", s.wave >= NOWAVE ? "toutes" : "≤ " + String(s.wave).replace(".", ",") + " m");
   set("o-swell", `${fmt1(s.hmin)}–${fmt1(s.hmax)} m`);
-  set("o-pmin", s.pmax >= 18 ? `≥ ${s.pmin} s` : `${s.pmin}–${s.pmax} s`);
+  set("o-pmin", s.pmax >= 20 ? `≥ ${s.pmin} s` : `${s.pmin}–${s.pmax} s`);
   set("o-bft", "≤ " + s.bft + " Bft");
   for (const k of ["gmax","dmin","days","wave","bft"]) $(k).style.setProperty("--p", pct($(k)) + "%");
   // décalage pour aligner le remplissage sur le centre des poignées (20 px)
@@ -1655,7 +1666,7 @@ function setMin(on){
   for (const el of $("pbody").querySelectorAll("input")) el.tabIndex = on ? -1 : 0;
   if (on) {
     const s = read();
-    if (MODE === "surf") $("psum").innerHTML = `<b>${fmt1(s.hmin)}–${fmt1(s.hmax)} m</b> · ${s.pmax >= 18 ? "≥ " + s.pmin : s.pmin + "–" + s.pmax} s · ≤ ${s.bft} Bft ${offsTxt(s.offs)} · ≥ ${s.dmin} h · ${s.days} j · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
+    if (MODE === "surf") $("psum").innerHTML = `<b>${fmt1(s.hmin)}–${fmt1(s.hmax)} m</b> · ${s.pmax >= 20 ? "≥ " + s.pmin : s.pmin + "–" + s.pmax} s · ≤ ${s.bft} Bft ${offsTxt(s.offs)} · ≥ ${s.dmin} h · ${s.days} j · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
     else $("psum").innerHTML = `<b>${s.wmin}–${s.wmax} nds</b> · raf. ≤ ${s.gmax} · ≥ ${s.dmin} h · ${s.days} j${s.wave < NOWAVE ? " · vagues ≤ " + String(s.wave).replace(".", ",") + " m" : ""}${s.tide !== "any" ? " · marée " + tideTxt(s.tide) : ""} · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
   }
   save({min: on});
@@ -1742,6 +1753,7 @@ function initSfx(){
 }
 function init(){
   const s = load();
+  if (s.pmax === 18) s.pmax = 20;   // ancienne échelle (18 = sans limite)
   for (const k of ["wmin","wmax","gmax","dmin","days","wave","hmin","hmax","pmin","pmax","bft"]) $(k).value = s[k] ?? DEF[k];
   // sens du vent (Surf) : plusieurs cases, au moins une cochée
   { const S = offsSet(s.offs); for (const cb of document.querySelectorAll("input[name=offs]")) {
@@ -2142,14 +2154,17 @@ function initStudy(){
   $("svgrid").addEventListener("keydown", e => { const f = e.target.closest(".svc.ok"); if (f && studyCtx && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); svOpenBig(studyCtx, +f.dataset.n); } });
 }
 // ---------- Presets : réglages tout prêts selon l'envie du jour ----------
+const PRESET_BASE = {pmin: 6, pmax: 20, dmin: 2, days: 4, bft: 4, offs: "off,side"};
 const PRESETS = [
-  {id: "long",  lbl: "Longboard tranquille (moins de 50 cm)", v: {hmin: .3, hmax: .5, days: 5}},
-  {id: "raiso", lbl: "Raisonnable (50 à 100 cm)",             v: {hmin: .5, hmax: 1, days: 5}},
-  {id: "pous",  lbl: "Ça commence à pousser (1 à 1,5 m)",     v: {hmin: 1, hmax: 1.5, days: 5}},
-  {id: "gros",  lbl: "Assez gros (1,5 à 2 m)",                v: {hmin: 1.5, hmax: 2, days: 5}},
-  {id: "charge", lbl: "Ça charge (plus de 2 m)",              v: {hmin: 2, hmax: 4, days: 5}}
-];
-const presetMatch = s => (PRESETS.find(p => Object.entries(p.v).every(([k, v]) => Math.abs(+s[k] - v) < .01)) || {}).id || "";
+  {id: "s0", lbl: "Moins de 50 cm",  v: {hmin: .3, hmax: .5}},
+  {id: "s1", lbl: "50 cm à 1 m",     v: {hmin: .5, hmax: 1}},
+  {id: "s2", lbl: "1 m à 1,20 m",    v: {hmin: 1, hmax: 1.2}},
+  {id: "s3", lbl: "1,20 à 1,50 m",   v: {hmin: 1.2, hmax: 1.5}},
+  {id: "s4", lbl: "1,50 à 2 m",      v: {hmin: 1.5, hmax: 2}},
+  {id: "s5", lbl: "Plus de 2 m",     v: {hmin: 2, hmax: 4}}
+].map(p => ({...p, v: {...PRESET_BASE, ...p.v}}));
+const sameOffs = (a, b) => { const A = offsSet(a), B = offsSet(b); return A.size === B.size && [...A].every(x => B.has(x)); };
+const presetMatch = s => (PRESETS.find(p => Object.entries(p.v).every(([k, v]) => k === "offs" ? sameOffs(s.offs, v) : Math.abs(+s[k] - v) < .01)) || {}).id || "";
 function renderPresets(){
   const cur = presetMatch(read());
   $("preset").innerHTML = `<option value=""${cur ? "" : " selected"}>${cur ? "Choisir une taille de vagues…" : "Réglage personnalisé"}</option>`
@@ -2157,7 +2172,10 @@ function renderPresets(){
 }
 function applyPreset(id){
   const p = PRESETS.find(x => x.id === id); if (!p) return;
-  for (const [k, v] of Object.entries(p.v)) $(k).value = v;
+  for (const [k, v] of Object.entries(p.v)) {
+    if (k === "offs") { const S = offsSet(v); document.querySelectorAll("input[name=offs]").forEach(cb => cb.checked = S.has(cb.value)); }
+    else $(k).value = v;
+  }
   labels(true); save(read()); renderPresets(); $("go").click();
 }
 function initLogoSlots(){
@@ -2166,12 +2184,12 @@ function initLogoSlots(){
   const paint = () => cells.forEach((c, i) => c.className = "k" + pat[((i - off) % pat.length + pat.length) % pat.length]);
   paint();
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  setInterval(() => { if (!document.hidden) { off++; paint(); } }, 500);
 }
 function initPresets(){
   renderPresets();
   $("preset").addEventListener("change", e => { e.stopPropagation(); applyPreset($("preset").value); });
-  for (const k of ["hmin", "hmax", "days"]) $(k).addEventListener("input", () => renderPresets());
+  for (const k of ["hmin", "hmax", "pmin", "pmax", "dmin", "days", "bft"]) $(k).addEventListener("input", () => renderPresets());
+  document.querySelectorAll("input[name=offs]").forEach(cb => cb.addEventListener("change", () => renderPresets()));
 }
 function initNear(){
   const n = load().near; if (n && n.lat != null) { nearC = {lat: n.lat, lon: n.lon, label: n.label}; if (n.km) $("nearkm").value = n.km; }
@@ -2890,7 +2908,7 @@ function diagnose(s){
   const OFFS = {off: "Offshore", side: "+ travers", any: "Tous"}, TIDE = {any: "Toutes", high: "Haute", mid: "Mi", low: "Basse"};
   const C = MODE === "surf" ? [
     {id: "pmin", lbl: "Période min.", fmt: v => `≥ ${v} s`, steps: rng(s.pmin - 1, 5, -1)},
-    {id: "pmax", lbl: "Période max.", fmt: v => v >= 18 ? "sans limite" : `≤ ${v} s`, steps: rng((s.pmax ?? 18) + 1, 18, 1)},
+    {id: "pmax", lbl: "Période max.", fmt: v => v >= 20 ? "sans limite" : `≤ ${v} s`, steps: rng((s.pmax ?? 20) + 1, 20, 1)},
     {id: "hmin", lbl: "Houle min.", fmt: v => `${fmt1(v)} m`, steps: rng(s.hmin - .1, .3, -.1)},
     {id: "hmax", lbl: "Houle max.", fmt: v => `${fmt1(v)} m`, steps: rng(s.hmax + .1, 4, .1)},
     {id: "bft", lbl: "Vent", fmt: v => `≤ ${v} Bft`, steps: rng(s.bft + 1, 7, 1)},
@@ -3038,8 +3056,8 @@ function findSurfSlots(data, s, sea, spot){
     const side = windSide(dir, face), bft = w == null ? null : toBft(w);
     const tide = med || j == null ? null : tideState(M, j);
     const daylight = rise && t >= rise.slice(0, 13) + ":00" && t <= addMin(set, -30);
-    const good = daylight && sh != null && sh >= s.hmin && sh <= s.hmax && sp != null && sp >= s.pmin && (s.pmax >= 18 || sp <= s.pmax) && bft != null && bft <= s.bft
-      && (side == null || offsOK.has(side))
+    const good = daylight && sh != null && sh >= s.hmin && sh <= s.hmax && sp != null && sp >= s.pmin && (s.pmax >= 20 || sp <= s.pmax) && bft != null && bft <= s.bft
+      && (side == null || offsOK.has(side) || (side === "on" && bft <= 1))   // onshore très faible (≤ 1 Bft) : peu d'effet sur les vagues
       && (tide == null || stideOK.has(tide));
     const hr = {t, w, g, dir, sh, sp, sd, side, bft, tide,
       tp: pick(h, "temperature_2m", i), wc: pick(h, "weather_code", i), at: pick(h, "apparent_temperature", i), cp: pick(h, "cape", i)};
