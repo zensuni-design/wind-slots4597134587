@@ -1,6 +1,6 @@
 {
-  "name": "Surf Windows",
-  "short_name": "Surf Windows",
+  "name": "Surf Window",
+  "short_name": "Surf Window",
   "description": "Wing, windsurf, kite et surf : les créneaux de vent et de houle sur tes spots favoris.",
   "lang": "fr",
   "start_url": "./",
