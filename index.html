@@ -1030,6 +1030,10 @@ header{min-height:clamp(150px,18vw,240px)!important}
 .donb{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(4vw,14px);z-index:3;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;font:800 13px Nunito,sans-serif;color:#000;background:var(--yel);border:2.5px solid #000;border-radius:999px;box-shadow:3px 3px 0 var(--pink);text-decoration:none;pointer-events:auto}
 .donb svg{width:18px;height:18px}
 .donb:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--pink)}
+/* Ko-fi : discret, en haut à droite */
+.donb{padding:5px 11px!important;font-size:12px!important;color:#FFE14D!important;background:rgba(16,14,48,.55)!important;border:1.5px solid rgba(255,225,77,.55)!important;box-shadow:none!important;backdrop-filter:blur(2px)}
+.donb svg{width:13px!important;height:13px!important;color:#FF3D7F}
+.donb:hover{background:rgba(16,14,48,.8)!important;border-color:#FFE14D!important;transform:none}
 .donb[hidden]{display:none}
 .donb .ds{display:none}
 @media(max-width:600px){.donb{top:10px;right:10px;padding:5px 10px;font-size:12px}.donb .dl{display:none}.donb .ds{display:inline}}
@@ -1121,7 +1125,7 @@ header{min-height:clamp(150px,18vw,240px)!important}
 <header>
   <canvas id="hdrcv" aria-hidden="true"></canvas>
   <div class="hwrap">
-    <a class="donb" id="donb" href="#" target="_blank" rel="noopener" hidden aria-label="Soutenir Surf Window sur Ko-fi"><span class="dl">Soutenir sur Ko-fi</span><span class="ds">Ko-fi</span></a>
+    <a class="donb" id="donb" href="#" target="_blank" rel="noopener" hidden aria-label="Soutenir Surf Window sur Ko-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="dl">Soutenir</span><span class="ds">Soutenir</span></a>
     <h1 class="logo"><b class="lw" id="lw">Surf</b> <span id="lword">Window</span></h1>
     <div class="lslots" id="lslots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <p class="tagline" id="tagline"><span class="mg">Wing, windsurf, kite :</span> trouve les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.</p>
@@ -1157,7 +1161,7 @@ header{min-height:clamp(150px,18vw,240px)!important}
       </div>
       <div class="ctl gustc"><div class="lbl"><label for="bft" title="Force maximale du vent (échelle de Beaufort)">Vent</label><output id="o-bft"></output></div><input type="range" id="bft" min="1" max="7" step="1"></div>
       <div class="ctl tidec" role="group" aria-label="Directions de vent acceptées par rapport à la plage (plusieurs choix possibles)"><span class="tl0" title="Offshore = vent de terre, idéal pour le surf ; onshore = vent de mer, vagues hachées">Sens</span>
-        <div class="seg3 offs"><label><input type="checkbox" name="offs" value="off"><span>Offshore</span></label><label><input type="checkbox" name="offs" value="side"><span>Travers</span></label><label class="neg" title="Vent de mer : vagues hachées, peu surfables. Décoché, un onshore très faible (1 Bft ou moins) reste accepté."><input type="checkbox" name="offs" value="on"><span>Onshore</span></label></div>
+        <div class="seg3 offs"><label><input type="checkbox" name="offs" value="off"><span>Offshore</span></label><label><input type="checkbox" name="offs" value="side"><span>Sideshore</span></label><label class="neg" title="Vent de mer : vagues hachées, peu surfables. Décoché, un onshore très faible (1 Bft ou moins) reste accepté."><input type="checkbox" name="offs" value="on"><span>Onshore</span></label></div>
       </div>
     </div>
     <div id="windctl">
@@ -1252,7 +1256,7 @@ header{min-height:clamp(150px,18vw,240px)!important}
     <li><b>Les secours mettent plus de temps</b> à te rejoindre, et tu deviens vite difficile à repérer.</li>
   </ul>
   <p><b>Si tu sors quand même</b> : ne pars jamais seul, reste près du bord, préviens quelqu'un à terre, emporte de quoi être repéré (téléphone étanche, gilet visible) et renonce au moindre doute.</p>
-  <p class="hint">Le vent de travers (parallèle à la plage) est en général le plus sûr. L'orientation des plages est approximative : vérifie toujours sur place.</p>
+  <p class="hint">Le vent sideshore (parallèle à la plage) est en général le plus sûr. L'orientation des plages est approximative : vérifie toujours sur place.</p>
 </dialog>
 <dialog id="iosdlg" aria-labelledby="iost">
   <div class="dhead"><h3 id="iost">Installer sur iPhone</h3><button type="button" class="ghost close" id="iosclose" aria-label="Fermer">✕</button></div>
@@ -1789,7 +1793,7 @@ function setMode(m, user){
 }
 // ---------- Bruitages façon console 8 bits (Web Audio, aucun fichier) ----------
 // Lien de la page Ko-fi pour le bouton « Soutenir sur Ko-fi » (ex. "https://ko-fi.com/surfwindows"). Vide = bouton masqué.
-const DON_URL = "";
+const DON_URL = "https://ko-fi.com/surfwindow";
 const SFX = (() => {
   let ctx = null, on = load().sfx !== false;
   const ac = () => {
@@ -3039,7 +3043,7 @@ function diagnose(s){
       return n + sl.filter(c => new Date(c.end).getTime() >= limit).length;
     } catch(e) { return n; }
   }, 0);
-  const OFFS = {off: "Offshore", side: "+ travers", any: "Tous"}, TIDE = {any: "Toutes", high: "Haute", mid: "Mi", low: "Basse"};
+  const OFFS = {off: "Offshore", side: "+ sideshore", any: "Tous"}, TIDE = {any: "Toutes", high: "Haute", mid: "Mi", low: "Basse"};
   const C = MODE === "surf" ? [
     {id: "pmin", lbl: "Période min.", fmt: v => `≥ ${v} s`, steps: rng(s.pmin - 1, 5, -1)},
     {id: "pmax", lbl: "Période max.", fmt: v => v >= 20 ? "sans limite" : `≤ ${v} s`, steps: rng((s.pmax ?? 20) + 1, 20, 1)},
@@ -3159,7 +3163,7 @@ function windSide(dir, face){
   const d = angDiff(dir, face);
   return d >= 120 ? "off" : d > 60 ? "side" : "on";
 }
-const SIDE_LBL = {off: "Offshore", side: "Travers", on: "Onshore"};
+const SIDE_LBL = {off: "Offshore", side: "Sideshore", on: "Onshore"};
 const SIDE_RANK = {off: 0, side: 1, on: 2};
 function tideState(H, i){
   const lv = H.sea_level_height_msl; if (!lv || lv[i] == null) return null;
@@ -3511,8 +3515,25 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
   let mode = MODE, visible = true, last = 0, t0 = performance.now(), jumpAt = -9, view = {dx: 0, dy: 0, s: 1}, hit = null;
   window.setBannerMode = m => { mode = m; jumpAt = -9; };
   new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(cv);
-  function size(){ const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
+  let carX = null;   // position de la voiture sur ordinateur (coordonnées de la scène élargie)
+  function size(){ const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); placeCar(); }
+  // Sur ordinateur : la voiture se place au milieu de l'espace libre entre le titre (ou l'accroche) et le bord droit,
+  // et l'accroche est limitée pour ne jamais passer dessus.
+  function placeCar(){
+    const tg = $("tagline"), lg = document.querySelector("header .logo");
+    if (innerWidth <= 600) { carX = null; if (tg) tg.style.maxWidth = ""; return; }
+    const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1, cw = Math.round(r.width * d), ch = Math.round(r.height * d);
+    if (!ch || !tg || !lg) { carX = null; return; }
+    const s = ch / H, Wv = Math.max(W, Math.ceil(cw / s)), dx = (cw - Wv * s) * 0.5, carW = 92 * s / d;
+    const em = parseFloat(getComputedStyle(tg).fontSize) || 16, tl = tg.getBoundingClientRect().left;
+    tg.style.maxWidth = Math.max(240, Math.min(27 * em, r.right - tl - carW - 72)) + "px";
+    const span = n => { const rg = document.createRange(); rg.selectNodeContents(n); return rg.getBoundingClientRect().right; };
+    const textR = Math.max(span(lg), span(tg));
+    const mid = Math.max(textR + 24 + carW / 2, (textR + r.right) / 2);
+    carX = Math.max(0, Math.min(Wv - 96, Math.round(((mid - carW / 2 - r.left) * d - dx) / s)));
+  }
   addEventListener("resize", size);
+  if (document.fonts) document.fonts.ready.then(size);
   // saut : parabole de 0,75 s
   const jump = t => { const u = (t - jumpAt) / 0.75; return u >= 0 && u <= 1 ? Math.round(-4 * 16 * u * (1 - u)) : 0; };
   cv.addEventListener("click", e => {
@@ -3544,7 +3565,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
     if (mode === "surf") {
       const ro = Math.floor(t * 90) % W;                 // le chemin défile vite : la voiture avance
       o.restore(); tile(img.road, ro); o.save(); o.translate(ox, 0);
-      const cx = 170, cy = 44 + jy + (jy ? 0 : Math.round(Math.sin(t * 9) * 0.6));
+      const cx = (mob || carX == null) ? 170 : carX - ox, cy = 44 + jy + (jy ? 0 : Math.round(Math.sin(t * 9) * 0.6));
       // poussière derrière la roue arrière
       o.fillStyle = "rgba(190,140,160,.9)";
       for (let i = 0; i < 10; i++) o.fillRect(cx + 8 - Math.floor(Math.random() * 22), 44 + 46 + Math.floor(Math.random() * 6), 1, 1);
