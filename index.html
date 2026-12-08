@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="Wing, windsurf, kite et surf : les créneaux de vent et de houle sur tes spots favoris.">
+<meta name="description" content="Trouve les sessions où la houle, le vent et la marée sont réunis, sur tes spots de surf favoris.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Surf Window">
+<meta property="og:title" content="Surf Window : tes créneaux de surf">
+<meta property="og:description" content="Les sessions où la houle, le vent et la marée sont réunis, sur tes spots favoris. Gratuit, sans compte.">
+<meta property="og:image" content="https://surfwindow.fr/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#14123A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -67,6 +75,27 @@ aside.card{position:sticky;top:16px}
 #addspot{margin-bottom:14px;min-height:32px}
 dialog{width:min(560px,94vw);max-height:84vh;padding:18px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(170deg,#18282f,#0e171b);color:var(--ink);display:none;flex-direction:column;gap:10px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 dialog[open]{display:flex;animation:pop .2s ease-out}
+/* Partage : fenêtre d'aperçu, encadrés des liens partagés */
+#sharedlg{width:min(440px,94vw)}
+#sharedlg .shimg{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:#0d0b2a}
+#sharedlg .shwait{padding:40px 0;text-align:center;font-weight:800;opacity:.8}
+#sharedlg .shtxt{margin:0;font:700 13px/1.4 Nunito,sans-serif;white-space:pre-line;opacity:.9;max-height:7.5em;overflow:auto}
+#sharedlg .shbtns{display:flex;flex-wrap:wrap;gap:8px}
+#sharedlg .shbtns button{flex:1 1 auto;width:auto;min-height:44px;margin:0;padding:8px 14px;font:900 14px Nunito,sans-serif;border:2.5px solid #000;border-radius:999px;cursor:pointer}
+#sharedlg .shgo{color:#000;background:var(--yel)}
+#sharedlg .shdl,#sharedlg .shcp{color:#fff;background:transparent;border-color:rgba(255,255,255,.6)!important}
+.shbox{margin:0 0 14px;padding:12px 14px;border:2px dashed rgba(0,229,255,.6);border-radius:14px;background:rgba(0,0,0,.25)}
+.shbox b{display:block;font:900 12px Nunito,sans-serif;letter-spacing:2px;color:var(--cyan)}
+.shbox span{display:block;margin-top:4px;font:800 14px/1.35 Nunito,sans-serif;color:#fff}
+.shbox a{display:inline-block;margin-top:8px;font:800 14px Nunito,sans-serif;color:var(--yel)}
+.shacts{margin:16px 0 8px;display:flex;flex-direction:column;gap:10px}
+.shacts a{display:block;text-align:center;text-decoration:none;border:3px solid #000;border-radius:14px;padding:13px 10px}
+.shacts .shall{font:400 19px "Lilita One",sans-serif;color:#fff;background:var(--pink);box-shadow:4px 4px 0 var(--yel)}
+.shacts .shmine{font:900 16px Nunito,sans-serif;color:#000;background:var(--yel)}
+.shacts p{margin:4px 2px 0;font:700 13px/1.4 Nunito,sans-serif;color:var(--muted);text-align:center}
+body.shared-c aside.panel{display:none}
+.ovh .ovtop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ovh .ovshare{margin:0}
 dialog::backdrop{background:rgba(3,8,10,.65);backdrop-filter:blur(3px)}
 .dhead{display:flex;justify-content:space-between;align-items:center}
 .dhead h3{margin:0;font:400 28px "Lilita One",sans-serif}
@@ -1636,14 +1665,36 @@ const KEY = "creneaux-vent-v1";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+// ---------- Liens partagés ----------
+// ?r=… : une recherche (spots + réglages) ; ?c=… : un seul créneau.
+// Ces réglages ne servent que pour l'affichage : ceux de la personne qui ouvre le lien ne sont jamais modifiés.
+const b64e = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64d = t => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/")))));
+const SHARED = (() => {
+  try {
+    const q = new URLSearchParams(location.search), k = q.has("c") ? "c" : q.has("r") ? "r" : null;
+    if (!k) return null;
+    const p = b64d(q.get(k)); if (!p || typeof p !== "object" || !Array.isArray(p.f) || !p.f.length) return null;
+    const num = v => typeof v === "number" && isFinite(v), str = v => typeof v === "string" && /^[a-z,]{0,40}$/.test(v);
+    const s = {};
+    for (const [key, v] of Object.entries(p.s || {})) if (key in {wmin:1,wmax:1,gmax:1,dmin:1,days:1,wave:1,hmin:1,hmax:1,pmin:1,pmax:1,bft:1} ? num(v) : key in {tide:1,stide:1,offs:1} && str(v)) s[key] = v;
+    const f = p.f.filter(id => typeof id === "string" && id.length < 80).slice(0, 40);
+    const x = (Array.isArray(p.x) ? p.x : []).filter(c => c && typeof c.id === "string" && typeof c.name === "string" && num(c.lat) && num(c.lon))
+      .map(c => ({id: c.id.slice(0, 80), name: c.name.slice(0, 80), region: "Lieux partagés", lat: c.lat, lon: c.lon, ...(num(c.face) ? {face: c.face} : {})}));
+    const nums = o => Object.fromEntries(Object.entries(o && typeof o === "object" ? o : {}).filter(([kk, v]) => f.includes(kk) && num(v)));
+    return {kind: k, s, f, x, fc: nums(p.fc), co: nums(p.co), t: typeof p.t === "string" ? p.t.slice(0, 16) : "", e: typeof p.e === "string" ? p.e.slice(0, 16) : ""};
+  } catch(e){ return null; }
+})();
+
 // Tout est gardé dans le stockage local du navigateur : réglages, favoris, lieux ajoutés
 function load(){
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){}
   const s = {...DEF, favs: [...DEF_FAVS], custom: DEF_CUSTOM.map(x => ({...x})), ...saved};
   s.surf = {...SURF_DEF, favs: [...SURF_DEF.favs], ...(saved.surf || {})};
+  if (SHARED) { Object.assign(s, DEF, SHARED.s); s.surf = {...SURF_DEF, favs: [...SHARED.f], custom: SHARED.x.map(c => ({...c})), faces: {...SHARED.fc}, coefs: {...SHARED.co}}; }
   return s;
 }
-function save(part){ try { localStorage.setItem(KEY, JSON.stringify({...load(), ...part})); } catch(e){} }
+function save(part){ if (SHARED) return; try { localStorage.setItem(KEY, JSON.stringify({...load(), ...part})); } catch(e){} }
 let store = load();
 // Mode Wind ou Surf : chaque mode a sa liste de spots et ses favoris
 let MODE = "surf"; // appli Surf uniquement (la partie Wind deviendra une appli distincte)
@@ -1890,6 +1941,7 @@ function init(){
   setMode(MODE, false);
   initFace(); initCoef(); initCoefInfo(); initDanger(); initSfx(); initDiag(); initRegions(); initPresets(); initStudy(); initLogoSlots();
   if (DON_URL) { $("donb").href = DON_URL; $("donb").hidden = false; }
+  if (SHARED) { document.body.classList.add("shared-" + SHARED.kind); setTimeout(() => track("Lien partagé ouvert", {type: SHARED.kind === "c" ? "créneau" : "recherche"}), 1500); }
   $("go").addEventListener("click", async () => {
     // Sur téléphone : comme une ancre, on descend jusqu'aux créneaux (les critères restent au-dessus)
     const mobile = matchMedia("(max-width:820px)").matches;
@@ -1924,6 +1976,8 @@ function init(){
   };
   // Toucher ou cliquer un créneau : il s'allume et sa carte s'ouvre en grand avec le vent animé
   R.addEventListener("click", e => {
+    const ovs = e.target.closest(".ovshare"); if (ovs) { shareRecap(ovs); return; }
+    const sha = e.target.closest("[data-act=all]"); if (sha) { e.preventDefault(); if (SHARED) { SHARED.all = true; if (LAST) render(...LAST); scrollTo({top: 0}); } return; }
     const sh = e.target.closest(".share"); if (sh) { track("Partager", {spot: spotOf(sh)}); shareSlot(sh); return; }
     const ca = e.target.closest(".cal a"); if (ca) { track("Agenda", {spot: spotOf(ca), agenda: ca.textContent.trim()}); return; }
     const mb = e.target.closest(".mapb");
@@ -2678,21 +2732,136 @@ const CAL_ICO = `<svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><rect x=
 const SHARE_ICO = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18.5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4M8.3 13.2l7.4 4" stroke="currentColor" stroke-width="2"/></svg>`;
 function shareText(spot, c){
   const when = `${dayLabel(c.day)}, ${hhmm(c.start)}–${hhmm(c.end)}`;
-  if (MODE === "surf") {
-    const side = c.sideBest ? " " + SIDE_LBL[c.sideBest].toLowerCase() : "";
-    return `🌊 ${spot.name} · ${when} : houle ${fmt1(c.shlo)}–${fmt1(c.shhi)} m · ${c.sp} s, vent ${c.bfthi} Bft${side}. Trouvé avec Surf Window`;
+  if (MODE !== "surf") {
+    const w = c.wlo === c.whi ? `${c.wlo}` : `${c.wlo}–${c.whi}`;
+    return `🌬️ ${spot.name} · ${when} : ${w} nds de ${dirName(c.dir)}${c.gmax != null ? ` (rafales ${c.gmax})` : ""}.`;
   }
-  const w = c.wlo === c.whi ? `${c.wlo}` : `${c.wlo}–${c.whi}`;
-  return `🌬️ ${spot.name} · ${when} : ${w} nds de ${dirName(c.dir)}${c.gmax != null ? ` (rafales ${c.gmax})` : ""}. Trouvé avec Wind Window`;
+  const hv = fmt1(c.shlo) === fmt1(c.shhi) ? fmt1(c.shhi) : `${fmt1(c.shlo)} à ${fmt1(c.shhi)}`;
+  const force = c.bfthi <= 2 ? "léger" : c.bfthi <= 4 ? "modéré" : "soutenu";
+  const kind = {off: "de terre (offshore)", side: "parallèle à la plage (sideshore)", on: "de mer (onshore)"}[c.sideBest] || "";
+  const hr = t => +t.slice(11, 13) + +t.slice(14, 16) / 60, a = hr(c.start), b = hr(c.end) || 24;
+  const m = (c.sea && c.sea.tl || []).find(x => x.k !== "MI" && x.h >= a && x.h <= b);
+  const tide = m ? `, ${m.k === "PM" ? "pleine mer" : "basse mer"} vers ${Math.floor(m.h)}h` : "";
+  return `🌊 ${spot.name} · ${when}\nVagues d'environ ${hv} m (période ${c.sp} s), vent ${kind ? kind + " " : ""}${force}${tide}. Prévision : ${CONF[c.conf].toLowerCase()}.`;
 }
-const shareBtn = (spot, c) => `<button type="button" class="share" data-text="${esc(shareText(spot, c))}" aria-label="Partager ce créneau">${SHARE_ICO}<span>Partager</span></button>`;
+const shareBtn = (spot, c) => `<button type="button" class="share" aria-label="Partager ce créneau">${SHARE_ICO}<span>Partager</span></button>`;
+// Lien de partage : spots + réglages (et, pour un créneau, son horaire)
+function sharePayload(spots){
+  const B = bucket(), ids = spots.map(x => x.id);
+  const pick = o => Object.fromEntries(Object.entries(o || {}).filter(([k]) => ids.includes(k)));
+  // lien court : seuls les réglages différents des valeurs par défaut, et rien de vide
+  const st = Object.fromEntries(Object.entries(read()).filter(([k, v]) => DEF[k] !== v));
+  const p = {v: 1, s: st, f: ids, x: B.custom.filter(c => ids.includes(c.id)).map(({id, name, lat, lon, face}) => ({id, name, lat, lon, face})), fc: pick(B.faces), co: pick(B.coefs)};
+  for (const k of ["x", "fc", "co"]) if (!Object.keys(p[k]).length) delete p[k];
+  return p;
+}
+const shareLink = (kind, p) => location.origin + location.pathname + "?" + kind + "=" + b64e(p);
+const loadJs = (() => { const m = {}; return u => m[u] || (m[u] = new Promise((ok, ko) => { const el = document.createElement("script"); el.src = u; el.onload = ok; el.onerror = () => { delete m[u]; ko(new Error("script")); }; document.head.appendChild(el); })); })();
+const H2C = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
+// Image « carte postale » du créneau (1080 × 1350) : bandeau, logo, spot, jour, la fiche telle qu'à l'écran, l'adresse du site
+async function shareImage(el, spot, c){
+  await loadJs(H2C);
+  if (document.fonts) await Promise.all(["400 80px 'Lilita One'", "900 40px Nunito", "800 28px Nunito"].map(f => document.fonts.load(f).catch(() => {})));
+  const CW = 740, sc = Math.max(1.5, Math.min(4, CW / el.offsetWidth));
+  const card = await html2canvas(el, {backgroundColor: null, scale: sc, useCORS: true, logging: false, onclone: doc => {
+    const k = doc.getElementById(el.id); if (!k) return;
+    k.querySelectorAll(".s2act, .new").forEach(x => x.remove()); k.classList.remove("active", "flash", "blown"); k.style.transform = "none"; k.style.margin = "0";
+  }});
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  g.fillStyle = "#14123A"; g.fillRect(0, 0, W, H);
+  // bandeau animé : l'image du moment, cadrée sur la voiture
+  const hc = $("hdrcv"), bv = hc && hc.bv && hc.bv();
+  if (hc && hc.width && bv) {
+    const v = bv.view, BH = 470, sh = 110 * v.s; let sw = sh * W / BH, sx, sy = v.dy, sH = sh;
+    if (sw <= hc.width) { const carC = v.dx + ((bv.hit ? bv.hit[0] : 170) + 46) * v.s; sx = Math.max(0, Math.min(hc.width - sw, carC - sw * 0.76)); }
+    else { sw = hc.width; sx = 0; sH = sw * BH / W; sy = v.dy + sh - sH; }
+    g.imageSmoothingEnabled = false; g.drawImage(hc, sx, sy, sw, sH, 0, 0, W, BH); g.imageSmoothingEnabled = true;
+    const gr = g.createLinearGradient(0, BH - 120, 0, BH); gr.addColorStop(0, "rgba(20,18,58,0)"); gr.addColorStop(1, "#14123A");
+    g.fillStyle = gr; g.fillRect(0, BH - 120, W, 120);
+  }
+  const glow = (txt, x, y, font, col, glowCol, blur) => { g.font = font; g.fillStyle = col; g.shadowColor = glowCol; g.shadowBlur = blur; g.fillText(txt, x, y); g.fillText(txt, x, y); g.shadowBlur = 0; };
+  g.textBaseline = "alphabetic";
+  g.save(); g.translate(56, 128); g.transform(1, 0, -0.16, 1, 0, 0);
+  glow("Surf", 0, 0, "400 104px 'Lilita One', sans-serif", "#fff", "#FF3D7F", 26);
+  const sw2 = g.measureText("Surf").width;
+  glow("Window", sw2 + 22, 0, "400 58px 'Lilita One', sans-serif", "#FFF6C8", "#FFB800", 20);
+  g.restore();
+  // spot + jour
+  const ch = card.height * CW / card.width, maxH = H - 300 - 70 - 120, k = Math.min(1, maxH / ch), cw = CW * k, chh = ch * k, cx = (W - cw) / 2, cy = 300 + 70;
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
+  // spot + jour, sur une étiquette sombre pour rester lisibles devant le décor
+  g.font = "900 44px Nunito, sans-serif";
+  let name = spot.name; while (g.measureText(name).width > cw * 0.6 && name.length > 4) name = name.slice(0, -2) + "…";
+  const day = new Date(c.day + "T12:00").toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "short"});
+  const nw = g.measureText(name).width; g.font = "800 30px Nunito, sans-serif"; const dw = g.measureText(day).width;
+  g.fillStyle = "rgba(16,14,48,.82)"; rr(cx - 16, cy - 76, nw + 32, 62, 16); g.fill(); rr(cx + cw - dw - 32 + 16, cy - 70, dw + 32, 50, 14); g.fill();
+  g.font = "900 44px Nunito, sans-serif"; g.fillStyle = "#fff"; g.fillText(name, cx, cy - 30);
+  g.font = "800 30px Nunito, sans-serif"; g.fillStyle = "#FFE14D"; g.textAlign = "right"; g.fillText(day, cx + cw, cy - 34); g.textAlign = "left";
+  // la fiche, avec son ombre cyan
+  g.fillStyle = "#00E5FF"; rr(cx + 10, cy + 10, cw, chh, 24); g.fill();
+  g.save(); rr(cx, cy, cw, chh, 24); g.clip(); g.drawImage(card, cx, cy, cw, chh); g.restore();
+  g.lineWidth = 5; g.strokeStyle = "#000"; rr(cx, cy, cw, chh, 24); g.stroke();
+  // pied : invitation + adresse
+  const fy = H - 64;
+  g.font = "800 27px Nunito, sans-serif"; g.fillStyle = "#B9B4FF"; g.fillText("Trouve tes propres créneaux", 56, fy + 10);
+  g.font = "900 31px Nunito, sans-serif"; const url = "surfwindow.fr", uw = g.measureText(url).width, px = W - 56 - uw - 56;
+  g.fillStyle = "#FF3D7F"; rr(px + 6, fy - 34 + 6, uw + 56, 64, 32); g.fill();
+  g.fillStyle = "#FFE14D"; rr(px, fy - 34, uw + 56, 64, 32); g.fill(); g.lineWidth = 4; g.strokeStyle = "#000"; g.stroke();
+  g.fillStyle = "#000"; g.fillText(url, px + 28, fy + 10);
+  return await new Promise(ok => cv.toBlob(ok, "image/png"));
+}
+// Fenêtre de partage : aperçu de l'image, puis Envoyer (menu du téléphone), Télécharger, Copier le texte et le lien
+function shareDlg(){
+  let d = $("sharedlg"); if (d) return d;
+  document.body.insertAdjacentHTML("beforeend", `<dialog id="sharedlg" aria-labelledby="sht">
+    <div class="dhead"><h3 id="sht">Partager ce créneau</h3><button type="button" class="ghost close" aria-label="Fermer">✕</button></div>
+    <div class="shprev"></div><p class="shtxt"></p>
+    <div class="shbtns"><button type="button" class="shgo">Envoyer…</button><button type="button" class="shdl">Télécharger l'image</button><button type="button" class="shcp">Copier le texte et le lien</button></div>
+  </dialog>`);
+  d = $("sharedlg");
+  d.querySelector(".close").addEventListener("click", () => d.close());
+  d.addEventListener("click", e => { if (e.target === d) d.close(); });
+  return d;
+}
 async function shareSlot(b){
-  const text = b.dataset.text, url = location.origin + location.pathname;
+  const el = b.closest(".slot"), reg = el && SLOTREG[el.id]; if (!reg) return;
+  const {spot, c} = reg, text = shareText(spot, c), url = shareLink("c", {...sharePayload([spot]), t: c.start.slice(0, 16), e: c.end.slice(0, 16)});
+  const full = text + "\n👉 " + url, fname = `surf-window-${spot.id}-${c.day}.png`;
+  const d = shareDlg(), prev = d.querySelector(".shprev");
+  d.querySelector(".shtxt").textContent = full;
+  prev.innerHTML = `<p class="shwait">Préparation de l'image…</p>`;
+  const go = d.querySelector(".shgo"), dl = d.querySelector(".shdl"), cp = d.querySelector(".shcp");
+  go.hidden = !navigator.share; dl.hidden = true;
+  let file = null;
+  const flash = (btn, t) => { const o = btn.dataset.l || (btn.dataset.l = btn.textContent); btn.textContent = t; setTimeout(() => btn.textContent = o, 1800); };
+  go.onclick = async () => {
+    try {
+      if (file && navigator.canShare && navigator.canShare({files: [file]})) await navigator.share({files: [file], text: full, title: "Surf Window"});
+      else await navigator.share({title: "Surf Window", text, url});
+      track("Partage envoyé", {spot: spot.name, image: file ? "oui" : "non"});
+    } catch(e) {}
+  };
+  cp.onclick = async () => { try { await navigator.clipboard.writeText(full); flash(cp, "Copié !"); } catch(e) {} };
+  dl.onclick = () => { if (!file) return; const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = fname; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); track("Image téléchargée", {spot: spot.name}); };
+  d.showModal();
   try {
-    if (navigator.share) { await navigator.share({title: MODE === "surf" ? "Surf Window" : "Wind Window", text, url}); return; }
+    const blob = await shareImage(el, spot, c); if (!blob) throw new Error("image");
+    file = new File([blob], fname, {type: "image/png"});
+    prev.innerHTML = `<img class="shimg" alt="Image du créneau à partager" src="${URL.createObjectURL(blob)}">`;
+    dl.hidden = false;
+  } catch(e) { prev.innerHTML = ""; }
+}
+// Partage de la recherche entière (vue « Sessions possibles ») : même spots, mêmes réglages
+async function shareRecap(b){
+  const spots = favSpots(), url = shareLink("r", sharePayload(spots));
+  const text = `🌊 Sessions de surf possibles : ${spots.map(x => x.name).join(", ")}. Trouvées avec Surf Window`;
+  track("Partager récap");
+  try {
+    if (navigator.share) { await navigator.share({title: "Surf Window", text, url}); return; }
     await navigator.clipboard.writeText(text + "\n" + url);
-    const s = b.querySelector("span"); s.textContent = "Copié !"; setTimeout(() => s.textContent = "Partager", 1800);
-  } catch(e) { /* partage annulé par l'utilisateur */ }
+    const sp = b.querySelector("span"); sp.textContent = "Lien copié !"; setTimeout(() => sp.textContent = "Partager", 1800);
+  } catch(e) {}
 }
 function calLinks(spot, c){
   const title = `Session ${MODE === "surf" ? "surf" : "wing/windsurf"} – ${spot.name}`;
@@ -2781,7 +2950,7 @@ function overview(results){
     `<div class="ovc">${slots.filter(c => c.day === d).map(c =>
       `<button type="button" class="seg c${c.conf}${wzClass(c)}" data-go="${slotId(spot, c)}" style="left:${pc(hr(c.start))}%;width:${Math.max(4, pc(hr(c.end) || 24) - pc(hr(c.start)))}%" title="${esc(spot.name)} · ${hhmm(c.start)}–${hhmm(c.end)} · ${MODE === "surf" ? fmt1(c.shlo) + "–" + fmt1(c.shhi) + " m" : c.wlo + "–" + c.whi + " nds"} · ${CONF[c.conf]}"><span>${MODE === "surf" ? fmt1(c.shavg) : c.wavg}</span></button>`).join("")}</div>`).join("") + `</div>`).join("");
   return `<section class="ov card" aria-label="Vue d'ensemble des sessions possibles">
-    <div class="ovh"><h2>Sessions possibles</h2><small>Une case = une journée de 6h à 22h · chiffre = ${MODE === "surf" ? "houle moyenne (m)" : "vent moyen (nds)"}</small></div>
+    <div class="ovh"><div class="ovtop"><h2>Sessions possibles</h2><button type="button" class="share ovshare" aria-label="Partager ces sessions">${SHARE_ICO}<span>Partager</span></button></div><small>Une case = une journée de 6h à 22h · chiffre = ${MODE === "surf" ? "houle moyenne (m)" : "vent moyen (nds)"}</small></div>
     <p class="ovleg">Couleur = taille des vagues (comme les créneaux) · trait du bas = fiabilité : <i style="--c:var(--cyan)"></i>fiable <i style="--c:var(--yel)"></i>probable <i style="--c:var(--far)"></i>à confirmer</p>
     <div class="ovr ovdays" style="--n:${n}">${head}</div>${rows}</section>`;
 }
@@ -3399,13 +3568,33 @@ function coefSel(spot){
   return `<span class="coef"><button type="button" class="coefinfo" aria-label="Taille des vagues (effet de repli) : explications">Taille des vagues (effet de repli) <b aria-hidden="true">?</b></button>
     <select data-spot="${esc(spot.id)}" aria-label="Taille des vagues (effet de repli) pour ${esc(spot.name)}">${COEFS.map(v => `<option value="${v}"${v === k ? " selected" : ""}>${v === 1 ? "neutre (×1)" : "×" + String(v).replace(".", ",") + (v === 1.5 ? " (amplifie)" : v === 0.3 ? " (très abrité)" : "")}</option>`).join("")}</select></span>`;
 }
+let LAST = null;
+// Créneau partagé : celui des nouvelles prévisions qui recouvre le mieux l'horaire partagé
+function bestMatch(slots, t, e){
+  const T = new Date(t).getTime(), E = new Date(e).getTime(); let best = null, bo = 0;
+  for (const c of slots || []) { const o = Math.min(E, new Date(c.end).getTime()) - Math.max(T, new Date(c.start).getTime()); if (o > bo) { bo = o; best = c; } }
+  return best;
+}
 function render(all, fresh){
+  LAST = [all, fresh];
+  const home = location.pathname;
+  let pre = "", post = "", single = false;
+  if (SHARED) {
+    if (SHARED.kind === "c") {
+      const r = all.find(x => x.spot.id === SHARED.f[0]), name = r ? r.spot.name : "ce spot", best = r && !SHARED.all ? bestMatch(r.slots, SHARED.t, SHARED.e) : null;
+      if (best) { all = [{spot: r.spot, slots: [best]}]; single = true;
+        pre = `<div class="shbox"><b>CRÉNEAU PARTAGÉ</b><span>Conditions recalculées avec les dernières prévisions.</span></div>`; }
+      else pre = `<div class="shbox"><b>${SHARED.all ? "SESSIONS PARTAGÉES" : "CRÉNEAU PLUS PRÉVU"}</b><span>${SHARED.all ? `Toutes les sessions à ${esc(name)}, avec les réglages de ton ami.` : `Avec les dernières prévisions, ce créneau n'est plus bon (ou il est passé). Voici les autres sessions à ${esc(name)}.`}</span></div>`;
+      post = `<div class="shacts">${single ? `<a href="#" class="shall" data-act="all">Voir toutes les sessions à ${esc(name)}</a>` : ""}<a href="${esc(home)}" class="shmine">Trouver mes propres créneaux</a>
+        <p>Surf Window cherche les moments où houle, vent et marée sont réunis sur tes spots favoris. Gratuit, sans compte.</p></div>`;
+    } else pre = `<div class="shbox"><b>RECHERCHE PARTAGÉE</b><span>Spots et réglages d'un ami. Tes propres réglages ne sont pas modifiés.</span><a href="${esc(home)}">Revenir à mes créneaux</a></div>`;
+  }
   // on n'affiche que les spots avec au moins un créneau (ou une erreur à signaler)
   const results = all.filter(r => r.error || (r.slots && r.slots.length));
   const none = all.filter(r => !r.error && r.slots && !r.slots.length).map(r => r.spot.name);
   const foot = none.length ? `<p class="none">Aucun créneau pour : ${none.map(esc).join(", ")}.</p>` : "";
-  if (!results.length) { $("results").innerHTML = `<figure class="vide"><img src="img/vide.webp?v=${IMGV}" alt="Pas de créneau : l'écureuil attend les vagues" width="480" height="467"></figure><p class="intro">Pas de créneau <span>pour l'instant.</span></p><p class="none">${MODE === "surf" ? "Aucun spot favori n'a de houle et de vent dans tes critères" : "Aucun spot favori n'a de vent dans ta fourchette"} sur la période. Élargis la fourchette ou ajoute des jours.</p>${diagHTML(read())}`; return; }
-  $("results").innerHTML = overview(results) + wzLegend() + foot + results.map(({spot, slots, error}) => {
+  if (!results.length) { $("results").innerHTML = pre + `<figure class="vide"><img src="img/vide.webp?v=${IMGV}" alt="Pas de créneau : l'écureuil attend les vagues" width="480" height="467"></figure><p class="intro">Pas de créneau <span>pour l'instant.</span></p><p class="none">${MODE === "surf" ? "Aucun spot favori n'a de houle et de vent dans tes critères" : "Aucun spot favori n'a de vent dans ta fourchette"} sur la période. Élargis la fourchette ou ajoute des jours.</p>${diagHTML(read())}` + post; return; }
+  $("results").innerHTML = pre + (single ? "" : overview(results) + wzLegend() + foot) + results.map(({spot, slots, error}) => {
     let body;
     if (error) body = `<p class="empty err">Prévisions indisponibles (${esc(error)}).</p>`;
     else if (!slots.length) body = `<p class="empty">Aucun créneau dans ta fourchette.</p>`;
@@ -3426,7 +3615,7 @@ function render(all, fresh){
       }).join("");
     }
     return `<div class="spot card"><div class="spothead">${mapThumb(spot)}<div><h2><span class="sname"><span class="ini">${esc(spot.name.charAt(0))}</span>${esc(spot.name.slice(1))}</span> <small>${slots ? slots.length : 0} créneau${slots && slots.length > 1 ? "x" : ""}</small></h2>${liveLine(spot)}${MODE === "surf" ? coefSel(spot) : ""}</div></div>${body}</div>`;
-  }).join("");
+  }).join("") + post;
 }
 
 async function check(){
@@ -3513,6 +3702,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
   const img = {}, N = Object.keys(SRC).length; let ready = 0;
   for (const k in SRC) { img[k] = new Image(); img[k].onload = () => { if (++ready === N) start(); }; img[k].src = SRC[k]; }
   let mode = MODE, visible = true, last = 0, t0 = performance.now(), jumpAt = -9, view = {dx: 0, dy: 0, s: 1}, hit = null;
+  cv.bv = () => ({view, hit});
   window.setBannerMode = m => { mode = m; jumpAt = -9; };
   new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(cv);
   let carX = null;   // position de la voiture sur ordinateur (coordonnées de la scène élargie)
