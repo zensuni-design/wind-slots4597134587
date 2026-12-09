@@ -88,7 +88,7 @@ dialog[open]{display:flex;animation:pop .2s ease-out}
 #sharedlg .shbtns{display:flex;flex-wrap:wrap;gap:8px}
 #sharedlg .shbtns button{flex:1 1 auto;width:auto;min-height:44px;margin:0;padding:8px 14px;font:900 14px Nunito,sans-serif;border:2.5px solid #000;border-radius:999px;cursor:pointer}
 #sharedlg .shgo{color:#000;background:var(--yel)}
-#sharedlg .shdl,#sharedlg .shcp{color:#fff;background:transparent;border-color:rgba(255,255,255,.6)!important}
+#sharedlg .shdl,#sharedlg .shci,#sharedlg .shcp{color:#fff;background:transparent;border-color:rgba(255,255,255,.6)!important}
 .shbox{margin:0 0 14px;padding:12px 14px;border:2px dashed color-mix(in srgb,var(--cyan) 60%,transparent);border-radius:14px;background:rgba(0,0,0,.25)}
 .shbox b{display:block;font:900 12px Nunito,sans-serif;letter-spacing:2px;color:var(--cyan)}
 .shbox span{display:block;margin-top:4px;font:800 14px/1.35 Nunito,sans-serif;color:#fff}
@@ -3028,7 +3028,7 @@ function shareDlg(){
   document.body.insertAdjacentHTML("beforeend", `<dialog id="sharedlg" aria-labelledby="sht">
     <div class="dhead"><h3 id="sht">Partager ce créneau</h3><button type="button" class="ghost close" aria-label="Fermer">✕</button></div>
     <div class="shprev"></div><p class="shtxt"></p>
-    <div class="shbtns"><button type="button" class="shgo">Envoyer…</button><button type="button" class="shdl">Télécharger l'image</button><button type="button" class="shcp">Copier le texte et le lien</button></div>
+    <div class="shbtns"><button type="button" class="shgo">Envoyer…</button><button type="button" class="shdl">Télécharger l'image</button><button type="button" class="shci">Copier l'image</button><button type="button" class="shcp">Copier le texte et le lien</button></div>
   </dialog>`);
   d = $("sharedlg");
   d.querySelector(".close").addEventListener("click", () => d.close());
@@ -3042,8 +3042,9 @@ async function shareSlot(b){
   const d = shareDlg(), prev = d.querySelector(".shprev");
   d.querySelector(".shtxt").textContent = full;
   prev.innerHTML = `<p class="shwait" role="status"><span class="spin" aria-hidden="true"></span>Préparation de l'image…</p>`;
-  const go = d.querySelector(".shgo"), dl = d.querySelector(".shdl"), cp = d.querySelector(".shcp");
-  go.hidden = !navigator.share; dl.hidden = true;
+  const go = d.querySelector(".shgo"), dl = d.querySelector(".shdl"), cp = d.querySelector(".shcp"), ci = d.querySelector(".shci");
+  go.hidden = !navigator.share; dl.hidden = true; ci.hidden = true;
+  const canCopyImg = !!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
   let file = null;
   const flash = (btn, t) => { const o = btn.dataset.l || (btn.dataset.l = btn.textContent); btn.textContent = t; setTimeout(() => btn.textContent = o, 1800); };
   go.onclick = async () => {
@@ -3054,13 +3055,19 @@ async function shareSlot(b){
     } catch(e) {}
   };
   cp.onclick = async () => { try { await navigator.clipboard.writeText(full); flash(cp, "Copié !"); } catch(e) {} };
+  // l'image seule dans le presse-papiers (PNG), à coller dans un message, un mail, un document…
+  ci.onclick = async () => {
+    if (!file) return;
+    try { await navigator.clipboard.write([new ClipboardItem({"image/png": file})]); flash(ci, "Image copiée !"); track("Image copiée", {spot: spot.name}); }
+    catch(e) { flash(ci, "Copie impossible ici"); }
+  };
   dl.onclick = () => { if (!file) return; const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = fname; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); track("Image téléchargée", {spot: spot.name}); };
   d.showModal();
   try {
     const blob = await shareImage(el, spot, c); if (!blob) throw new Error("image");
     file = new File([blob], fname, {type: "image/png"});
     prev.innerHTML = `<img class="shimg" alt="Image du créneau à partager" src="${URL.createObjectURL(blob)}">`;
-    dl.hidden = false;
+    dl.hidden = false; ci.hidden = !canCopyImg;
   } catch(e) { prev.innerHTML = `<p class="shwait">Image indisponible sur cet appareil : le texte et le lien restent partageables.</p>`; }
 }
 // Partage de la recherche entière (vue « Sessions possibles ») : même spots, mêmes réglages
