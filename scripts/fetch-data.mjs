@@ -130,5 +130,24 @@ async function build(kind, spots, parts){
 const w = process.env.WITH_WIND ? await build("w", wind, ["f", "m", "mw"]) : [];
 const s = await build("s", surf, ["f", "ms"]);
 writeFileSync(join(OUT, "data", "index.json"), JSON.stringify({t: new Date().toISOString(), w, s}));
+// Prix moyens nationaux des carburants (flux public prix-carburants.gouv.fr, via data.economie.gouv.fr).
+// Sert à pré-remplir le coût du trajet ; en cas d'échec, on garde le fichier déjà en ligne.
+async function fuel(){
+  const F = ["gazole", "sp95", "sp98", "e10", "e85", "gplc"];
+  try {
+    const q = new URLSearchParams({select: F.map(k => `avg(${k}_prix) as ${k}`).join(","), limit: "1"});
+    const r = await fetch("https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records?" + q);
+    const row = (await r.json()).results?.[0] || {};
+    const out = {t: new Date().toISOString(), src: "prix-carburants.gouv.fr (moyenne nationale)"};
+    for (const k of F) { let v = +row[k]; if (v > 50) v /= 1000; if (v > 0.3 && v < 5) out[k] = Math.round(v * 1000) / 1000; }
+    if (Object.keys(out).length > 3) { writeFileSync(join(OUT, "data", "carburants.json"), JSON.stringify(out)); console.log("Carburants :", JSON.stringify(out)); return; }
+    throw new Error("réponse vide");
+  } catch(e) {
+    console.log("Carburants : prix indisponibles (" + e.message + ")");
+    if (!SITE_URL.startsWith("http")) return;
+    try { const r = await fetch(`${SITE_URL}data/carburants.json`); if (r.ok) writeFileSync(join(OUT, "data", "carburants.json"), await r.text()); } catch(err) {}
+  }
+}
+await fuel();
 console.log(`Terminé : ${calls} requêtes Open-Meteo.`);
 if (!s.length) process.exit(1);
