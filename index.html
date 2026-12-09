@@ -78,14 +78,6 @@ dialog{width:min(560px,94vw);max-height:84vh;padding:18px;border-radius:16px;bor
 dialog[open]{display:flex;animation:pop .2s ease-out}
 /* Partage : fenêtre d'aperçu, encadrés des liens partagés */
 #sharedlg{width:min(440px,94vw)}
-/* Casse-brique (quand il n'y a aucun créneau) */
-.vide figcaption{margin-top:12px;text-align:center}
-.brkgo{width:auto;min-height:0;margin:0;padding:6px 4px;background:none;border:0;box-shadow:none;color:var(--yel);font:900 15px/1.3 Nunito,sans-serif;text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer}
-.brkgo::after{display:none}.brkgo:hover{transform:none;box-shadow:none;color:var(--cyan)}
-#brkdlg{width:min(460px,96vw);max-height:96vh;padding:14px}
-#brkdlg .brkhud{display:flex;justify-content:space-between;font:900 15px Nunito,sans-serif}
-#brkdlg canvas{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border:3px solid #000;border-radius:12px;background:#0b0920;touch-action:none;cursor:none}
-#brkdlg .brkhelp{margin:0;font:700 12px Nunito,sans-serif;opacity:.75;text-align:center}
 #sharedlg .shimg{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:#0d0b2a}
 #sharedlg .shwait{padding:40px 0;text-align:center;font-weight:800;opacity:.9}
 .spin{display:inline-block;width:1em;height:1em;border:.16em solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.15em;animation:spin .8s linear infinite}
@@ -269,6 +261,8 @@ button.loading::before{content:"";width:20px;height:20px;border-radius:50%;borde
 .panel{padding:12px 14px}
 .favrow{display:flex;align-items:flex-start;gap:6px;margin-bottom:6px}
 .favrow .favs{flex:1;margin:0;gap:4px}
+/* nom de spot trop long : la puce rétrécit et le nom finit par « … » (nom complet au survol) */
+.favrow .favs{min-width:0}.favs .chip{max-width:100%;min-width:0}.favs .chip>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.favs .chip .x{flex:none}
 .chip{font-size:13px;padding:1px 2px 1px 9px}
 .chip .x{width:24px;height:24px}
 .chip svg{width:15px;height:15px}
@@ -2161,7 +2155,7 @@ function init(){
 const STAR = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 function renderFavs(){
   const f = favSpots();
-  $("favs").innerHTML = f.length ? f.map(s => `<span class="chip"><span>${esc(s.name)}</span><button type="button" class="x" data-id="${esc(s.id)}" aria-label="Retirer ${esc(s.name)} des favoris">${STAR(true)}</button></span>`).join("")
+  $("favs").innerHTML = f.length ? f.map(s => `<span class="chip"><span title="${esc(s.name)}">${esc(s.name)}</span><button type="button" class="x" data-id="${esc(s.id)}" aria-label="Retirer ${esc(s.name)} des favoris">${STAR(true)}</button></span>`).join("")
     : `<span class="hint">Aucun favori pour l'instant.</span>`;
 }
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -3355,84 +3349,6 @@ function mapPhases(c){
 }
 // Statistiques Umami (sans cookies) : clics sur les boutons
 // ——— Casse-brique minimaliste (proposé quand aucun créneau n'est trouvé) ———
-window.openBreakout = openBreakout;
-function openBreakout(){
-  let d = $("brkdlg");
-  if (!d) {
-    document.body.insertAdjacentHTML("beforeend", `<dialog id="brkdlg" aria-labelledby="brkt">
-      <div class="dhead"><h3 id="brkt">Casse-brique 🧱</h3><button type="button" class="ghost close" aria-label="Fermer">✕</button></div>
-      <div class="brkhud"><span id="brksc">Score 0</span><span id="brklv">❤️❤️❤️</span></div>
-      <canvas id="brkcv" width="420" height="540" aria-label="Jeu de casse-brique"></canvas>
-      <p class="brkhelp">Glisse le doigt ou la souris (ou ← →) pour bouger la planche · touche ou Espace pour lancer</p>
-    </dialog>`);
-    d = $("brkdlg");
-    d.querySelector(".close").addEventListener("click", () => d.close());
-    d.addEventListener("close", () => BRK && BRK.stop());
-  }
-  d.showModal(); track("casse-brique");
-  BRK = breakout($("brkcv"));
-}
-let BRK = null;
-function breakout(cv){
-  if (BRK) BRK.stop();
-  const g = cv.getContext("2d"), W = cv.width, H = cv.height, css = getComputedStyle(document.documentElement);
-  const col = k => (css.getPropertyValue(k) || "").trim() || "#fff";
-  const COLS = [col("--pink"), col("--orange"), col("--yel"), col("--cyan"), col("--violet"), col("--mag")];
-  const R = 6, C = 8, BW = (W - 20) / C, BH = 18, PW = 74, PH = 12;
-  let bricks, px, ball, score, lives, state, run = true, keys = {}, last = performance.now();
-  const reset = () => { bricks = []; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) bricks.push({x: 10 + c * BW, y: 50 + r * (BH + 6), r, on: true}); score = 0; lives = 3; serve(); };
-  const serve = () => { px = W / 2; ball = {x: W / 2, y: H - 40, vx: 0, vy: 0, s: 300}; state = "wait"; hud(); };
-  const launch = () => { if (state === "wait") { const a = (Math.random() * .8 - .4) - Math.PI / 2; ball.vx = Math.cos(a) * ball.s; ball.vy = Math.sin(a) * ball.s; state = "play"; } else if (state === "over" || state === "win") reset(); };
-  const hud = () => { $("brksc").textContent = `Score ${score}`; $("brklv").textContent = "❤️".repeat(Math.max(0, lives)) || "💀"; };
-  const toX = e => { const b = cv.getBoundingClientRect(); return (e.clientX - b.left) * W / b.width; };
-  const onMove = e => { px = Math.max(PW / 2, Math.min(W - PW / 2, toX(e))); };
-  const onDown = e => { onMove(e); launch(); };
-  const onKey = e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { keys[e.key] = e.type === "keydown"; e.preventDefault(); } else if ((e.key === " " || e.key === "Enter") && e.type === "keydown") { launch(); e.preventDefault(); } };
-  cv.addEventListener("pointermove", onMove); cv.addEventListener("pointerdown", onDown);
-  document.addEventListener("keydown", onKey); document.addEventListener("keyup", onKey);
-  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
-  function step(dt){
-    if (keys.ArrowLeft) px = Math.max(PW / 2, px - 420 * dt);
-    if (keys.ArrowRight) px = Math.min(W - PW / 2, px + 420 * dt);
-    if (state === "wait") { ball.x = px; ball.y = H - 30 - PH - 8; return; }
-    if (state !== "play") return;
-    ball.x += ball.vx * dt; ball.y += ball.vy * dt;
-    if (ball.x < 8) { ball.x = 8; ball.vx = Math.abs(ball.vx); }
-    if (ball.x > W - 8) { ball.x = W - 8; ball.vx = -Math.abs(ball.vx); }
-    if (ball.y < 8) { ball.y = 8; ball.vy = Math.abs(ball.vy); }
-    const py = H - 30 - PH;
-    if (ball.vy > 0 && ball.y + 7 >= py && ball.y + 7 <= py + PH + 8 && Math.abs(ball.x - px) <= PW / 2 + 7) {   // rebond sur la planche, angle selon le point d'impact
-      const t = (ball.x - px) / (PW / 2), a = -Math.PI / 2 + t * 1.05; ball.s = Math.min(560, ball.s * 1.02);
-      ball.vx = Math.cos(a) * ball.s; ball.vy = Math.sin(a) * ball.s; ball.y = py - 7;
-    }
-    if (ball.y > H + 10) { lives--; hud(); if (lives <= 0) { state = "over"; track("casse-brique-fin", {score}); } else serve(); return; }
-    for (const b of bricks) {
-      if (!b.on || ball.x < b.x - 7 || ball.x > b.x + BW + 7 || ball.y < b.y - 7 || ball.y > b.y + BH + 7) continue;
-      b.on = false; score += 10 * (R - b.r); hud();
-      const ox = Math.min(ball.x - b.x + 7, b.x + BW + 7 - ball.x), oy = Math.min(ball.y - b.y + 7, b.y + BH + 7 - ball.y);
-      if (ox < oy) ball.vx = -ball.vx; else ball.vy = -ball.vy;
-      if (!bricks.some(x => x.on)) { state = "win"; track("casse-brique-gagne", {score}); }
-      break;
-    }
-  }
-  function draw(){
-    g.fillStyle = "#0b0920"; g.fillRect(0, 0, W, H);
-    for (const b of bricks) if (b.on) { g.fillStyle = COLS[b.r % COLS.length]; rr(b.x + 2, b.y, BW - 4, BH, 4); g.fill(); g.strokeStyle = "#000"; g.lineWidth = 2; g.stroke(); }
-    g.fillStyle = col("--yel"); rr(px - PW / 2, H - 30 - PH, PW, PH, 6); g.fill();            // la planche de surf
-    g.fillStyle = col("--pink"); g.fillRect(px - 2, H - 30 - PH + 2, 4, PH - 4);
-    g.fillStyle = "#fff"; g.beginPath(); g.arc(ball.x, ball.y, 7, 0, Math.PI * 2); g.fill();
-    if (state !== "play") {
-      const msg = state === "wait" ? (score ? "Touche pour relancer" : "Touche pour lancer") : state === "win" ? "Bravo, toutes les briques ! 🏄" : "Game over 🌊";
-      g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(0, H / 2 - 40, W, state === "wait" ? 50 : 80);
-      g.fillStyle = "#fff"; g.font = "900 22px Nunito, sans-serif"; g.textAlign = "center"; g.fillText(msg, W / 2, H / 2 - 8);
-      if (state !== "wait") { g.font = "800 16px Nunito, sans-serif"; g.fillText(`Score ${score} · touche pour rejouer`, W / 2, H / 2 + 22); }
-    }
-  }
-  function loop(t){ if (!run) return; const dt = Math.min(.033, (t - last) / 1000); last = t;
-    for (let i = 0; i < 2; i++) step(dt / 2); draw(); requestAnimationFrame(loop); }
-  reset(); requestAnimationFrame(loop);
-  return {stop(){ run = false; cv.removeEventListener("pointermove", onMove); cv.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); document.removeEventListener("keyup", onKey); }};
-}
 // ——— Sauvegarde / chargement des réglages dans un fichier .json ———
 // Contient : spots favoris et ajoutés, critères de recherche, thème, réglages du coût du trajet (pas le cache des trajets).
 function initBackup(){
@@ -4135,7 +4051,7 @@ function render(all, fresh){
   const results = all.filter(r => r.error || (r.slots && r.slots.length));
   const none = all.filter(r => !r.error && r.slots && !r.slots.length).map(r => r.spot.name);
   const foot = none.length ? `<p class="none">Aucun créneau pour : ${none.map(esc).join(", ")}.</p>` : "";
-  if (!results.length) { $("results").innerHTML = pre + `<figure class="vide"><img src="img/vide.webp?v=${IMGV}" alt="Pas de créneau : l'écureuil attend les vagues" width="480" height="467"><figcaption><button type="button" class="brkgo" onclick="openBreakout()">Maintenant que tu es là, un petit casse-brique ? 🧱</button></figcaption></figure><p class="intro">Pas de créneau <span>pour l'instant.</span></p><p class="none">${MODE === "surf" ? "Aucun spot favori n'a de houle et de vent dans tes critères" : "Aucun spot favori n'a de vent dans ta fourchette"} sur la période. Élargis la fourchette ou ajoute des jours.</p>${diagHTML(read())}` + post; return; }
+  if (!results.length) { $("results").innerHTML = pre + `<figure class="vide"><img src="img/vide.webp?v=${IMGV}" alt="Pas de créneau : l'écureuil attend les vagues" width="480" height="467"></figure><p class="intro">Pas de créneau <span>pour l'instant.</span></p><p class="none">${MODE === "surf" ? "Aucun spot favori n'a de houle et de vent dans tes critères" : "Aucun spot favori n'a de vent dans ta fourchette"} sur la période. Élargis la fourchette ou ajoute des jours.</p>${diagHTML(read())}` + post; return; }
   $("results").innerHTML = pre + (single ? "" : overview(results) + wzLegend() + foot) + results.map(({spot, slots, error}) => {
     let body;
     if (error) body = `<p class="empty err">Prévisions indisponibles (${esc(error)}).</p>`;
