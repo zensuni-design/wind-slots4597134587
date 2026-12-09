@@ -1347,6 +1347,7 @@ html[data-theme=night] .slot :is(.ta,.tw,.so-side,.so-off,.so-on,a){text-shadow:
         <label class="tripprice">Prix <span><input type="number" id="tripprix" min="0.05" max="5" step="0.001" inputmode="decimal"> <i id="tripunit">€/L</i></span></label>
         <p id="tripref" class="tripst"></p>
         <label class="tripsw small"><input type="checkbox" id="tripar"><span>Aller-retour</span></label>
+        <label class="tripsw small"><input type="checkbox" id="tripnotoll"><span>Sans péage <small>(évite les autoroutes)</small></span></label>
         <p id="tripst" class="tripst" aria-live="polite"></p>
       </div>
     </details>
@@ -2971,7 +2972,7 @@ async function shareImage(el, spot, c){
     g.font = "900 28px Nunito, sans-serif"; g.fillStyle = C.ink;
     let tl = `${ti.ev ? "🔌" : "🚗"} ${ti.approx ? "≈ " : ""}${ti.km} km · ${dur(ti.min)} · ≈ ${ti.eur + (ti.peage || 0)} € ${ti.ar ? "A/R" : "aller"}`;
     g.fillText(tl, 56, fy - 8);
-    g.font = "700 20px Nunito, sans-serif"; g.fillStyle = C.muted; g.fillText(`${ti.ev ? "électricité" : "carburant"} (${ti.nrj}), ${ti.peage ? `dont ≈ ${ti.peage} € de péages` : ti.peage === 0 ? "sans péage" : "péages non comptés"}`, 56, fy + 24);
+    g.font = "700 20px Nunito, sans-serif"; g.fillStyle = C.muted; g.fillText(`${ti.ev ? "électricité" : "carburant"} (${ti.nrj}), ${tollTxt(ti)}`, 56, fy + 24);
   } else { g.font = "800 27px Nunito, sans-serif"; g.fillStyle = C.muted; g.fillText("Trouve tes propres créneaux", 56, fy + 10); }
   g.font = "900 31px Nunito, sans-serif"; const url = "surfwindow.fr", uw = g.measureText(url).width, px = W - 56 - uw - 56;
   g.fillStyle = C.pink; rr(px + 6, fy - 34 + 6, uw + 56, 64, 32); g.fill();
@@ -3734,7 +3735,7 @@ function affluence(day){
 // ---------- Coût du trajet (option des réglages) ----------
 // Itinéraire routier calculé par la Géoplateforme IGN (sans clé), mis en cache sur l'appareil.
 // Coût = carburant seulement (distance × conso × prix), péages non compris.
-const TRIP_DEF = {on: false, label: "", lat: null, lon: null, size: "m", nrj: "gazole", prix: null, ar: true};
+const TRIP_DEF = {on: false, label: "", lat: null, lon: null, size: "m", nrj: "gazole", prix: null, ar: true, notoll: false};
 // Consommation moyenne par taille de voiture : L/100 km (essence) ou kWh/100 km (électrique, pertes de recharge comprises)
 const CONSO = {s: 5.2, m: 6.3, l: 8.0}, CONSO_EV = {s: 15, m: 18, l: 23}, NRJ_K = {gazole: 0.85, e10: 1, sp95: 1, sp98: 1, e85: 1.25, gplc: 1.2};
 const NRJ_NAME = {gazole: "gazole", e10: "SP95-E10", sp95: "SP95", sp98: "SP98", e85: "E85", gplc: "GPL", eh: "tarif réglementé EDF"};
@@ -3747,20 +3748,21 @@ const isEV = n => n === "eh";
 const refPrice = n => (FUEL && FUEL[n]) || PRIX_DEF[n];
 const tripCfg = () => { let c; try { c = {...TRIP_DEF, ...JSON.parse(localStorage.getItem("sw-trip") || "{}")}; } catch(e) { c = {...TRIP_DEF}; } if (!(c.nrj in PRIX_DEF)) c.nrj = "eh"; if (!(c.size in CONSO)) c.size = "m"; return c; };
 const tripSave = o => { try { localStorage.setItem("sw-trip", JSON.stringify({...tripCfg(), ...o})); } catch(e) {} };
-const ROUTES = (() => { try { return JSON.parse(localStorage.getItem("sw-routes3") || "{}"); } catch(e) { return {}; } })();
-const routeKey = (t, spot) => `${t.lat.toFixed(4)},${t.lon.toFixed(4)}>${spot.lat.toFixed(4)},${spot.lon.toFixed(4)}`;
+const ROUTES = (() => { try { return JSON.parse(localStorage.getItem("sw-routes4") || "{}"); } catch(e) { return {}; } })();
+const routeKey = (t, spot) => `${t.lat.toFixed(4)},${t.lon.toFixed(4)}>${spot.lat.toFixed(4)},${spot.lon.toFixed(4)}${t.notoll ? "/sp" : ""}`;
 const tripActive = () => { const t = tripCfg(); return t.on && t.lat != null && t.lon != null ? t : null; };
 function tripInfo(spot){              // {km, min, eur, approx} ou null
   const t = tripActive(); if (!t || !spot || spot.lat == null) return null;
   const r = ROUTES[routeKey(t, spot)]; if (!r) return null;
   const n = t.ar ? 2 : 1, conso = isEV(t.nrj) ? CONSO_EV[t.size] : CONSO[t.size] * (NRJ_K[t.nrj] || 1), prix = t.prix > 0 ? t.prix : refPrice(t.nrj);
   const eur = r.km * n * conso / 100 * prix, peage = r.toll != null ? Math.round(r.toll * n) : null;
-  return {km: Math.round(r.km), min: Math.round(r.min), eur: Math.round(eur), peage, ar: t.ar, approx: !!r.approx, from: t.label, nrj: NRJ_NAME[t.nrj] || "", ev: isEV(t.nrj)};
+  return {km: Math.round(r.km), min: Math.round(r.min), eur: Math.round(eur), peage, ar: t.ar, approx: !!r.approx, notoll: !!r.notoll, part: !!r.tollPart, from: t.label, nrj: NRJ_NAME[t.nrj] || "", ev: isEV(t.nrj)};
 }
+const tollTxt = i => i.notoll ? "sans péage (autoroutes évitées)" : i.peage ? `dont ≈ ${i.peage} € de péages${i.part ? " (A63 seulement)" : ""}` : i.peage === 0 ? "sans péage" : "péages non comptés";
 const dur = m => m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`;
 function tripLine(spot, html = true){
   const i = tripInfo(spot); if (!i) return "";
-  const tot = i.eur + (i.peage || 0), pg = i.peage ? `dont ≈ ${i.peage} € de péages` : i.peage === 0 ? "sans péage" : "péages non comptés";
+  const tot = i.eur + (i.peage || 0), pg = tollTxt(i);
   const txt = `${i.approx ? "≈ " : ""}${i.km} km · ${dur(i.min)} · ≈ ${tot} € ${i.ar ? "aller-retour" : "aller"}`;
   const what = `${i.ev ? "électricité" : "carburant"} : ${i.nrj}, ${pg}`;
   return html ? `${i.ev ? "🔌" : "🚗"} ${txt} <small>(${what})</small>` : `${i.ev ? "🔌" : "🚗"} Trajet : ${txt} (${what})`;
@@ -3836,20 +3838,29 @@ async function fillTrips(){            // calcule les itinéraires manquants pou
           distanceUnit: "kilometer", timeUnit: "minute", geometryFormat: "polyline"};
         const ask = async extra => { const r = await fetch("https://data.geopf.fr/navigation/itineraire?" + new URLSearchParams({...base, ...extra})); const j = await r.json(); if (!r.ok || !(j.distance > 0)) throw new Error("route"); return j; };
         try {
-          // distance, durée et tracé : moteur OSRM (le plus réaliste) → barrières de l'A63 ;
-          // autres péages : moteur pgr, seul à donner l'accès « A péage » de la BD TOPO (A63 exclue, déjà comptée)
-          const j = await ask({getSteps: "false"});
-          const a63 = a63Tolls(routePts(j));
-          let other = null;
-          try {
-            const r = await fetch("https://data.geopf.fr/navigation/itineraire?" + new URLSearchParams({...base, resource: "bdtopo-pgr", getSteps: "true", waysAttributes: "acces_vehicule_leger"}));
-            const jp = await r.json(); if (r.ok && jp.distance > 0) other = otherTolls(jp);
-          } catch(e) {}
-          ROUTES[k] = {km: +j.distance, min: +j.duration, toll: other == null && !a63.eur ? null : a63.eur + (other || 0), tollDet: a63.det, tollPart: other == null};
+          // 1) itinéraire OSRM (le plus réaliste) avec le nom des routes : distance, durée, tracé
+          //    « sans péage » : on interdit les autoroutes (l'IGN n'a pas de contrainte « péage »)
+          const extra = t.notoll ? {constraints: JSON.stringify({constraintType: "banned", key: "waytype", operator: "=", value: "autoroute"})} : {};
+          let j; try { j = await ask({getSteps: "true", waysAttributes: "name", ...extra}); } catch(e) { j = await ask({getSteps: "false", ...extra}); }
+          const steps = (j.portions || []).flatMap(p => p.steps || []);
+          const moto = steps.some(st => /autoroute|^a\s?\d/i.test(String((st.attributes || {}).name || "")));
+          let toll = null, det = [], part = false;
+          if (t.notoll || (steps.length && !moto)) toll = 0;            // pas d'autoroute sur le trajet : pas de péage
+          else {
+            // 2) A63 : barrières réelles repérées sur le tracé ; 3) autres autoroutes : moteur pgr (accès « A péage »)
+            const a63 = a63Tolls(routePts(j)); det = a63.det;
+            let other = null;
+            try {
+              const r = await fetch("https://data.geopf.fr/navigation/itineraire?" + new URLSearchParams({...base, resource: "bdtopo-pgr", getSteps: "true", waysAttributes: "acces_vehicule_leger"}));
+              const jp = await r.json(); if (r.ok && jp.distance > 0) other = otherTolls(jp);
+            } catch(e) {}
+            if (other != null) toll = a63.eur + other; else if (a63.eur) { toll = a63.eur; part = true; }
+          }
+          ROUTES[k] = {km: +j.distance, min: +j.duration, toll, tollDet: det, tollPart: part, notoll: !!t.notoll};
         } catch(e) {        // secours : distance à vol d'oiseau × 1,3, à 70 km/h de moyenne
           const d = km(t.lat, t.lon, spot.lat, spot.lon) * 1.3; ROUTES[k] = {km: d, min: d / 70 * 60, approx: true};
         }
-        try { localStorage.setItem("sw-routes3", JSON.stringify(ROUTES)); } catch(e) {}
+        try { localStorage.setItem("sw-routes4", JSON.stringify(Object.fromEntries(Object.entries(ROUTES).filter(([, r]) => r.toll != null || r.approx)))); } catch(e) {}
       }
       document.querySelectorAll(`.s2trip[data-trip="${CSS.escape(spot.id)}"]`).forEach(el => el.innerHTML = tripLine(spot) || "");
     }
@@ -3858,7 +3869,7 @@ async function fillTrips(){            // calcule les itinéraires manquants pou
 }
 function initTrip(){
   const t = tripCfg(), on = $("tripon"), box = $("tripbox"), st = $("tripst"), q = $("tripaddr"), sug = $("tripsug");
-  on.checked = t.on; box.hidden = !t.on; q.value = t.label || ""; $("tripsize").value = t.size; $("tripnrj").value = t.nrj; $("tripar").checked = t.ar;
+  on.checked = t.on; box.hidden = !t.on; q.value = t.label || ""; $("tripsize").value = t.size; $("tripnrj").value = t.nrj; $("tripar").checked = t.ar; $("tripnotoll").checked = !!t.notoll;
   const showPrice = () => {
     const c = tripCfg(), ref = refPrice(c.nrj), ev = isEV(c.nrj);
     $("tripprix").value = (c.prix > 0 ? c.prix : ref).toFixed(3).replace(/0$/, ""); $("tripunit").textContent = ev ? "€/kWh" : "€/L";
@@ -3878,6 +3889,7 @@ function initTrip(){
   showPrice();
   fetch("data/carburants.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(j => { if (j && j.t) { FUEL = j; showPrice(); refresh(); } }).catch(() => {});
   $("tripar").addEventListener("change", () => { tripSave({ar: $("tripar").checked}); refresh(); });
+  $("tripnotoll").addEventListener("change", () => { tripSave({notoll: $("tripnotoll").checked}); refresh(); });
   const pick = (lat, lon, label) => { tripSave({lat, lon, label}); q.value = label; sug.hidden = true; sug.innerHTML = ""; refresh(); };
   let tm = null, hits = [];
   q.addEventListener("input", () => {
