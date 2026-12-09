@@ -78,8 +78,20 @@ dialog{width:min(560px,94vw);max-height:84vh;padding:18px;border-radius:16px;bor
 dialog[open]{display:flex;animation:pop .2s ease-out}
 /* Partage : fenêtre d'aperçu, encadrés des liens partagés */
 #sharedlg{width:min(440px,94vw)}
+/* Casse-brique (quand il n'y a aucun créneau) */
+.vide figcaption{margin-top:12px;text-align:center}
+.brkgo{width:auto;min-height:0;margin:0;padding:6px 4px;background:none;border:0;box-shadow:none;color:var(--yel);font:900 15px/1.3 Nunito,sans-serif;text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer}
+.brkgo::after{display:none}.brkgo:hover{transform:none;box-shadow:none;color:var(--cyan)}
+#brkdlg{width:min(460px,96vw);max-height:96vh;padding:14px}
+#brkdlg .brkhud{display:flex;justify-content:space-between;font:900 15px Nunito,sans-serif}
+#brkdlg canvas{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border:3px solid #000;border-radius:12px;background:#0b0920;touch-action:none;cursor:none}
+#brkdlg .brkhelp{margin:0;font:700 12px Nunito,sans-serif;opacity:.75;text-align:center}
 #sharedlg .shimg{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:#0d0b2a}
-#sharedlg .shwait{padding:40px 0;text-align:center;font-weight:800;opacity:.8}
+#sharedlg .shwait{padding:40px 0;text-align:center;font-weight:800;opacity:.9}
+.spin{display:inline-block;width:1em;height:1em;border:.16em solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.15em;animation:spin .8s linear infinite}
+#sharedlg .shwait .spin{display:block;width:44px;height:44px;margin:0 auto 14px;border-width:5px;color:var(--yel)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
 #sharedlg .shtxt{margin:0;font:700 13px/1.4 Nunito,sans-serif;white-space:pre-line;opacity:.9;max-height:7.5em;overflow:auto}
 #sharedlg .shbtns{display:flex;flex-wrap:wrap;gap:8px}
 #sharedlg .shbtns button{flex:1 1 auto;width:auto;min-height:44px;margin:0;padding:8px 14px;font:900 14px Nunito,sans-serif;border:2.5px solid #000;border-radius:999px;cursor:pointer}
@@ -1145,7 +1157,7 @@ header{min-height:clamp(150px,18vw,240px)!important}
 @media(max-width:600px){.s2temps{font-size:15px}.s2alert{font-size:15px}}
 
 .s2wxi{width:48px!important;height:50px!important}
-.s2temps b.ta{color:#FF8FC0}.s2temps b.tw{color:var(--yel)}
+.s2temps b{white-space:nowrap}.s2temps b.ta{color:#FF8FC0}.s2temps b.tw{color:var(--yel)}
 
 .vide{max-width:260px!important;margin:0 auto 14px!important}
 
@@ -1178,6 +1190,18 @@ html[data-theme=outback] h2,html[data-theme=outback] .ovh h2{font-family:Bungee,
 .trip summary::-webkit-details-marker{display:none}
 .trip summary::after{content:"▾";margin-left:auto;transition:transform .2s}
 .trip[open] summary::after{transform:rotate(180deg)}
+.bkp{margin:10px 0 0;border:2px dashed rgba(255,255,255,.35);border-radius:14px;padding:12px 14px;font:700 13px/1.4 'Courier New',ui-monospace,monospace}
+.bkp .bkpt{display:flex;align-items:center;gap:8px;color:var(--cyan);font-weight:900;letter-spacing:.02em}
+.bkp .bkpt i{color:var(--yel);font-style:normal}
+.bkp .bkpb{display:flex;gap:8px;margin-top:10px}
+.bkp .bkpb button{flex:1;width:auto;margin:0;min-height:42px;padding:6px 10px;font:900 13px 'Courier New',ui-monospace,monospace;color:#000;background:var(--yel);border:2.5px solid #000;border-radius:10px;box-shadow:3px 3px 0 #000;cursor:pointer}
+.bkp .bkpb button+button{background:var(--cyan)}
+.bkp .bkpb button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.bkp .bkpl{margin:10px 0 0;padding:8px 10px;background:#000;color:#7CFF9B;border-radius:8px;white-space:pre-line;font-size:12px;overflow-wrap:anywhere}
+.bkp .bkpl b{color:#fff}.bkp .bkpl .ko{color:#FF6B6B}
+.bkp .cur{display:inline-block;width:.6em;height:1em;background:#7CFF9B;vertical-align:-.15em;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.bkp .cur{animation:none}}
 .trip summary small{font:700 13px Nunito,sans-serif;color:var(--muted)}
 .trip[open] .tripsw:first-of-type{margin-top:10px}
 .tripsw{display:flex;align-items:center;gap:10px;font:900 15px Nunito,sans-serif;cursor:pointer}
@@ -1349,6 +1373,15 @@ html[data-theme=night] .slot :is(.ta,.tw,.so-side,.so-off,.so-on,a){text-shadow:
         <label class="tripsw small"><input type="checkbox" id="tripar"><span>Aller-retour</span></label>
         <label class="tripsw small"><input type="checkbox" id="tripnotoll"><span>Sans péage <small>(évite les autoroutes)</small></span></label>
         <p id="tripst" class="tripst" aria-live="polite"></p>
+      </div>
+    </details>
+    <details class="trip" id="bkpdet">
+      <summary><span>💾 Sauvegarder mes réglages</span><small>fichier .json</small></summary>
+      <div class="bkp">
+        <div class="bkpt"><i>&gt;</i> mes-réglages.json</div>
+        <div class="bkpb"><button type="button" id="bkpsave">💾 Sauvegarder</button><button type="button" id="bkpload">📂 Charger</button></div>
+        <input type="file" id="bkpfile" accept=".json,application/json" hidden>
+        <p class="bkpl" id="bkplog" aria-live="polite">$ fichier à garder où tu veux (ordi, cloud…)<span class="cur"></span></p>
       </div>
     </details>
   </aside>
@@ -2064,7 +2097,7 @@ function init(){
     labels(true); save(read());
   });
   setMode(MODE, false);
-  initFace(); initCoef(); initCoefInfo(); initDanger(); initSfx(); initDiag(); initRegions(); initPresets(); initTrip(); initStudy(); initLogoSlots();
+  initFace(); initCoef(); initCoefInfo(); initDanger(); initSfx(); initDiag(); initRegions(); initPresets(); initTrip(); initBackup(); initStudy(); initLogoSlots();
   if (DON_URL) { $("donb").href = DON_URL; $("donb").hidden = false; }
   // Thème : mémorisé sur l'appareil (même en consultant un lien partagé)
   { const sel = $("themesel"), cur = document.documentElement.dataset.theme || "neon";
@@ -2893,6 +2926,20 @@ function sharePayload(spots){
 const shareLink = (kind, p) => location.origin + location.pathname + "?" + kind + "=" + b64e(p);
 const loadJs = (() => { const m = {}; return u => m[u] || (m[u] = new Promise((ok, ko) => { const el = document.createElement("script"); el.src = u; el.onload = ok; el.onerror = () => { delete m[u]; ko(new Error("script")); }; document.head.appendChild(el); })); })();
 const H2C = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
+// Polices Google intégrées à la capture : html-to-image ne peut pas lire la feuille Google (autre domaine),
+// on la télécharge nous-mêmes (sous-ensemble « latin » seulement) et on embarque chaque fichier de police.
+let FONT_CSS = null;
+async function shareFontCSS(){
+  if (FONT_CSS) return FONT_CSS;
+  const link = document.querySelector('link[href*="fonts.googleapis.com/css"]'); if (!link) return "";
+  const css = await (await fetch(link.href)).text();
+  const blocks = [...css.matchAll(/(?:\/\*\s*([\w-]+)\s*\*\/\s*)?@font-face\s*\{[^}]*\}/g)].filter(m => !m[1] || m[1] === "latin").map(m => m[0].replace(/^\/\*[\s\S]*?\*\/\s*/, ""));
+  const urls = [...new Set(blocks.flatMap(b => [...b.matchAll(/url\(([^)]+)\)/g)].map(u => u[1].replace(/["']/g, ""))))];
+  const data = {};
+  await Promise.all(urls.map(async u => { const b = await (await fetch(u)).blob();
+    data[u] = await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); }); }));
+  return FONT_CSS = blocks.map(b => b.replace(/url\(([^)]+)\)/g, (m, u) => `url(${data[u.replace(/["']/g, "")] || u.replace(/["']/g, "")})`)).join("\n");
+}
 // Image « carte postale » du créneau (1080 × 1350) : bandeau, logo, spot, jour, la fiche telle qu'à l'écran, l'adresse du site
 async function shareImage(el, spot, c){
   if (document.fonts) await Promise.all(["400 80px 'Lilita One'", "400 80px Bungee", "400 80px Bangers", "700 40px Orbitron", "900 40px Nunito", "800 28px Nunito"].map(f => document.fonts.load(f).catch(() => {})));
@@ -2903,7 +2950,8 @@ async function shareImage(el, spot, c){
   let card = null;
   try {
     const h2i = await import("https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/+esm");
-    const o = {pixelRatio: sc, backgroundColor: null};
+    let fontEmbedCSS; try { fontEmbedCSS = await shareFontCSS(); } catch(e) {}
+    const o = {pixelRatio: sc, backgroundColor: null, ...(fontEmbedCSS ? {fontEmbedCSS} : {})};
     if (/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) await h2i.toCanvas(el, o).catch(() => {});   // Safari : le 1er rendu oublie parfois les images
     card = await h2i.toCanvas(el, o);
     if (!card || !card.width || !card.height) card = null;
@@ -2999,7 +3047,7 @@ async function shareSlot(b){
   const full = text + "\n👉 " + url, fname = `surf-window-${spot.id}-${c.day}.png`;
   const d = shareDlg(), prev = d.querySelector(".shprev");
   d.querySelector(".shtxt").textContent = full;
-  prev.innerHTML = `<p class="shwait">Préparation de l'image…</p>`;
+  prev.innerHTML = `<p class="shwait" role="status"><span class="spin" aria-hidden="true"></span>Préparation de l'image…</p>`;
   const go = d.querySelector(".shgo"), dl = d.querySelector(".shdl"), cp = d.querySelector(".shcp");
   go.hidden = !navigator.share; dl.hidden = true;
   let file = null;
@@ -3306,6 +3354,121 @@ function mapPhases(c){
   return out;
 }
 // Statistiques Umami (sans cookies) : clics sur les boutons
+// ——— Casse-brique minimaliste (proposé quand aucun créneau n'est trouvé) ———
+window.openBreakout = openBreakout;
+function openBreakout(){
+  let d = $("brkdlg");
+  if (!d) {
+    document.body.insertAdjacentHTML("beforeend", `<dialog id="brkdlg" aria-labelledby="brkt">
+      <div class="dhead"><h3 id="brkt">Casse-brique 🧱</h3><button type="button" class="ghost close" aria-label="Fermer">✕</button></div>
+      <div class="brkhud"><span id="brksc">Score 0</span><span id="brklv">❤️❤️❤️</span></div>
+      <canvas id="brkcv" width="420" height="540" aria-label="Jeu de casse-brique"></canvas>
+      <p class="brkhelp">Glisse le doigt ou la souris (ou ← →) pour bouger la planche · touche ou Espace pour lancer</p>
+    </dialog>`);
+    d = $("brkdlg");
+    d.querySelector(".close").addEventListener("click", () => d.close());
+    d.addEventListener("close", () => BRK && BRK.stop());
+  }
+  d.showModal(); track("casse-brique");
+  BRK = breakout($("brkcv"));
+}
+let BRK = null;
+function breakout(cv){
+  if (BRK) BRK.stop();
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height, css = getComputedStyle(document.documentElement);
+  const col = k => (css.getPropertyValue(k) || "").trim() || "#fff";
+  const COLS = [col("--pink"), col("--orange"), col("--yel"), col("--cyan"), col("--violet"), col("--mag")];
+  const R = 6, C = 8, BW = (W - 20) / C, BH = 18, PW = 74, PH = 12;
+  let bricks, px, ball, score, lives, state, run = true, keys = {}, last = performance.now();
+  const reset = () => { bricks = []; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) bricks.push({x: 10 + c * BW, y: 50 + r * (BH + 6), r, on: true}); score = 0; lives = 3; serve(); };
+  const serve = () => { px = W / 2; ball = {x: W / 2, y: H - 40, vx: 0, vy: 0, s: 300}; state = "wait"; hud(); };
+  const launch = () => { if (state === "wait") { const a = (Math.random() * .8 - .4) - Math.PI / 2; ball.vx = Math.cos(a) * ball.s; ball.vy = Math.sin(a) * ball.s; state = "play"; } else if (state === "over" || state === "win") reset(); };
+  const hud = () => { $("brksc").textContent = `Score ${score}`; $("brklv").textContent = "❤️".repeat(Math.max(0, lives)) || "💀"; };
+  const toX = e => { const b = cv.getBoundingClientRect(); return (e.clientX - b.left) * W / b.width; };
+  const onMove = e => { px = Math.max(PW / 2, Math.min(W - PW / 2, toX(e))); };
+  const onDown = e => { onMove(e); launch(); };
+  const onKey = e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { keys[e.key] = e.type === "keydown"; e.preventDefault(); } else if ((e.key === " " || e.key === "Enter") && e.type === "keydown") { launch(); e.preventDefault(); } };
+  cv.addEventListener("pointermove", onMove); cv.addEventListener("pointerdown", onDown);
+  document.addEventListener("keydown", onKey); document.addEventListener("keyup", onKey);
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
+  function step(dt){
+    if (keys.ArrowLeft) px = Math.max(PW / 2, px - 420 * dt);
+    if (keys.ArrowRight) px = Math.min(W - PW / 2, px + 420 * dt);
+    if (state === "wait") { ball.x = px; ball.y = H - 30 - PH - 8; return; }
+    if (state !== "play") return;
+    ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+    if (ball.x < 8) { ball.x = 8; ball.vx = Math.abs(ball.vx); }
+    if (ball.x > W - 8) { ball.x = W - 8; ball.vx = -Math.abs(ball.vx); }
+    if (ball.y < 8) { ball.y = 8; ball.vy = Math.abs(ball.vy); }
+    const py = H - 30 - PH;
+    if (ball.vy > 0 && ball.y + 7 >= py && ball.y + 7 <= py + PH + 8 && Math.abs(ball.x - px) <= PW / 2 + 7) {   // rebond sur la planche, angle selon le point d'impact
+      const t = (ball.x - px) / (PW / 2), a = -Math.PI / 2 + t * 1.05; ball.s = Math.min(560, ball.s * 1.02);
+      ball.vx = Math.cos(a) * ball.s; ball.vy = Math.sin(a) * ball.s; ball.y = py - 7;
+    }
+    if (ball.y > H + 10) { lives--; hud(); if (lives <= 0) { state = "over"; track("casse-brique-fin", {score}); } else serve(); return; }
+    for (const b of bricks) {
+      if (!b.on || ball.x < b.x - 7 || ball.x > b.x + BW + 7 || ball.y < b.y - 7 || ball.y > b.y + BH + 7) continue;
+      b.on = false; score += 10 * (R - b.r); hud();
+      const ox = Math.min(ball.x - b.x + 7, b.x + BW + 7 - ball.x), oy = Math.min(ball.y - b.y + 7, b.y + BH + 7 - ball.y);
+      if (ox < oy) ball.vx = -ball.vx; else ball.vy = -ball.vy;
+      if (!bricks.some(x => x.on)) { state = "win"; track("casse-brique-gagne", {score}); }
+      break;
+    }
+  }
+  function draw(){
+    g.fillStyle = "#0b0920"; g.fillRect(0, 0, W, H);
+    for (const b of bricks) if (b.on) { g.fillStyle = COLS[b.r % COLS.length]; rr(b.x + 2, b.y, BW - 4, BH, 4); g.fill(); g.strokeStyle = "#000"; g.lineWidth = 2; g.stroke(); }
+    g.fillStyle = col("--yel"); rr(px - PW / 2, H - 30 - PH, PW, PH, 6); g.fill();            // la planche de surf
+    g.fillStyle = col("--pink"); g.fillRect(px - 2, H - 30 - PH + 2, 4, PH - 4);
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(ball.x, ball.y, 7, 0, Math.PI * 2); g.fill();
+    if (state !== "play") {
+      const msg = state === "wait" ? (score ? "Touche pour relancer" : "Touche pour lancer") : state === "win" ? "Bravo, toutes les briques ! 🏄" : "Game over 🌊";
+      g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(0, H / 2 - 40, W, state === "wait" ? 50 : 80);
+      g.fillStyle = "#fff"; g.font = "900 22px Nunito, sans-serif"; g.textAlign = "center"; g.fillText(msg, W / 2, H / 2 - 8);
+      if (state !== "wait") { g.font = "800 16px Nunito, sans-serif"; g.fillText(`Score ${score} · touche pour rejouer`, W / 2, H / 2 + 22); }
+    }
+  }
+  function loop(t){ if (!run) return; const dt = Math.min(.033, (t - last) / 1000); last = t;
+    for (let i = 0; i < 2; i++) step(dt / 2); draw(); requestAnimationFrame(loop); }
+  reset(); requestAnimationFrame(loop);
+  return {stop(){ run = false; cv.removeEventListener("pointermove", onMove); cv.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); document.removeEventListener("keyup", onKey); }};
+}
+// ——— Sauvegarde / chargement des réglages dans un fichier .json ———
+// Contient : spots favoris et ajoutés, critères de recherche, thème, réglages du coût du trajet (pas le cache des trajets).
+function initBackup(){
+  const log = $("bkplog"), file = $("bkpfile"); if (!log) return;
+  const out = (html, end = true) => { log.innerHTML = html + (end ? '<span class="cur"></span>' : ""); };
+  const get = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e) { return null; } };
+  const themeName = v => { const o = [...$("themesel").options].find(o => o.value === v); return o ? o.textContent : v; };
+  const resume = d => {
+    const st = d.settings || {}, n = ((st.surf || {}).favs || []).length;
+    return [`${n} spot${n > 1 ? "s" : ""} favori${n > 1 ? "s" : ""}`, `thème ${themeName(d.theme || "neon")}`,
+      d.trip && d.trip.on && d.trip.label ? `trajet depuis ${String(d.trip.label).split(",")[0]}` : "trajet désactivé"].join(" · ");
+  };
+  $("bkpsave").addEventListener("click", () => {
+    const d = {app: "surfwindow", format: 1, date: new Date().toISOString(), settings: get(KEY) || {}, theme: localStorage.getItem("sw-theme") || "neon", trip: get("sw-trip") || {}};
+    const name = `surfwindow-reglages-${new Date().toISOString().slice(0, 10)}.json`;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], {type: "application/json"})); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    out(`$ save ${esc(name)}\n<b>✔ ${esc(resume(d))}</b>\n$ fichier téléchargé`); track("reglages-sauves");
+  });
+  $("bkpload").addEventListener("click", () => { file.value = ""; file.click(); });
+  file.addEventListener("change", async () => {
+    const f = file.files && file.files[0]; if (!f) return;
+    out(`$ load ${esc(f.name)}`);
+    let d; try { d = JSON.parse(await f.text()); } catch(e) { d = null; }
+    if (!d || d.app !== "surfwindow" || typeof d.settings !== "object" || !d.settings) {
+      out(`$ load ${esc(f.name)}\n<span class="ko">✘ ce n'est pas un fichier de réglages Surf Window — rien n'a été modifié</span>\n$`); return; }
+    if (SHARED) { out(`$ load ${esc(f.name)}\n<span class="ko">✘ tu regardes une recherche partagée : reviens sur tes créneaux pour charger tes réglages</span>\n$`); return; }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(d.settings));
+      if (d.theme && [...$("themesel").options].some(o => o.value === d.theme)) localStorage.setItem("sw-theme", d.theme);
+      if (d.trip && typeof d.trip === "object") localStorage.setItem("sw-trip", JSON.stringify(d.trip));
+    } catch(e) { out(`$ load ${esc(f.name)}\n<span class="ko">✘ impossible d'enregistrer (stockage du navigateur plein ou bloqué)</span>\n$`); return; }
+    out(`$ load ${esc(f.name)}\n<b>✔ ${esc(resume(d))}</b>\n$ appliqué, rechargement…`); track("reglages-charges");
+    setTimeout(() => location.reload(), 1400);
+  });
+}
 function track(name, data){ try { if (window.umami) umami.track(name, data); } catch(e){} }
 const spotOf = el => { const s = el && el.closest(".slot"), r = s && SLOTREG[s.id]; return r ? r.spot.name : ""; };
 
@@ -3767,7 +3930,7 @@ function tripLine(spot, html = true){
   const what = `${i.ev ? "électricité" : "carburant"} : ${i.nrj}, ${pg}`;
   return html ? `${i.ev ? "🔌" : "🚗"} ${txt} <small>(${what})</small>` : `${i.ev ? "🔌" : "🚗"} Trajet : ${txt} (${what})`;
 }
-const tripSlot = spot => tripActive() ? `<div class="s2trip" data-trip="${esc(spot.id)}">${tripLine(spot) || "🚗 Calcul du trajet…"}</div>` : "";
+const tripSlot = spot => tripActive() ? `<div class="s2trip" data-trip="${esc(spot.id)}">${tripLine(spot) || '🚗 <span class="spin" aria-hidden="true"></span> Calcul du trajet…'}</div>` : "";
 // ——— Péages (classe 1, tarifs 2026 en vigueur depuis le 1er février 2026) ———
 // Révisés chaque année : TOLL_DATE + table A63 + tarifs au km (tâche programmée de février).
 const TOLL_DATE = "1er février 2026";
@@ -3972,7 +4135,7 @@ function render(all, fresh){
   const results = all.filter(r => r.error || (r.slots && r.slots.length));
   const none = all.filter(r => !r.error && r.slots && !r.slots.length).map(r => r.spot.name);
   const foot = none.length ? `<p class="none">Aucun créneau pour : ${none.map(esc).join(", ")}.</p>` : "";
-  if (!results.length) { $("results").innerHTML = pre + `<figure class="vide"><img src="img/vide.webp?v=${IMGV}" alt="Pas de créneau : l'écureuil attend les vagues" width="480" height="467"></figure><p class="intro">Pas de créneau <span>pour l'instant.</span></p><p class="none">${MODE === "surf" ? "Aucun spot favori n'a de houle et de vent dans tes critères" : "Aucun spot favori n'a de vent dans ta fourchette"} sur la période. Élargis la fourchette ou ajoute des jours.</p>${diagHTML(read())}` + post; return; }
+  if (!results.length) { $("results").innerHTML = pre + `<figure class="vide"><img src="img/vide.webp?v=${IMGV}" alt="Pas de créneau : l'écureuil attend les vagues" width="480" height="467"><figcaption><button type="button" class="brkgo" onclick="openBreakout()">Maintenant que tu es là, un petit casse-brique ? 🧱</button></figcaption></figure><p class="intro">Pas de créneau <span>pour l'instant.</span></p><p class="none">${MODE === "surf" ? "Aucun spot favori n'a de houle et de vent dans tes critères" : "Aucun spot favori n'a de vent dans ta fourchette"} sur la période. Élargis la fourchette ou ajoute des jours.</p>${diagHTML(read())}` + post; return; }
   $("results").innerHTML = pre + (single ? "" : overview(results) + wzLegend() + foot) + results.map(({spot, slots, error}) => {
     let body;
     if (error) body = `<p class="empty err">Prévisions indisponibles (${esc(error)}).</p>`;
