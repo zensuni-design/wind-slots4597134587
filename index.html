@@ -3842,7 +3842,7 @@ async function fillTrips(){            // calcule les itinéraires manquants pou
           const a63 = a63Tolls(routePts(j));
           let other = null;
           try {
-            const r = await fetch("https://data.geopf.fr/navigation/itineraire?" + new URLSearchParams({...base, resource: "bdtopo-pgr", getSteps: "true", waysAttributes: "acces_vehicule_leger,cpx_numero"}));
+            const r = await fetch("https://data.geopf.fr/navigation/itineraire?" + new URLSearchParams({...base, resource: "bdtopo-pgr", getSteps: "true", waysAttributes: "acces_vehicule_leger"}));
             const jp = await r.json(); if (r.ok && jp.distance > 0) other = otherTolls(jp);
           } catch(e) {}
           ROUTES[k] = {km: +j.distance, min: +j.duration, toll: other == null && !a63.eur ? null : a63.eur + (other || 0), tollDet: a63.det, tollPart: other == null};
