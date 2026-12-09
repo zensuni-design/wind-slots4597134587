@@ -2895,7 +2895,7 @@ const H2C = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min
 // Image « carte postale » du créneau (1080 × 1350) : bandeau, logo, spot, jour, la fiche telle qu'à l'écran, l'adresse du site
 async function shareImage(el, spot, c){
   if (document.fonts) await Promise.all(["400 80px 'Lilita One'", "400 80px Bungee", "400 80px Bangers", "700 40px Orbitron", "900 40px Nunito", "800 28px Nunito"].map(f => document.fonts.load(f).catch(() => {})));
-  const CW = 740, sc = Math.max(1.5, Math.min(4, CW / el.offsetWidth));
+  const CW = 960, sc = Math.max(1.5, Math.min(4, CW / el.offsetWidth));
   // La fiche est capturée telle qu'affichée, sans ses boutons. html-to-image laisse le navigateur dessiner
   // (toutes les couleurs modernes du thème passent) ; html2canvas ne sert qu'en secours.
   el.classList.add("shot");
@@ -2922,7 +2922,9 @@ async function shareImage(el, spot, c){
   }
   el.classList.remove("shot");
   if (!card) throw new Error("capture");
-  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  // hauteur calée sur la fiche (plus de vide) : en-tête 370 px + fiche + pied 140 px, plafonnée à 1500
+  const W = 1080, CY = 370, FOOT = 140, ch0 = card.height * CW / card.width, chh0 = Math.min(ch0, 1500 - CY - FOOT);
+  const H = Math.round(CY + chh0 + FOOT), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const g = cv.getContext("2d"), css = getComputedStyle(document.documentElement), V = (k, d) => css.getPropertyValue(k).trim() || d;
   const OBK = document.documentElement.dataset.theme === "outback";
   const C = {bg: V("--bg", "#14123A"), yel: V("--yel", "#FFE14D"), pink: V("--pink", "#FF3D7F"), cyan: V("--cyan", "#00E5FF"), muted: V("--muted", "#B9B4FF"), ink: V("--ink", "#fff")};
@@ -2947,7 +2949,7 @@ async function shareImage(el, spot, c){
   else glow("Window", sw2 + 22, 0, "400 58px 'Lilita One', sans-serif", "#FFF6C8", "#FFB800", 20);
   g.restore();
   // spot + jour
-  const ch = card.height * CW / card.width, maxH = H - 300 - 70 - 120, k = Math.min(1, maxH / ch), cw = CW * k, chh = ch * k, cx = (W - cw) / 2, cy = 300 + 70;
+  const ch = ch0, k = chh0 / ch, cw = CW * k, chh = ch * k, cx = (W - cw) / 2, cy = 300 + 70;
   const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
   // spot + jour, sur une étiquette sombre pour rester lisibles devant le décor
   const dd = new Date(c.day + "T12:00").toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", year: "numeric"}), day = dd.charAt(0).toUpperCase() + dd.slice(1);
@@ -3745,14 +3747,14 @@ const isEV = n => n === "eh";
 const refPrice = n => (FUEL && FUEL[n]) || PRIX_DEF[n];
 const tripCfg = () => { let c; try { c = {...TRIP_DEF, ...JSON.parse(localStorage.getItem("sw-trip") || "{}")}; } catch(e) { c = {...TRIP_DEF}; } if (!(c.nrj in PRIX_DEF)) c.nrj = "eh"; if (!(c.size in CONSO)) c.size = "m"; return c; };
 const tripSave = o => { try { localStorage.setItem("sw-trip", JSON.stringify({...tripCfg(), ...o})); } catch(e) {} };
-const ROUTES = (() => { try { return JSON.parse(localStorage.getItem("sw-routes") || "{}"); } catch(e) { return {}; } })();
+const ROUTES = (() => { try { return JSON.parse(localStorage.getItem("sw-routes3") || "{}"); } catch(e) { return {}; } })();
 const routeKey = (t, spot) => `${t.lat.toFixed(4)},${t.lon.toFixed(4)}>${spot.lat.toFixed(4)},${spot.lon.toFixed(4)}`;
 const tripActive = () => { const t = tripCfg(); return t.on && t.lat != null && t.lon != null ? t : null; };
 function tripInfo(spot){              // {km, min, eur, approx} ou null
   const t = tripActive(); if (!t || !spot || spot.lat == null) return null;
   const r = ROUTES[routeKey(t, spot)]; if (!r) return null;
   const n = t.ar ? 2 : 1, conso = isEV(t.nrj) ? CONSO_EV[t.size] : CONSO[t.size] * (NRJ_K[t.nrj] || 1), prix = t.prix > 0 ? t.prix : refPrice(t.nrj);
-  const eur = r.km * n * conso / 100 * prix, peage = r.tollKm != null ? Math.round(r.tollKm * n * PEAGE_KM) : null;
+  const eur = r.km * n * conso / 100 * prix, peage = r.toll != null ? Math.round(r.toll * n) : null;
   return {km: Math.round(r.km), min: Math.round(r.min), eur: Math.round(eur), peage, ar: t.ar, approx: !!r.approx, from: t.label, nrj: NRJ_NAME[t.nrj] || "", ev: isEV(t.nrj)};
 }
 const dur = m => m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`;
@@ -3764,17 +3766,61 @@ function tripLine(spot, html = true){
   return html ? `${i.ev ? "🔌" : "🚗"} ${txt} <small>(${what})</small>` : `${i.ev ? "🔌" : "🚗"} Trajet : ${txt} (${what})`;
 }
 const tripSlot = spot => tripActive() ? `<div class="s2trip" data-trip="${esc(spot.id)}">${tripLine(spot) || "🚗 Calcul du trajet…"}</div>` : "";
-// Péages : distance parcourue sur des tronçons à péage × tarif moyen d'une voiture (classe 1) en 2026
-const PEAGE_KM = 0.105;
-function tollKm(j){
-  const steps = (j.portions || []).flatMap(p => p.steps || []); if (!steps.length) return null;
-  let toll = 0, moto = 0, tagged = false;
-  for (const st of steps) {
-    const vals = JSON.stringify(st.attributes || {}).toLowerCase(), d = +st.distance || 0;
-    if (/acces_vehicule_leger/.test(vals) || /péage|peage/.test(vals)) tagged = true;
-    if (/péage|peage/.test(vals)) toll += d; else if (/autorout/.test(vals)) moto += d;
+// ——— Péages (classe 1, tarifs 2026 en vigueur depuis le 1er février 2026) ———
+// Révisés chaque année : TOLL_DATE + table A63 + tarifs au km (tâche programmée de février).
+const TOLL_DATE = "1er février 2026";
+// A63 (Landes et Pays basque) : système ouvert, prix fixe à chaque barrière, relevés sur les grilles Atlandes / ASF.
+// Points = carrefours de l'A63 tels que les trace l'IGN (sorties) ; une barrière est payée si le trajet passe les
+// deux sorties qui l'encadrent ; aux sorties 8 (Capbreton) et 4 (Biarritz), on paie la bretelle si on y sort/entre.
+const A63P = {muret: [44.3652, -0.8487], liposthey: [44.3222, -0.8801], castets: [43.876, -1.1327], magescq: [43.7807, -1.2107],
+  dax: [43.6805, -1.3006], capbreton: [43.6279, -1.3964], ondres: [43.5463, -1.4322], bayonneS: [43.4609, -1.4973],
+  biarritz: [43.4479, -1.5481], bidart: [43.425, -1.5941], sjlS: [43.3731, -1.6733]};
+const A63_TOLLS = [
+  {name: "Saugnacq-et-Muret", eur: 4.40, between: ["muret", "liposthey"]},
+  {name: "Castets", eur: 4.40, between: ["castets", "magescq"]},
+  {name: "Bénesse-Maremne", eur: 4.30, between: ["dax", "ondres"], exit: "capbreton", exitName: "Capbreton", exitEur: 2.00},
+  {name: "La Négresse", eur: 2.80, between: ["bayonneS", "bidart"], exit: "biarritz", exitName: "Biarritz", exitEur: 1.20},
+  {name: "Biriatou", eur: 2.00, border: "sjlS"}];
+// Autres autoroutes (systèmes fermés, à ticket) : km sur tronçons « A péage » × tarif moyen au km du réseau.
+// A10 Paris–Bordeaux 60,90 € ≈ 0,115 €/km ; A64 Toulouse–Bayonne 24,20 € ≈ 0,095 €/km ; A65 Langon–Pau 30,20 € ≈ 0,20 €/km ;
+// ailleurs moyenne nationale 2026 ≈ 0,104 €/km. A63 traitée ci-dessus (barrières).
+const TOLL_KM = {A10: 0.115, A64: 0.095, A65: 0.200, A63: 0, def: 0.104};
+function polyDecode(str){
+  const pts = []; let i = 0, lat = 0, lon = 0;
+  while (i < str.length) {
+    for (const k of [0, 1]) { let r = 0, sh = 0, b; do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32);
+      const v = r & 1 ? ~(r >> 1) : r >> 1; if (k) lon += v; else lat += v; }
+    pts.push([lat / 1e5, lon / 1e5]);
   }
-  return tagged ? {tollKm: toll} : {tollKm: moto, tollGuess: true};   // sans l'attribut, on suppose les autoroutes payantes
+  return pts;
+}
+function routePts(j){                   // points [lat, lon] du tracé, quel que soit le format renvoyé
+  const g = j.geometry; if (!g) return [];
+  if (typeof g === "string") { const a = polyDecode(g), b = a.map(([x, y]) => [y, x]); const ok = p => p[0] > 40 && p[0] < 52; return a.filter(ok).length >= b.filter(ok).length ? a : b; }
+  return (g.coordinates || []).map(([lon, lat]) => [lat, lon]);
+}
+const near = (pts, p, m) => pts.some(q => km(q[0], q[1], p[0], p[1]) * 1000 < m);
+function a63Tolls(pts){                 // € d'un aller sur l'A63, et le détail
+  let eur = 0; const det = [];
+  const hit = k => near(pts, A63P[k], 350);
+  for (const t of A63_TOLLS) {
+    if (t.border) { if (hit(t.border) && pts.some(q => q[1] < -1.70 && q[0] < 43.37)) { eur += t.eur; det.push(t.name); } continue; }
+    const [a, b] = t.between.map(hit);
+    if (a && b) { eur += t.eur; det.push(t.name); }                                  // on passe la barrière
+    else if (t.exit && (a || b) && hit(t.exit)) { eur += t.exitEur; det.push(`sortie ${t.exitName}`); }   // on sort / entre à cette sortie
+  }
+  return {eur, det};
+}
+function otherTolls(j){                 // € des autres autoroutes à péage (moteur pgr, accès « A péage » de la BD TOPO)
+  const steps = (j.portions || []).flatMap(p => p.steps || []); if (!steps.length) return null;
+  let eur = 0, tagged = false;
+  for (const st of steps) {
+    const a = st.attributes || {}, acc = String(a.acces_vehicule_leger || "").toLowerCase(); if (acc) tagged = true;
+    if (!/péage|peage/.test(acc)) continue;
+    const num = String(a.cpx_numero || "").toUpperCase().replace(/\s/g, ""), rate = num in TOLL_KM ? TOLL_KM[num] : TOLL_KM.def;
+    eur += (+st.distance || 0) * rate;
+  }
+  return tagged ? eur : null;
 }
 let routeBusy = null;
 async function fillTrips(){            // calcule les itinéraires manquants pour les spots affichés, puis met les fiches à jour
@@ -3790,15 +3836,20 @@ async function fillTrips(){            // calcule les itinéraires manquants pou
           distanceUnit: "kilometer", timeUnit: "minute", geometryFormat: "polyline"};
         const ask = async extra => { const r = await fetch("https://data.geopf.fr/navigation/itineraire?" + new URLSearchParams({...base, ...extra})); const j = await r.json(); if (!r.ok || !(j.distance > 0)) throw new Error("route"); return j; };
         try {
-          let j, toll = null;
-          // étapes de l'itinéraire avec la nature des routes : on repère les tronçons à péage (BD TOPO : accès « A péage »)
-          try { j = await ask({getSteps: "true", waysAttributes: "nature,acces_vehicule_leger"}); toll = tollKm(j); }
-          catch(e) { j = await ask({getSteps: "false"}); }
-          ROUTES[k] = {km: +j.distance, min: +j.duration, ...(toll ? toll : {})};
+          // distance, durée et tracé : moteur OSRM (le plus réaliste) → barrières de l'A63 ;
+          // autres péages : moteur pgr, seul à donner l'accès « A péage » de la BD TOPO (A63 exclue, déjà comptée)
+          const j = await ask({getSteps: "false"});
+          const a63 = a63Tolls(routePts(j));
+          let other = null;
+          try {
+            const r = await fetch("https://data.geopf.fr/navigation/itineraire?" + new URLSearchParams({...base, resource: "bdtopo-pgr", getSteps: "true", waysAttributes: "acces_vehicule_leger,cpx_numero"}));
+            const jp = await r.json(); if (r.ok && jp.distance > 0) other = otherTolls(jp);
+          } catch(e) {}
+          ROUTES[k] = {km: +j.distance, min: +j.duration, toll: other == null && !a63.eur ? null : a63.eur + (other || 0), tollDet: a63.det, tollPart: other == null};
         } catch(e) {        // secours : distance à vol d'oiseau × 1,3, à 70 km/h de moyenne
           const d = km(t.lat, t.lon, spot.lat, spot.lon) * 1.3; ROUTES[k] = {km: d, min: d / 70 * 60, approx: true};
         }
-        try { localStorage.setItem("sw-routes", JSON.stringify(ROUTES)); } catch(e) {}
+        try { localStorage.setItem("sw-routes3", JSON.stringify(ROUTES)); } catch(e) {}
       }
       document.querySelectorAll(`.s2trip[data-trip="${CSS.escape(spot.id)}"]`).forEach(el => el.innerHTML = tripLine(spot) || "");
     }
@@ -3814,7 +3865,7 @@ function initTrip(){
     const conso = ev ? CONSO_EV[c.size] : CONSO[c.size] * (NRJ_K[c.nrj] || 1);
     const src = ev ? `tarif réglementé EDF option Base au ${TRV_DATE}`
       : FUEL && FUEL[c.nrj] ? `moyenne nationale du ${new Date(FUEL.t).toLocaleDateString("fr-FR", {day: "numeric", month: "long"})} (prix-carburants.gouv.fr)` : "estimation";
-    $("tripref").textContent = `≈ ${String(Math.round(conso * 10) / 10).replace(".", ",")} ${ev ? "kWh" : "L"}/100 km · prix ${c.prix > 0 ? "personnalisé" : src}. Tu peux le modifier.`;
+    $("tripref").textContent = `≈ ${String(Math.round(conso * 10) / 10).replace(".", ",")} ${ev ? "kWh" : "L"}/100 km · prix ${c.prix > 0 ? "personnalisé" : src}. Tu peux le modifier. Péages : tarifs voiture au ${TOLL_DATE} (barrières réelles sur l'A63, moyenne au km ailleurs).`;
   };
   const sum = () => { const c = tripCfg(); $("tripsum").textContent = !c.on ? "désactivé" : c.lat == null ? "adresse à indiquer" : `depuis ${c.label.split(" ").slice(-1)[0] === c.label ? c.label : c.label.replace(/^.*\d{5}\s*/, "") || c.label} · ${c.nrj === "eh" ? "électrique" : NRJ_NAME[c.nrj]}`; };
   const status = () => { sum(); const c = tripCfg(); st.textContent = !c.on ? "" : c.lat == null ? "Indique ton adresse de départ (ou 📍 ta position)." : `Départ : ${c.label}. Coût affiché dans chaque créneau (énergie + péages estimés).`; };
