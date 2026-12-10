@@ -34,7 +34,7 @@ Bon à savoir
 
 Mettre à jour l'appli plus tard
 - Remplace les fichiers dans le dépôt : la tâche se relance et remet le site en ligne.
-- Dans sw.js, change la ligne  const VERSION = "ws-v165";  (ws-v165…)
+- Dans sw.js, change la ligne  const VERSION = "ws-v167";  (ws-v167…)
   pour que les téléphones récupèrent la nouvelle version.
 - Ajouter ou modifier un spot dans index.html suffit : le script lit la liste directement dedans.
 
@@ -415,3 +415,5 @@ ws-v162 : casse-brique retiré ; réglages : un nom de spot trop long ne débord
 ws-v163 : service worker — la copie en cache de la feuille de polices n'est plus servie à l'image de partage (cause des mauvaises polices) ; itinéraires et adresses IGN plus jamais mis en cache ; aucune réponse en erreur gardée. Le zip contient de nouveau les icônes.
 ws-v164 : partage — nouveau bouton « Copier l'image » (PNG dans le presse-papiers), affiché seulement si le navigateur le permet.
 ws-v165 : publication Instagram automatique (@surfwindow33, via Make) — chaque matin (7 h – 9 h 59, heure de Paris), au plus 2 créneaux fiables ou probables à Lacanau Océan dans les 3 jours, jamais deux fois le même ; images 1080 × 1350 en JPEG dans surfwindow.fr/insta/, légende avec hashtags. Réglage : secret GitHub MAKE_WEBHOOK_URL. Lancement manuel : Actions > « Prévisions et mise en ligne » > Run workflow > Instagram = apercu (page de contrôle surfwindow.fr/insta/apercu.html, rien n'est publié) ou publier.
+ws-v166 : Instagram — publication le lundi et le vendredi vers 7 h (heure de Paris) : un carrousel par publication, avec une image récap de toutes les sessions de la période (lundi → jeudi, vendredi → dimanche) puis une image par session. Réglages fixés dans scripts/insta.mjs (RULES) : houle 0,4 à 2 m, période ≥ 8 s, vent ≤ 4 Bft offshore ou sideshore, 3 h minimum. Make : module « Create a carousel post », champ des médias = {{1.media}}.
+ws-v167 : Instagram — plus de carrousel : chaque publication (lundi et vendredi vers 7 h) est une seule image récap listant toutes les sessions de la période, avec sa légende. Make : module « Create a Photo Post » (Photo URL = {{1.image_url}}, Caption = {{1.caption}}).
