@@ -1,7 +1,13 @@
-# Ride Slots ! – met à jour les prévisions et publie le site sur GitHub Pages.
+# Surf Window – met à jour les prévisions et publie le site sur GitHub Pages.
 # Tourne toutes les 3 heures (heures UTC), à chaque modification du dépôt, et à la demande
 # (onglet Actions > « Prévisions et mise en ligne » > Run workflow).
 # Prérequis : Settings > Pages > Build and deployment > Source = « GitHub Actions ».
+#
+# Instagram (@surfwindow33) : le passage du matin (7 h – 9 h 59, heure de Paris) choisit au plus 2 créneaux
+# à Lacanau, fabrique les images (surfwindow.fr/insta/) puis prévient Make, qui publie.
+# Secret nécessaire : Settings > Secrets and variables > Actions > MAKE_WEBHOOK_URL (adresse du webhook Make).
+# Lancement manuel : « Instagram » = apercu (images + page surfwindow.fr/insta/apercu.html, rien n'est publié),
+# publier (publie tout de suite), off (rien), auto (comme les passages programmés).
 name: Prévisions et mise en ligne
 
 on:
@@ -10,6 +16,12 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+    inputs:
+      insta:
+        description: "Instagram"
+        type: choice
+        options: [auto, apercu, publier, off]
+        default: auto
 
 permissions:
   contents: read
@@ -27,6 +39,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      INSTA_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.insta || (github.event_name == 'schedule' && 'auto' || 'off') }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -42,8 +56,29 @@ jobs:
         run: node scripts/fetch-data.mjs _site
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - name: Instagram – faut-il préparer des posts ?
+        id: insta
+        run: node scripts/insta.mjs check _site
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - name: Instagram – installer le navigateur
+        if: steps.insta.outputs.run == 'true'
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Instagram – préparer les images et les légendes
+        if: steps.insta.outputs.run == 'true'
+        continue-on-error: true   # un souci Instagram ne doit jamais bloquer la mise à jour du site
+        run: node scripts/insta.mjs prepare _site
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - id: deploy
         uses: actions/deploy-pages@v5
+      - name: Instagram – envoyer à Make
+        if: steps.insta.outputs.run == 'true'
+        run: node scripts/insta-send.mjs _site
+        env:
+          MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
