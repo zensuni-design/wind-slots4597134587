@@ -13,7 +13,7 @@
 //   off     → rien
 //
 // Chaque publication = une image récap (toutes les sessions de la période, une ligne par session) et sa légende.
-// Période couverte : du jour de publication jusqu'à la veille de la suivante (lundi → jeudi, vendredi → dimanche).
+// Période couverte : les 7 prochains jours (jour de publication compris).
 // Mémoire : insta/posted.json, recopié à chaque passage depuis le site en ligne (une seule publication par jour).
 
 import fs from "node:fs";
@@ -24,7 +24,7 @@ const [cmd = "check", site = "_site"] = process.argv.slice(2);
 const MODE = (process.env.INSTA_MODE || "auto").trim();
 const SPOT = process.env.INSTA_SPOT || "lacanau-ocean";
 // Réglages de la recherche (mêmes clés que les réglages du site) — fixés ici pour l'instant
-const RULES = {hmin: 0.4, hmax: 2.0, pmin: 8, pmax: 20, bft: 4, offs: "off,side", dmin: 3};
+const RULES = {hmin: 0.4, hmax: 2.0, pmin: 8, pmax: 20, bft: 4, offs: "off,side", dmin: 3, ...JSON.parse(process.env.INSTA_RULES || "{}")};
 const RULES_TXT = "Houle 0,4 à 2 m · période ≥ 8 s · vent ≤ 4 Bft, offshore ou sideshore · 3 h minimum";
 const PUB_DAYS = [1, 5];   // lundi, vendredi (0 = dimanche)
 const SITE_URL = (process.env.SITE_URL || "https://surfwindow.fr").replace(/\/$/, "");
@@ -34,13 +34,13 @@ const out = (k, v) => { if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process
 const paris = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Paris"}));
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const today = ymd(paris);
-// prochaine publication après aujourd'hui → fin de la période couverte
-let ahead = 1; while (!PUB_DAYS.includes((paris.getDay() + ahead) % 7)) ahead++;
+const ahead = 7;   // jours couverts par chaque publication
 const end = new Date(paris); end.setDate(end.getDate() + ahead);
 const last = new Date(end); last.setDate(last.getDate() - 1);
 const short = d => d.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "short"});
-const TITLE = last.getDay() === 0 && ahead <= 3 ? "Les sessions du week-end" : "Les sessions de la semaine";
-const SUB = ahead === 1 ? short(paris) : `${short(paris)} → ${short(last)}`;
+const TITLE = "Les 7 prochains jours";
+const SUB = paris.getMonth() === last.getMonth()
+  ? `${paris.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric"})} → ${short(last)}` : `${short(paris)} → ${short(last)}`;
 
 async function loadPosted(){
   try {
