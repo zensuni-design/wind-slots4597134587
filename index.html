@@ -2935,7 +2935,7 @@ async function shareFontCSS(){
   return FONT_CSS = blocks.map(b => b.replace(/url\(([^)]+)\)/g, (m, u) => `url(${data[u.replace(/["']/g, "")] || u.replace(/["']/g, "")})`)).join("\n");
 }
 // Image « carte postale » du créneau (1080 × 1350) : bandeau, logo, spot, jour, la fiche telle qu'à l'écran, l'adresse du site
-async function shareImage(el, spot, c){
+async function shareImage(el, spot, c, opt = {}){
   if (document.fonts) await Promise.all(["400 80px 'Lilita One'", "400 80px Bungee", "400 80px Bangers", "700 40px Orbitron", "900 40px Nunito", "800 28px Nunito"].map(f => document.fonts.load(f).catch(() => {})));
   const CW = 960, sc = Math.max(1.5, Math.min(4, CW / el.offsetWidth));
   // La fiche est capturée telle qu'affichée, sans ses boutons. html-to-image laisse le navigateur dessiner
@@ -2966,8 +2966,9 @@ async function shareImage(el, spot, c){
   el.classList.remove("shot");
   if (!card) throw new Error("capture");
   // hauteur calée sur la fiche (plus de vide) : en-tête 370 px + fiche + pied 140 px, plafonnée à 1500
-  const W = 1080, CY = 370, FOOT = 140, ch0 = card.height * CW / card.width, chh0 = Math.min(ch0, 1500 - CY - FOOT);
-  const H = Math.round(CY + chh0 + FOOT), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  // opt.insta : format Instagram fixe 1080 × 1350 (4:5), accroche sous la fiche, JPEG
+  const W = 1080, CY = 370, FOOT = 140, ch0 = card.height * CW / card.width, chh0 = Math.min(ch0, (opt.insta ? 1350 - 150 : 1500) - CY - FOOT);
+  const H = opt.insta ? 1350 : Math.round(CY + chh0 + FOOT), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const g = cv.getContext("2d"), css = getComputedStyle(document.documentElement), V = (k, d) => css.getPropertyValue(k).trim() || d;
   const OBK = document.documentElement.dataset.theme === "outback";
   const C = {bg: V("--bg", "#14123A"), yel: V("--yel", "#FFE14D"), pink: V("--pink", "#FF3D7F"), cyan: V("--cyan", "#00E5FF"), muted: V("--muted", "#B9B4FF"), ink: V("--ink", "#fff")};
@@ -3009,7 +3010,13 @@ async function shareImage(el, spot, c){
   g.lineWidth = 5; g.strokeStyle = "#000"; rr(cx, cy, cw, chh, 24); g.stroke();
   // pied : invitation + adresse
   const fy = H - 64;
-  const ti = tripInfo(spot);
+  const ti = opt.insta ? null : tripInfo(spot);
+  if (opt.insta) {   // accroche centrée dans l'espace entre la fiche et le pied
+    const ty = (cy + chh + 10 + fy - 40) / 2;
+    g.textAlign = "center"; g.font = "900 40px Nunito, sans-serif"; g.fillStyle = C.yel;
+    g.fillText(opt.tag || `Session repérée à ${spot.name}`, W / 2, ty);
+    g.font = "800 28px Nunito, sans-serif"; g.fillStyle = C.muted; g.fillText("houle · vent · marée réunis", W / 2, ty + 44); g.textAlign = "left";
+  }
   if (ti) {
     g.font = "900 28px Nunito, sans-serif"; g.fillStyle = C.ink;
     let tl = `${ti.ev ? "🔌" : "🚗"} ${ti.approx ? "≈ " : ""}${ti.km} km · ${dur(ti.min)} · ≈ ${ti.eur + (ti.peage || 0)} € ${ti.ar ? "A/R" : "aller"}`;
@@ -3020,8 +3027,46 @@ async function shareImage(el, spot, c){
   g.fillStyle = C.pink; rr(px + 6, fy - 34 + 6, uw + 56, 64, 32); g.fill();
   g.fillStyle = C.yel; rr(px, fy - 34, uw + 56, 64, 32); g.fill(); g.lineWidth = 4; g.strokeStyle = "#000"; g.stroke();
   g.fillStyle = "#000"; g.fillText(url, px + 28, fy + 10);
-  return await new Promise(ok => cv.toBlob(ok, "image/png"));
+  return await new Promise(ok => opt.insta ? cv.toBlob(ok, "image/jpeg", 0.9) : cv.toBlob(ok, "image/png"));
 }
+// ——— Publication Instagram automatique (appelée par le script GitHub, pas par les visiteurs) ———
+// SW_INSTA({spot, n, skip}) : les n meilleurs créneaux à venir du spot (fiables ou probables, 3 jours max),
+// hors ceux déjà publiés (skip = clés), avec image 1080 × 1350 en JPEG (base64) et légende.
+function instaCaption(spot, c){
+  const dd = new Date(c.day + "T12:00").toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"}), day = dd.charAt(0).toUpperCase() + dd.slice(1);
+  const hv = fmt1(c.shlo) === fmt1(c.shhi) ? fmt1(c.shhi) : `${fmt1(c.shlo)} à ${fmt1(c.shhi)}`;
+  const bft = c.bftlo === c.bfthi ? `${c.bfthi} Bft` : `${c.bftlo}–${c.bfthi} Bft`;
+  const kind = {off: "offshore", side: "sideshore", on: "onshore"}[c.sideBest];
+  const hr = t => +t.slice(11, 13) + +t.slice(14, 16) / 60, a = hr(c.start), b = hr(c.end) || 24;
+  const m = (c.sea && c.sea.tl || []).find(x => x.k !== "MI" && x.h >= a && x.h <= b);
+  const tA = c.tlo == null ? "" : (c.tlo === c.thi ? `${c.tlo}°` : `${c.tlo}–${c.thi}°`), sst = c.sea && c.sea.sst != null ? `${c.sea.sst}°` : "";
+  return [`🌊 Session repérée à ${spot.name}`,
+    `📅 ${day} · ${hhmm(c.start)} – ${hhmm(c.end)} (${c.len} h)`,
+    `📏 Houle ≈ ${hv} m · ${dirName(c.sd)} · ${c.sp} s`,
+    `💨 Vent ${dirName(c.dir)} ${bft}${kind ? " · " + kind : ""}`,
+    m ? `🌗 ${m.k === "PM" ? "Pleine mer" : "Basse mer"} vers ${Math.floor(m.h)}h` : "",
+    tA || sst ? `🌡️ ${[tA && "Air " + tA, sst && "eau " + sst].filter(Boolean).join(" · ")}` : "",
+    `✅ Prévision : ${CONF[c.conf].toLowerCase()}`, "",
+    "Tes créneaux sur tes spots 👉 lien en bio (surfwindow.fr)", "",
+    "#lacanau #lacanauocean #surf #surflacanau #gironde #aquitaine #surffrance #surfforecast"].filter((l, i, t) => l || t[i - 1]).join("\n");
+}
+window.SW_INSTA = async ({spot: sid = "lacanau-ocean", n = 2, skip = [], days = 3} = {}) => {
+  const now = Date.now(), lim = now + days * 864e5;
+  const cand = Object.values(SLOTREG).filter(r => r.spot.id === sid && r.c.conf <= 2)
+    .filter(r => { const t = new Date(r.c.start).getTime(); return t > now + 36e5 && t < lim; })
+    .map(r => ({...r, key: `${r.spot.id}/${r.c.start.slice(0, 16)}`})).filter(r => !skip.includes(r.key))
+    .sort((x, y) => x.c.conf - y.c.conf || y.c.len - x.c.len || x.c.start.localeCompare(y.c.start)).slice(0, n)
+    .sort((x, y) => x.c.start.localeCompare(y.c.start));
+  const out = [];
+  for (const r of cand) {
+    const el = $(slotId(r.spot, r.c)); if (!el) continue;
+    el.scrollIntoView({block: "center"}); await new Promise(ok => setTimeout(ok, 300));
+    const blob = await shareImage(el, r.spot, r.c, {insta: true});
+    const b64 = await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1]); f.readAsDataURL(blob); });
+    out.push({key: r.key, start: r.c.start, end: r.c.end, caption: instaCaption(r.spot, r.c), jpeg: b64});
+  }
+  return out;
+};
 // Fenêtre de partage : aperçu de l'image, puis Envoyer (menu du téléphone), Télécharger, Copier le texte et le lien
 function shareDlg(){
   let d = $("sharedlg"); if (d) return d;
