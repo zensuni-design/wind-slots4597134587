@@ -34,7 +34,7 @@ Bon à savoir
 
 Mettre à jour l'appli plus tard
 - Remplace les fichiers dans le dépôt : la tâche se relance et remet le site en ligne.
-- Dans sw.js, change la ligne  const VERSION = "ws-v174";  (ws-v174…)
+- Dans sw.js, change la ligne  const VERSION = "ws-v176";  (ws-v176…)
   pour que les téléphones récupèrent la nouvelle version.
 - Ajouter ou modifier un spot dans index.html suffit : le script lit la liste directement dedans.
 
@@ -424,3 +424,5 @@ ws-v171 : nouveaux critères de recherche (tout coché par défaut) — Météo 
 ws-v172 : critère Périodes — ajout de « Semaine » (lun.–ven.) et « Week-end » (sam.–dim.), cochés par défaut, au moins un des deux ; ex. « Week-end » seul pour ne voir que les créneaux du samedi et du dimanche.
 ws-v173 : Périodes — un jour férié compte comme un jour de repos : il suit la case « Week-end » même s'il tombe en semaine (et reste écarté si « Fériés » est décochée).
 ws-v174 : Périodes sur PC — plus de retour à la ligne de « Week-end » ni de débordement de « Vacances » (cases à la largeur de leur mot, texte un peu plus petit dans le panneau étroit, trait d'union insécable).
+ws-v175 : Le texte « Prévisions mises à jour… » ne déborde plus sur l’ombre du bouton « Chercher les créneaux ».
+ws-v176 : Nouvelle pastille « Ce jour-là ? » en haut (avec la tête du gars à la gourde) : houle, période, direction, vent à 9 h / 13 h / 17 h (force, sens offshore/sideshore/onshore) et heures des marées d’un spot pour un jour des 3 derniers mois (modèles Open-Meteo archivés).

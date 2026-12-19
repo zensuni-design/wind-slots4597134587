@@ -951,6 +951,35 @@ dialog.study{width:min(980px,96vw)}
 .panel .ctl .lbl output{font:400 18px/1 "Lilita One",sans-serif!important;letter-spacing:.3px}
 .panel .seg3 span{font:800 13px/1 Nunito,sans-serif;letter-spacing:0;text-transform:none;padding:7px 0 6px}
 .panel #status{font:700 13px/1.3 Nunito,sans-serif;letter-spacing:0}
+#status{margin-top:14px!important}
+.htop .pastl{position:static;white-space:nowrap}
+.pastl img{width:20px;height:20px;border-radius:50%;border:1.5px solid #000;background:#fff;margin:-3px 0 -3px -6px}
+@media(max-width:600px){.htop .pastl{padding:4px 9px 4px 6px!important;font-size:11.5px!important}.htop .pastl img{width:18px;height:18px;margin:-2px 0 -2px -2px}}
+#pastdlg{width:min(460px,94vw)}
+#pastdlg .ph{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+#pastdlg .ph img{flex:none;width:64px;height:64px;border-radius:50%;border:3px solid #000;background:#fff}
+#pastdlg .ph h3{margin:0;font:400 22px/1.1 "Lilita One",Nunito,sans-serif;color:var(--yel)}
+#pastdlg .ph .close{margin-left:auto;flex:none}
+#pastdlg .pf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+#pastdlg select,#pastdlg input{width:100%;min-width:0;box-sizing:border-box;border:2.5px solid #000;border-radius:10px;padding:8px;font:800 14px Nunito,sans-serif;background:#fff;color:#000;min-height:40px}
+#pastdlg .pchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+#pastdlg .pchips button{width:auto;min-height:0;margin:0;padding:4px 10px;border:2px solid #000;border-radius:999px;background:var(--bg);color:var(--ink,#fff);font:800 12px Nunito,sans-serif;box-shadow:none;letter-spacing:0;text-transform:none}
+#pastdlg .pchips button.on{background:var(--cyan);color:#000}
+.pres{border:3px solid #000;border-radius:14px;box-shadow:5px 5px 0 var(--cyan);padding:12px 14px;color:#fff}
+.pres h4{margin:0 0 8px;font:900 15px Nunito,sans-serif;color:#fff}
+.pres .sw{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.pres .sw big{white-space:nowrap;flex:none;font:400 46px/1 "Lilita One",Nunito,sans-serif;color:var(--mag);-webkit-text-stroke:2px #000;paint-order:stroke}
+.pres.big .sw big{color:#fff}
+.pres .sw span{font:800 15px Nunito,sans-serif}
+.pres .row{display:grid;grid-template-columns:62px 1fr;align-items:start;gap:8px;margin:8px 0;font:800 14px Nunito,sans-serif}
+.pres .row>div{display:flex;flex-wrap:wrap;gap:6px}
+.pres .row>em{font-style:normal;opacity:.85;font-size:12px;padding-top:5px}
+.pres .w,.pres .t{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.28);border-radius:10px;padding:3px 8px}
+.pres .w small{opacity:.8}
+.pwait{padding:18px 0;text-align:center;font:800 14px Nunito,sans-serif;color:var(--muted)}
+.pwait i{display:inline-block;width:1em;height:1em;border:.16em solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.15em;animation:spin .8s linear infinite;margin-right:6px}
+#pastdlg .pnote{margin:10px 0 0;font:700 11px/1.35 Nunito,sans-serif;opacity:.7}
+
 .panel .ctl{grid-template-columns:62px minmax(0,1fr) auto}
 .presets{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:8px;margin:0 0 12px}
 #preset{width:100%;min-height:0;padding:7px 30px 7px 10px;font:800 14px Nunito,sans-serif;color:#fff;background:var(--inset);border:2px solid #000;border-radius:8px;
@@ -1259,7 +1288,7 @@ html[data-theme=night] .slot :is(.ta,.tw,.so-side,.so-off,.so-on,a){text-shadow:
 <header>
   <canvas id="hdrcv" aria-hidden="true"></canvas>
   <div class="hwrap">
-    <div class="htop"><label class="themesel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><select id="themesel" aria-label="Thème de l'appli"><option value="neon">Neon</option><option value="outback">Outback</option><option value="toxic">Toxic Tropic</option><option value="night">Night Drive</option></select></label><a class="donb instab" href="https://www.instagram.com/surfwindow33/" target="_blank" rel="noopener" aria-label="Surf Window sur Instagram (@surfwindow33) — pour nous contacter aussi" title="@surfwindow33 — écris-nous en message privé"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8A3.6 3.6 0 0 0 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6A3.6 3.6 0 0 0 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span class="dl">Instagram</span><span class="ds">Insta</span></a><a class="donb" id="donb" href="#" target="_blank" rel="noopener" hidden aria-label="Soutenir Surf Window sur Ko-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="dl">Soutenir</span><span class="ds">Soutenir</span></a></div>
+    <div class="htop"><a class="donb pastl" id="pastb" href="#" title="Houle, vent et marées des 3 derniers mois" aria-label="Quelles étaient les conditions ce jour-là ? Houle, vent et marées des 3 derniers mois"><img src="img/hist.webp?v=175" alt="" width="20" height="20"><span>Ce jour-là ?</span></a><label class="themesel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><select id="themesel" aria-label="Thème de l'appli"><option value="neon">Neon</option><option value="outback">Outback</option><option value="toxic">Toxic Tropic</option><option value="night">Night Drive</option></select></label><a class="donb instab" href="https://www.instagram.com/surfwindow33/" target="_blank" rel="noopener" aria-label="Surf Window sur Instagram (@surfwindow33) — pour nous contacter aussi" title="@surfwindow33 — écris-nous en message privé"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8A3.6 3.6 0 0 0 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6A3.6 3.6 0 0 0 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span class="dl">Instagram</span><span class="ds">Insta</span></a><a class="donb" id="donb" href="#" target="_blank" rel="noopener" hidden aria-label="Soutenir Surf Window sur Ko-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="dl">Soutenir</span><span class="ds">Soutenir</span></a></div>
     <h1 class="logo"><b class="lw" id="lw">Surf</b> <span id="lword">Window</span></h1>
     <div class="lslots" id="lslots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <p class="tagline" id="tagline"><span class="mg">Wing, windsurf, kite :</span> trouve les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.</p>
@@ -1379,6 +1408,13 @@ html[data-theme=night] .slot :is(.ta,.tw,.so-side,.so-off,.so-on,a){text-shadow:
     <div class="svtxt" id="svtxt"></div>
   </div>
   <p class="hint">Images : Copernicus Sentinel-2 (ESA), via Earth Search (Element 84, AWS Open Data), 10 m par pixel. Marée et houle au moment de la prise de vue : Open-Meteo Marine (modèles, maille ~8 km). Coefficients estimés à partir du marnage, indicatifs (petit &lt; 60, moyen 60–90, grand &gt; 90).</p>
+</dialog>
+<dialog id="pastdlg" aria-labelledby="pastt">
+  <div class="ph"><img src="img/hist.webp?v=175" alt="" width="64" height="64"><h3 id="pastt">Quelles étaient les conditions ce jour‑là ?</h3><button type="button" class="ghost close" id="pastclose" aria-label="Fermer">✕</button></div>
+  <div class="pf"><select id="pastspot" aria-label="Spot"></select><input type="date" id="pastdate" aria-label="Date"></div>
+  <div class="pchips" id="pastchips"></div>
+  <div id="pastres" aria-live="polite"></div>
+  <p class="pnote">Données des modèles Open-Meteo archivées (pas des mesures de bouée) · jusqu'à 3 mois en arrière.</p>
 </dialog>
 <dialog id="coefdlg" aria-labelledby="coeft">
   <div class="dhead"><h3 id="coeft">Taille des vagues (effet de repli)</h3><button type="button" class="ghost close" id="coefclose" aria-label="Fermer">✕</button></div>
@@ -2081,7 +2117,7 @@ function init(){
     labels(true); save(read());
   });
   setMode(MODE, false);
-  initFace(); initCoef(); initCoefInfo(); initDanger(); initSfx(); initDiag(); initRegions(); initPresets(); initBackup(); initStudy(); initLogoSlots();
+  initFace(); initCoef(); initCoefInfo(); initDanger(); initSfx(); initDiag(); initRegions(); initPresets(); initBackup(); initPast(); initStudy(); initLogoSlots();
   if (DON_URL) { $("donb").href = DON_URL; $("donb").hidden = false; }
   // Thème : mémorisé sur l'appareil (même en consultant un lien partagé)
   { const sel = $("themesel"), cur = document.documentElement.dataset.theme || "neon";
@@ -3443,7 +3479,7 @@ function mapPhases(c){
 // ——— Casse-brique minimaliste (proposé quand aucun créneau n'est trouvé) ———
 // ——— Sauvegarde / chargement des réglages dans un fichier .json ———
 // Contient : spots favoris et ajoutés, critères de recherche, thème.
-// L'option « coût du trajet » a été retirée (ws-v174) : on efface ce qu'elle avait gardé sur l'appareil.
+// L'option « coût du trajet » a été retirée (ws-v176) : on efface ce qu'elle avait gardé sur l'appareil.
 try { ["sw-trip", "sw-routes", "sw-routes2", "sw-routes3", "sw-routes4"].forEach(k => localStorage.removeItem(k)); } catch(e) {}
 function initBackup(){
   const log = $("bkplog"), file = $("bkpfile"); if (!log) return;
@@ -3644,6 +3680,97 @@ function animateWind(cv, S, dir, w, sdir, sper){
 }
 function closeMap(){ cancelAnimationFrame(rafId); const d = $("mapdlg"); if (d.open) d.close(); }
 const SLOTREG = {};
+
+// ===== « Ce jour-là ? » : conditions passées d'un spot (jusqu'à 92 jours en arrière, données des modèles archivées) =====
+const PAST_MAX = 92, pastCache = {};
+const parisDay = (ms = Date.now()) => new Intl.DateTimeFormat("fr-CA", {timeZone: "Europe/Paris"}).format(new Date(ms));
+const dayAdd = (day, n) => { const d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+function initPast(){
+  const dlg = $("pastdlg"), sel = $("pastspot"), inp = $("pastdate"), chips = $("pastchips");
+  const close = () => dlg.close();
+  $("pastclose").addEventListener("click", close);
+  dlg.addEventListener("click", e => { if (e.target === dlg) close(); });
+  const today = () => parisDay();
+  const lastDow = dow => { let d = dayAdd(today(), -1); while (new Date(d + "T12:00:00Z").getUTCDay() !== dow) d = dayAdd(d, -1); return d; };
+  const CH = [["Hier", () => dayAdd(today(), -1)], ["Samedi dernier", () => lastDow(6)], ["Dimanche dernier", () => lastDow(0)], ["Il y a 1 mois", () => dayAdd(today(), -30)]];
+  chips.innerHTML = CH.map(([l], k) => `<button type="button" data-k="${k}">${l}</button>`).join("");
+  const mark = () => chips.querySelectorAll("button").forEach((b, k) => b.classList.toggle("on", CH[k][1]() === inp.value));
+  chips.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; inp.value = CH[+b.dataset.k][1](); mark(); pastShow(); });
+  inp.addEventListener("change", () => { mark(); pastShow(); });
+  sel.addEventListener("change", pastShow);
+  $("pastb").addEventListener("click", e => {
+    e.preventDefault(); track && track("Ce jour-là");
+    const favs = favSpots(), fid = new Set(favs.map(s => s.id)), others = allSpots().filter(s => !fid.has(s.id)).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+    const cur = sel.value, opt = s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`;
+    sel.innerHTML = (favs.length ? `<optgroup label="Mes spots">${favs.map(opt).join("")}</optgroup><optgroup label="Autres spots">` : "") + others.map(opt).join("") + (favs.length ? "</optgroup>" : "");
+    if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
+    inp.max = dayAdd(today(), -1); inp.min = dayAdd(today(), -PAST_MAX);
+    if (!inp.value || inp.value > inp.max || inp.value < inp.min) inp.value = lastDow(6);
+    mark(); dlg.showModal(); pastShow();
+  });
+}
+async function pastShow(){
+  const spot = allSpots().find(s => s.id === $("pastspot").value), day = $("pastdate").value, out = $("pastres");
+  if (!spot || !day) { out.innerHTML = ""; return; }
+  if (day > $("pastdate").max || day < $("pastdate").min) { out.innerHTML = `<p class="pwait">Choisis un jour entre hier et il y a 3 mois.</p>`; return; }
+  const key = spot.id + "|" + day; out.dataset.key = key;
+  out.innerHTML = `<p class="pwait"><i></i>Recherche des conditions…</p>`;
+  try {
+    const d = pastCache[key] || (pastCache[key] = await pastFetch(spot, day));
+    if (out.dataset.key === key) out.innerHTML = pastHTML(spot, day, d);
+  } catch(e) {
+    delete pastCache[key];
+    if (out.dataset.key === key) out.innerHTML = `<p class="pwait">Impossible de récupérer les conditions de ce jour pour l'instant. Réessaie plus tard.</p>`;
+  }
+}
+async function pastFetch(spot, day){
+  const q = {latitude: spot.lat, longitude: spot.lon, timezone: "Europe/Paris", start_date: dayAdd(day, -1), end_date: dayAdd(day, 1)};
+  const mu = "https://marine-api.open-meteo.com/v1/marine?" + new URLSearchParams({...q, cell_selection: "sea",
+    hourly: "swell_wave_height,swell_wave_period,swell_wave_direction,wave_height,wave_period,wave_direction,sea_level_height_msl"});
+  const wu = "https://api.open-meteo.com/v1/forecast?" + new URLSearchParams({...q, hourly: "wind_speed_10m,wind_direction_10m", wind_speed_unit: "kn"});
+  const [m, w] = await Promise.all([fetchRetry(mu, 3).then(r => r.ok ? r.json() : null), fetchRetry(wu, 3).then(r => r.ok ? r.json() : null)]);
+  if (!m?.hourly && !w?.hourly) throw new Error("indisponible");
+  return {m: m?.hourly || null, w: w?.hourly || null};
+}
+function pastHTML(spot, day, {m, w}){
+  const face = faceOf(spot), coef = coefOf(spot), wsea = isWindSea(spot);
+  const nice = new Date(day + "T12:00:00Z").toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", timeZone: "UTC"});
+  let swell = `<div class="sw"><span>Houle indisponible ce jour-là</span></div>`, k = 0, tides = "";
+  if (m) {
+    const pk = (a, b, i) => m[a]?.[i] ?? m[b]?.[i];
+    const iDay = m.time.map((t, i) => [t, i]).filter(([t]) => t.slice(0, 10) === day && t.slice(11, 13) >= "08" && t.slice(11, 13) <= "18").map(x => x[1]);
+    const hs = [], ps = [], ds = [];
+    for (const i of iDay) {
+      const raw = wsea ? pk("wave_height", "swell_wave_height", i) : pk("swell_wave_height", "wave_height", i);
+      const p = wsea ? pk("wave_period", "swell_wave_period", i) : pk("swell_wave_period", "wave_period", i);
+      const d = wsea ? pk("wave_direction", "swell_wave_direction", i) : pk("swell_wave_direction", "wave_direction", i);
+      if (raw != null) hs.push(raw * coef * dirF(d, face)); if (p != null) ps.push(p); if (d != null) ds.push(d);
+    }
+    if (hs.length) {
+      const avg = a => a.reduce((x, y) => x + y, 0) / a.length, v = avg(hs);
+      const dm = ds.length ? (Math.atan2(avg(ds.map(x => Math.sin(x * Math.PI / 180))), avg(ds.map(x => Math.cos(x * Math.PI / 180)))) * 180 / Math.PI + 360) % 360 : null;
+      while (k < WZ.length && v >= WZ[k]) k++;
+      swell = `<div class="sw"><big>${fmt1(v)} m</big><span>${ps.length ? `période ${Math.round(avg(ps))} s` : ""}${dm != null ? ` · houle ${dirName(dm)}` : ""}</span></div>`;
+    }
+    const lv = m.sea_level_height_msl;
+    if (!isMed(spot) && lv && lv.some(x => x != null)) {
+      const t0 = Date.parse(m.time[0] + ":00Z");
+      const ex = tideExtrema(lv).map(e => { const t = new Date(t0 + e.x * 3600e3).toISOString(); return {hi: e.hi, t}; }).filter(e => e.t.slice(0, 10) === day);
+      if (ex.length) tides = `<div class="row"><em>Marées</em><div>${ex.map(e => `<span class="t">${e.hi ? "PM" : "BM"} ${e.t.slice(11, 16).replace(":", "h")}</span>`).join("")}</div></div>`;
+    }
+  }
+  let wind = "";
+  if (w) {
+    const cells = [9, 13, 17].map(hh => {
+      const i = w.time.indexOf(day + "T" + String(hh).padStart(2, "0") + ":00"); if (i < 0) return "";
+      const kn = pick(w, "wind_speed_10m", i), dir = pick(w, "wind_direction_10m", i); if (kn == null) return "";
+      const side = windSide(dir, face);
+      return `<span class="w" title="${Math.round(kn)} nœuds${dir != null ? ", vent de " + dirName(dir) : ""}">${hh}h <small>${toBft(kn)} Bft${dir != null ? " " + dirName(dir) : ""}</small>${side ? ` <span class="offt ${side}">${SIDE_LBL[side]}</span>` : ""}</span>`;
+    }).join("");
+    if (cells) wind = `<div class="row"><em>Vent</em><div>${cells}</div></div>`;
+  }
+  return `<div class="pres${k >= 4 ? " big" : ""}" style="background:var(--wz${k})"><h4>${esc(spot.name)} · ${nice}</h4>${swell}${wind}${tides}</div>`;
+}
 // ================= MODE SURF =================
 // Houle (Open-Meteo Marine) : houle primaire si disponible, sinon hauteur/période des vagues
 async function fetchSurfMarine(spot, days){
