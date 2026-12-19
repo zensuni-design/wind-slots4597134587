@@ -34,7 +34,7 @@ Bon à savoir
 
 Mettre à jour l'appli plus tard
 - Remplace les fichiers dans le dépôt : la tâche se relance et remet le site en ligne.
-- Dans sw.js, change la ligne  const VERSION = "ws-v168";  (ws-v168…)
+- Dans sw.js, change la ligne  const VERSION = "ws-v170";  (ws-v170…)
   pour que les téléphones récupèrent la nouvelle version.
 - Ajouter ou modifier un spot dans index.html suffit : le script lit la liste directement dedans.
 
@@ -418,3 +418,5 @@ ws-v165 : publication Instagram automatique (@surfwindow33, via Make) — chaque
 ws-v166 : Instagram — publication le lundi et le vendredi vers 7 h (heure de Paris) : un carrousel par publication, avec une image récap de toutes les sessions de la période (lundi → jeudi, vendredi → dimanche) puis une image par session. Réglages fixés dans scripts/insta.mjs (RULES) : houle 0,4 à 2 m, période ≥ 8 s, vent ≤ 4 Bft offshore ou sideshore, 3 h minimum. Make : module « Create a carousel post », champ des médias = {{1.media}}.
 ws-v167 : Instagram — plus de carrousel : chaque publication (lundi et vendredi vers 7 h) est une seule image récap listant toutes les sessions de la période, avec sa légende. Make : module « Create a Photo Post » (Photo URL = {{1.image_url}}, Caption = {{1.caption}}).
 ws-v168 : Instagram — le récap couvre les 7 prochains jours ; chaque ligne prend la couleur du créneau (taille des vagues) avec la tête dessinée dans une pastille ; étiquette de fiabilité blanche bordée de noir. Réglages de test possibles via la variable INSTA_RULES (JSON).
+ws-v169 : bouton « Instagram » (@surfwindow33) en haut, à côté de « Soutenir » (le contact passe par Instagram) ; tarif réglementé de l'électricité mis à jour automatiquement par le script (open data CRE, option Base 6 kVA → data/electricite.json) ; nouveau workflow « Rappel péages » qui ouvre chaque 3 février un ticket GitHub avec les tarifs de péage à vérifier.
+ws-v170 : option « Calculer le coût du trajet » retirée (réglage, ligne dans les créneaux, image et texte de partage, itinéraires IGN, péages, prix carburants et électricité) ; les données qu'elle gardait sur l'appareil sont effacées ; sauvegarde des réglages sans le trajet ; workflow « Rappel péages » supprimé ; le script ne récupère plus les prix des carburants ni de l'électricité.

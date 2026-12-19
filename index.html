@@ -1072,7 +1072,8 @@ header{min-height:clamp(150px,18vw,240px)!important}
 .donb:hover{background:color-mix(in srgb,var(--sky0) 80%,transparent)!important;border-color:var(--yel)!important;transform:none}
 .donb[hidden]{display:none}
 .donb .ds{display:none}
-@media(max-width:600px){.donb{top:10px;right:10px;padding:5px 10px;font-size:12px}.donb .dl{display:none}.donb .ds{display:inline}}
+.instab svg{color:var(--cyan)!important}
+@media(max-width:600px){.donb{top:10px;right:10px;padding:5px 10px;font-size:12px}.donb .dl{display:none}.donb .ds{display:inline}.instab .ds{display:none}.instab{padding:5px 8px!important}}
 /* « Installer l'appli » plus visible */
 .futb.install{color:#000;background:var(--yel);border:2px solid #000;box-shadow:2px 2px 0 var(--pink)}
 .futb.install:hover{color:#000;background:#fff3a0}
@@ -1197,30 +1198,6 @@ html[data-theme=outback] h2,html[data-theme=outback] .ovh h2{font-family:Bungee,
 @keyframes bl{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.bkp .cur{animation:none}}
 .trip summary small{font:700 13px Nunito,sans-serif;color:var(--muted)}
-.trip[open] .tripsw:first-of-type{margin-top:10px}
-.tripsw{display:flex;align-items:center;gap:10px;font:900 15px Nunito,sans-serif;cursor:pointer}
-.tripsw input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--yel)}
-.tripsw.small{font-size:14px;margin-top:8px}
-#tripbox{margin-top:10px;display:grid;gap:8px}
-#tripbox[hidden]{display:none}
-.tripl{font:800 13px Nunito,sans-serif;color:var(--muted)}
-.tripq{display:flex;gap:6px}
-.tripq input{flex:1;min-width:0;margin:0}
-.tripq button{width:46px;min-height:44px;margin:0;padding:0;font-size:18px}
-.tripsug{list-style:none;margin:0;padding:4px;background:var(--inset);border:2px solid #000;border-radius:12px}
-.tripsug li button{display:block;width:100%;min-height:40px;margin:0;padding:6px 10px;text-align:left;font:700 14px Nunito,sans-serif;color:#fff;background:transparent;border:0;border-radius:8px;box-shadow:none}
-.tripsug li button:hover,.tripsug li button:focus-visible{background:color-mix(in srgb,var(--cyan) 22%,transparent)}
-.tripnums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tripnums label{display:grid;gap:4px;font:800 13px Nunito,sans-serif;color:var(--muted)}
-.tripnums span{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:700;white-space:nowrap}
-.tripnums select{width:100%;min-width:0;margin:0}
-.tripprice{display:flex;align-items:center;gap:10px;font:800 13px Nunito,sans-serif;color:var(--muted)}
-.tripprice span{display:flex;align-items:center;gap:6px;color:var(--ink)}
-.tripprice input{width:90px;margin:0}
-.tripprice i{font-style:normal;font-weight:700}
-.tripst{margin:0;font:700 13px/1.4 Nunito,sans-serif;color:var(--muted)}
-.s2trip{font:800 14px/1.35 Nunito,sans-serif}
-.s2trip small{font-weight:700;opacity:.8}
 .htop{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(4vw,14px);z-index:3;display:flex;align-items:center;gap:8px}
 .htop .donb{position:static!important}
 .themesel{display:inline-flex;align-items:center;gap:5px;padding:4px 6px 4px 10px;color:#FFE14D;background:rgba(16,14,48,.55);border:1.5px solid rgba(255,225,77,.55);border-radius:999px;backdrop-filter:blur(2px);pointer-events:auto}
@@ -1279,7 +1256,7 @@ html[data-theme=night] .slot :is(.ta,.tw,.so-side,.so-off,.so-on,a){text-shadow:
 <header>
   <canvas id="hdrcv" aria-hidden="true"></canvas>
   <div class="hwrap">
-    <div class="htop"><label class="themesel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><select id="themesel" aria-label="Thème de l'appli"><option value="neon">Neon</option><option value="outback">Outback</option><option value="toxic">Toxic Tropic</option><option value="night">Night Drive</option></select></label><a class="donb" id="donb" href="#" target="_blank" rel="noopener" hidden aria-label="Soutenir Surf Window sur Ko-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="dl">Soutenir</span><span class="ds">Soutenir</span></a></div>
+    <div class="htop"><label class="themesel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><select id="themesel" aria-label="Thème de l'appli"><option value="neon">Neon</option><option value="outback">Outback</option><option value="toxic">Toxic Tropic</option><option value="night">Night Drive</option></select></label><a class="donb instab" href="https://www.instagram.com/surfwindow33/" target="_blank" rel="noopener" aria-label="Surf Window sur Instagram (@surfwindow33) — pour nous contacter aussi" title="@surfwindow33 — écris-nous en message privé"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8A3.6 3.6 0 0 0 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6A3.6 3.6 0 0 0 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span class="dl">Instagram</span><span class="ds">Insta</span></a><a class="donb" id="donb" href="#" target="_blank" rel="noopener" hidden aria-label="Soutenir Surf Window sur Ko-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="dl">Soutenir</span><span class="ds">Soutenir</span></a></div>
     <h1 class="logo"><b class="lw" id="lw">Surf</b> <span id="lword">Window</span></h1>
     <div class="lslots" id="lslots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <p class="tagline" id="tagline"><span class="mg">Wing, windsurf, kite :</span> trouve les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.</p>
@@ -1351,24 +1328,6 @@ html[data-theme=night] .slot :is(.ta,.tw,.so-side,.so-off,.so-on,a){text-shadow:
     </div></div>
     <button id="go"><span>Chercher les créneaux</span></button>
     <div id="status" aria-live="polite"></div>
-    <details class="trip" id="tripdet">
-      <summary><span>🚗 Calculer le coût du trajet</span><small id="tripsum"></small></summary>
-      <label class="tripsw"><input type="checkbox" id="tripon"><span>Activer</span></label>
-      <div id="tripbox" hidden>
-        <label class="tripl" for="tripaddr">Adresse de départ</label>
-        <div class="tripq"><input type="text" id="tripaddr" placeholder="12 rue des Pins, Bordeaux" autocomplete="off" enterkeyhint="search"><button type="button" id="triploc" class="ghost" aria-label="Utiliser ma position">📍</button></div>
-        <ul id="tripsug" class="tripsug" hidden></ul>
-        <div class="tripnums">
-          <label>Véhicule<select id="tripsize"><option value="s">Petite voiture</option><option value="m">Moyenne</option><option value="l">Grosse (SUV, van)</option></select></label>
-          <label>Énergie<select id="tripnrj"><option value="gazole">Gazole</option><option value="e10">SP95-E10</option><option value="sp95">SP95</option><option value="sp98">SP98</option><option value="e85">E85</option><option value="gplc">GPL</option><option value="eh">Électrique</option></select></label>
-        </div>
-        <label class="tripprice">Prix <span><input type="number" id="tripprix" min="0.05" max="5" step="0.001" inputmode="decimal"> <i id="tripunit">€/L</i></span></label>
-        <p id="tripref" class="tripst"></p>
-        <label class="tripsw small"><input type="checkbox" id="tripar"><span>Aller-retour</span></label>
-        <label class="tripsw small"><input type="checkbox" id="tripnotoll"><span>Sans péage <small>(évite les autoroutes)</small></span></label>
-        <p id="tripst" class="tripst" aria-live="polite"></p>
-      </div>
-    </details>
     <details class="trip" id="bkpdet">
       <summary><span>💾 Sauvegarder mes réglages</span><small>fichier .json</small></summary>
       <div class="bkp">
@@ -2091,7 +2050,7 @@ function init(){
     labels(true); save(read());
   });
   setMode(MODE, false);
-  initFace(); initCoef(); initCoefInfo(); initDanger(); initSfx(); initDiag(); initRegions(); initPresets(); initTrip(); initBackup(); initStudy(); initLogoSlots();
+  initFace(); initCoef(); initCoefInfo(); initDanger(); initSfx(); initDiag(); initRegions(); initPresets(); initBackup(); initStudy(); initLogoSlots();
   if (DON_URL) { $("donb").href = DON_URL; $("donb").hidden = false; }
   // Thème : mémorisé sur l'appareil (même en consultant un lien partagé)
   { const sel = $("themesel"), cur = document.documentElement.dataset.theme || "neon";
@@ -2903,8 +2862,7 @@ function shareText(spot, c){
   const hr = t => +t.slice(11, 13) + +t.slice(14, 16) / 60, a = hr(c.start), b = hr(c.end) || 24;
   const m = (c.sea && c.sea.tl || []).find(x => x.k !== "MI" && x.h >= a && x.h <= b);
   const tide = m ? `, ${m.k === "PM" ? "pleine mer" : "basse mer"} vers ${Math.floor(m.h)}h` : "";
-  const tr = tripLine(spot, false);
-  return `🌊 ${spot.name} · ${when}\nVagues d'environ ${hv} m (période ${c.sp} s), vent ${kind ? kind + " " : ""}${force}${tide}. Prévision : ${CONF[c.conf].toLowerCase()}.${tr ? "\n" + tr : ""}`;
+  return `🌊 ${spot.name} · ${when}\nVagues d'environ ${hv} m (période ${c.sp} s), vent ${kind ? kind + " " : ""}${force}${tide}. Prévision : ${CONF[c.conf].toLowerCase()}.`;
 }
 const shareBtn = (spot, c) => `<button type="button" class="share" aria-label="Partager ce créneau">${SHARE_ICO}<span>Partager</span></button>`;
 // Lien de partage : spots + réglages (et, pour un créneau, son horaire)
@@ -3014,19 +2972,13 @@ async function shareImage(el, spot, c, opt = {}){
   g.lineWidth = 5; g.strokeStyle = "#000"; rr(cx, cy, cw, chh, 24); g.stroke();
   // pied : invitation + adresse
   const fy = H - 64;
-  const ti = opt.insta ? null : tripInfo(spot);
   if (opt.insta) {   // accroche centrée dans l'espace entre la fiche et le pied
     const ty = (cy + chh + 10 + fy - 40) / 2;
     g.textAlign = "center"; g.font = "900 40px Nunito, sans-serif"; g.fillStyle = C.yel;
     g.fillText(opt.tag || `Session repérée à ${spot.name}`, W / 2, ty);
     g.font = "800 28px Nunito, sans-serif"; g.fillStyle = C.muted; g.fillText("houle · vent · marée réunis", W / 2, ty + 44); g.textAlign = "left";
   }
-  if (ti) {
-    g.font = "900 28px Nunito, sans-serif"; g.fillStyle = C.ink;
-    let tl = `${ti.ev ? "🔌" : "🚗"} ${ti.approx ? "≈ " : ""}${ti.km} km · ${dur(ti.min)} · ≈ ${ti.eur + (ti.peage || 0)} € ${ti.ar ? "A/R" : "aller"}`;
-    g.fillText(tl, 56, fy - 8);
-    g.font = "700 20px Nunito, sans-serif"; g.fillStyle = C.muted; g.fillText(`${ti.ev ? "électricité" : "carburant"} (${ti.nrj}), ${tollTxt(ti)}`, 56, fy + 24);
-  } else { g.font = "800 27px Nunito, sans-serif"; g.fillStyle = C.muted; g.fillText("Trouve tes propres créneaux", 56, fy + 10); }
+  g.font = "800 27px Nunito, sans-serif"; g.fillStyle = C.muted; g.fillText("Trouve tes propres créneaux", 56, fy + 10);
   g.font = "900 31px Nunito, sans-serif"; const url = "surfwindow.fr", uw = g.measureText(url).width, px = W - 56 - uw - 56;
   g.fillStyle = C.pink; rr(px + 6, fy - 34 + 6, uw + 56, 64, 32); g.fill();
   g.fillStyle = C.yel; rr(px, fy - 34, uw + 56, 64, 32); g.fill(); g.lineWidth = 4; g.strokeStyle = "#000"; g.stroke();
@@ -3459,7 +3411,9 @@ function mapPhases(c){
 // Statistiques Umami (sans cookies) : clics sur les boutons
 // ——— Casse-brique minimaliste (proposé quand aucun créneau n'est trouvé) ———
 // ——— Sauvegarde / chargement des réglages dans un fichier .json ———
-// Contient : spots favoris et ajoutés, critères de recherche, thème, réglages du coût du trajet (pas le cache des trajets).
+// Contient : spots favoris et ajoutés, critères de recherche, thème.
+// L'option « coût du trajet » a été retirée (ws-v170) : on efface ce qu'elle avait gardé sur l'appareil.
+try { ["sw-trip", "sw-routes", "sw-routes2", "sw-routes3", "sw-routes4"].forEach(k => localStorage.removeItem(k)); } catch(e) {}
 function initBackup(){
   const log = $("bkplog"), file = $("bkpfile"); if (!log) return;
   const out = (html, end = true) => { log.innerHTML = html + (end ? '<span class="cur"></span>' : ""); };
@@ -3467,11 +3421,10 @@ function initBackup(){
   const themeName = v => { const o = [...$("themesel").options].find(o => o.value === v); return o ? o.textContent : v; };
   const resume = d => {
     const st = d.settings || {}, n = ((st.surf || {}).favs || []).length;
-    return [`${n} spot${n > 1 ? "s" : ""} favori${n > 1 ? "s" : ""}`, `thème ${themeName(d.theme || "neon")}`,
-      d.trip && d.trip.on && d.trip.label ? `trajet depuis ${String(d.trip.label).split(",")[0]}` : "trajet désactivé"].join(" · ");
+    return [`${n} spot${n > 1 ? "s" : ""} favori${n > 1 ? "s" : ""}`, `thème ${themeName(d.theme || "neon")}`].join(" · ");
   };
   $("bkpsave").addEventListener("click", () => {
-    const d = {app: "surfwindow", format: 1, date: new Date().toISOString(), settings: get(KEY) || {}, theme: localStorage.getItem("sw-theme") || "neon", trip: get("sw-trip") || {}};
+    const d = {app: "surfwindow", format: 1, date: new Date().toISOString(), settings: get(KEY) || {}, theme: localStorage.getItem("sw-theme") || "neon"};
     const name = `surfwindow-reglages-${new Date().toISOString().slice(0, 10)}.json`;
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], {type: "application/json"})); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -3488,7 +3441,6 @@ function initBackup(){
     try {
       localStorage.setItem(KEY, JSON.stringify(d.settings));
       if (d.theme && [...$("themesel").options].some(o => o.value === d.theme)) localStorage.setItem("sw-theme", d.theme);
-      if (d.trip && typeof d.trip === "object") localStorage.setItem("sw-trip", JSON.stringify(d.trip));
     } catch(e) { out(`$ load ${esc(f.name)}\n<span class="ko">✘ impossible d'enregistrer (stockage du navigateur plein ou bloqué)</span>\n$`); return; }
     out(`$ load ${esc(f.name)}\n<b>✔ ${esc(resume(d))}</b>\n$ appliqué, rechargement…`); track("reglages-charges");
     setTimeout(() => location.reload(), 1400);
@@ -3920,186 +3872,6 @@ function affluence(day){
   if (z.length) parts.push(`Vacances scolaires${vac && vac[2] === "ABC" ? ` (${vac[3]})` : ""} zone${z.length > 1 ? "s" : ""} ${zl}`);
   return parts.length ? `<div class="s2crowd">👥 ${parts.join(" · ")} : affluence probable</div>` : "";
 }
-// ---------- Coût du trajet (option des réglages) ----------
-// Itinéraire routier calculé par la Géoplateforme IGN (sans clé), mis en cache sur l'appareil.
-// Coût = carburant seulement (distance × conso × prix), péages non compris.
-const TRIP_DEF = {on: false, label: "", lat: null, lon: null, size: "m", nrj: "gazole", prix: null, ar: true, notoll: false};
-// Consommation moyenne par taille de voiture : L/100 km (essence) ou kWh/100 km (électrique, pertes de recharge comprises)
-const CONSO = {s: 5.2, m: 6.3, l: 8.0}, CONSO_EV = {s: 15, m: 18, l: 23}, NRJ_K = {gazole: 0.85, e10: 1, sp95: 1, sp98: 1, e85: 1.25, gplc: 1.2};
-const NRJ_NAME = {gazole: "gazole", e10: "SP95-E10", sp95: "SP95", sp98: "SP98", e85: "E85", gplc: "GPL", eh: "tarif réglementé EDF"};
-// Prix de référence : carburants = moyenne nationale du jour (data/carburants.json, mis à jour par le script) ;
-// électricité = tarif réglementé EDF option Base 6 kVA (0,2001 €/kWh au 1er août 2026), à mettre à jour au 1er février et au 1er août
-const PRIX_DEF = {gazole: 1.70, e10: 1.75, sp95: 1.80, sp98: 1.88, e85: 0.80, gplc: 1.00, eh: 0.2001};
-const TRV_DATE = "1er août 2026";
-let FUEL = null;
-const isEV = n => n === "eh";
-const refPrice = n => (FUEL && FUEL[n]) || PRIX_DEF[n];
-const tripCfg = () => { let c; try { c = {...TRIP_DEF, ...JSON.parse(localStorage.getItem("sw-trip") || "{}")}; } catch(e) { c = {...TRIP_DEF}; } if (!(c.nrj in PRIX_DEF)) c.nrj = "eh"; if (!(c.size in CONSO)) c.size = "m"; return c; };
-const tripSave = o => { try { localStorage.setItem("sw-trip", JSON.stringify({...tripCfg(), ...o})); } catch(e) {} };
-const ROUTES = (() => { try { return JSON.parse(localStorage.getItem("sw-routes4") || "{}"); } catch(e) { return {}; } })();
-const routeKey = (t, spot) => `${t.lat.toFixed(4)},${t.lon.toFixed(4)}>${spot.lat.toFixed(4)},${spot.lon.toFixed(4)}${t.notoll ? "/sp" : ""}`;
-const tripActive = () => { const t = tripCfg(); return t.on && t.lat != null && t.lon != null ? t : null; };
-function tripInfo(spot){              // {km, min, eur, approx} ou null
-  const t = tripActive(); if (!t || !spot || spot.lat == null) return null;
-  const r = ROUTES[routeKey(t, spot)]; if (!r) return null;
-  const n = t.ar ? 2 : 1, conso = isEV(t.nrj) ? CONSO_EV[t.size] : CONSO[t.size] * (NRJ_K[t.nrj] || 1), prix = t.prix > 0 ? t.prix : refPrice(t.nrj);
-  const eur = r.km * n * conso / 100 * prix, peage = r.toll != null ? Math.round(r.toll * n) : null;
-  return {km: Math.round(r.km), min: Math.round(r.min), eur: Math.round(eur), peage, ar: t.ar, approx: !!r.approx, notoll: !!r.notoll, part: !!r.tollPart, from: t.label, nrj: NRJ_NAME[t.nrj] || "", ev: isEV(t.nrj)};
-}
-const tollTxt = i => i.notoll ? "sans péage (autoroutes évitées)" : i.peage ? `dont ≈ ${i.peage} € de péages${i.part ? " (A63 seulement)" : ""}` : i.peage === 0 ? "sans péage" : "péages non comptés";
-const dur = m => m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`;
-function tripLine(spot, html = true){
-  const i = tripInfo(spot); if (!i) return "";
-  const tot = i.eur + (i.peage || 0), pg = tollTxt(i);
-  const txt = `${i.approx ? "≈ " : ""}${i.km} km · ${dur(i.min)} · ≈ ${tot} € ${i.ar ? "aller-retour" : "aller"}`;
-  const what = `${i.ev ? "électricité" : "carburant"} : ${i.nrj}, ${pg}`;
-  return html ? `${i.ev ? "🔌" : "🚗"} ${txt} <small>(${what})</small>` : `${i.ev ? "🔌" : "🚗"} Trajet : ${txt} (${what})`;
-}
-const tripSlot = spot => tripActive() ? `<div class="s2trip" data-trip="${esc(spot.id)}">${tripLine(spot) || '🚗 <span class="spin" aria-hidden="true"></span> Calcul du trajet…'}</div>` : "";
-// ——— Péages (classe 1, tarifs 2026 en vigueur depuis le 1er février 2026) ———
-// Révisés chaque année : TOLL_DATE + table A63 + tarifs au km (tâche programmée de février).
-const TOLL_DATE = "1er février 2026";
-// A63 (Landes et Pays basque) : système ouvert, prix fixe à chaque barrière, relevés sur les grilles Atlandes / ASF.
-// Points = carrefours de l'A63 tels que les trace l'IGN (sorties) ; une barrière est payée si le trajet passe les
-// deux sorties qui l'encadrent ; aux sorties 8 (Capbreton) et 4 (Biarritz), on paie la bretelle si on y sort/entre.
-const A63P = {muret: [44.3652, -0.8487], liposthey: [44.3222, -0.8801], castets: [43.876, -1.1327], magescq: [43.7807, -1.2107],
-  dax: [43.6805, -1.3006], capbreton: [43.6279, -1.3964], ondres: [43.5463, -1.4322], bayonneS: [43.4609, -1.4973],
-  biarritz: [43.4479, -1.5481], bidart: [43.425, -1.5941], sjlS: [43.3731, -1.6733]};
-const A63_TOLLS = [
-  {name: "Saugnacq-et-Muret", eur: 4.40, between: ["muret", "liposthey"]},
-  {name: "Castets", eur: 4.40, between: ["castets", "magescq"]},
-  {name: "Bénesse-Maremne", eur: 4.30, between: ["dax", "ondres"], exit: "capbreton", exitName: "Capbreton", exitEur: 2.00},
-  {name: "La Négresse", eur: 2.80, between: ["bayonneS", "bidart"], exit: "biarritz", exitName: "Biarritz", exitEur: 1.20},
-  {name: "Biriatou", eur: 2.00, border: "sjlS"}];
-// Autres autoroutes (systèmes fermés, à ticket) : km sur tronçons « A péage » × tarif moyen au km du réseau.
-// A10 Paris–Bordeaux 60,90 € ≈ 0,115 €/km ; A64 Toulouse–Bayonne 24,20 € ≈ 0,095 €/km ; A65 Langon–Pau 30,20 € ≈ 0,20 €/km ;
-// ailleurs moyenne nationale 2026 ≈ 0,104 €/km. A63 traitée ci-dessus (barrières).
-const TOLL_KM = {A10: 0.115, A64: 0.095, A65: 0.200, A63: 0, def: 0.104};
-function polyDecode(str){
-  const pts = []; let i = 0, lat = 0, lon = 0;
-  while (i < str.length) {
-    for (const k of [0, 1]) { let r = 0, sh = 0, b; do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32);
-      const v = r & 1 ? ~(r >> 1) : r >> 1; if (k) lon += v; else lat += v; }
-    pts.push([lat / 1e5, lon / 1e5]);
-  }
-  return pts;
-}
-function routePts(j){                   // points [lat, lon] du tracé, quel que soit le format renvoyé
-  const g = j.geometry; if (!g) return [];
-  if (typeof g === "string") { const a = polyDecode(g), b = a.map(([x, y]) => [y, x]); const ok = p => p[0] > 40 && p[0] < 52; return a.filter(ok).length >= b.filter(ok).length ? a : b; }
-  return (g.coordinates || []).map(([lon, lat]) => [lat, lon]);
-}
-const near = (pts, p, m) => pts.some(q => km(q[0], q[1], p[0], p[1]) * 1000 < m);
-function a63Tolls(pts){                 // € d'un aller sur l'A63, et le détail
-  let eur = 0; const det = [];
-  const hit = k => near(pts, A63P[k], 350);
-  for (const t of A63_TOLLS) {
-    if (t.border) { if (hit(t.border) && pts.some(q => q[1] < -1.70 && q[0] < 43.37)) { eur += t.eur; det.push(t.name); } continue; }
-    const [a, b] = t.between.map(hit);
-    if (a && b) { eur += t.eur; det.push(t.name); }                                  // on passe la barrière
-    else if (t.exit && (a || b) && hit(t.exit)) { eur += t.exitEur; det.push(`sortie ${t.exitName}`); }   // on sort / entre à cette sortie
-  }
-  return {eur, det};
-}
-function otherTolls(j){                 // € des autres autoroutes à péage (moteur pgr, accès « A péage » de la BD TOPO)
-  const steps = (j.portions || []).flatMap(p => p.steps || []); if (!steps.length) return null;
-  let eur = 0, tagged = false;
-  for (const st of steps) {
-    const a = st.attributes || {}, acc = String(a.acces_vehicule_leger || "").toLowerCase(); if (acc) tagged = true;
-    if (!/péage|peage/.test(acc)) continue;
-    const num = String(a.cpx_numero || "").toUpperCase().replace(/\s/g, ""), rate = num in TOLL_KM ? TOLL_KM[num] : TOLL_KM.def;
-    eur += (+st.distance || 0) * rate;
-  }
-  return tagged ? eur : null;
-}
-let routeBusy = null;
-async function fillTrips(){            // calcule les itinéraires manquants pour les spots affichés, puis met les fiches à jour
-  const t = tripActive(); if (!t) return;
-  if (routeBusy) return routeBusy;
-  routeBusy = (async () => {
-    const els = [...document.querySelectorAll(".s2trip[data-trip]")], ids = [...new Set(els.map(e => e.dataset.trip))];
-    const spots = ids.map(id => allSpots().find(x => x.id === id) || (SHARED && SHARED.x.find(x => x.id === id))).filter(Boolean);
-    for (const spot of spots) {
-      const k = routeKey(t, spot);
-      if (!ROUTES[k]) {
-        const base = {resource: "bdtopo-osrm", profile: "car", optimization: "fastest", start: `${t.lon},${t.lat}`, end: `${spot.lon},${spot.lat}`,
-          distanceUnit: "kilometer", timeUnit: "minute", geometryFormat: "polyline"};
-        const ask = async extra => { const r = await fetch("https://data.geopf.fr/navigation/itineraire?" + new URLSearchParams({...base, ...extra})); const j = await r.json(); if (!r.ok || !(j.distance > 0)) throw new Error("route"); return j; };
-        try {
-          // 1) itinéraire OSRM (le plus réaliste) avec le nom des routes : distance, durée, tracé
-          //    « sans péage » : on interdit les autoroutes (l'IGN n'a pas de contrainte « péage »)
-          const extra = t.notoll ? {constraints: JSON.stringify({constraintType: "banned", key: "waytype", operator: "=", value: "autoroute"})} : {};
-          let j; try { j = await ask({getSteps: "true", waysAttributes: "name", ...extra}); } catch(e) { j = await ask({getSteps: "false", ...extra}); }
-          const steps = (j.portions || []).flatMap(p => p.steps || []);
-          const moto = steps.some(st => /autoroute|^a\s?\d/i.test(String((st.attributes || {}).name || "")));
-          let toll = null, det = [], part = false;
-          if (t.notoll || (steps.length && !moto)) toll = 0;            // pas d'autoroute sur le trajet : pas de péage
-          else {
-            // 2) A63 : barrières réelles repérées sur le tracé ; 3) autres autoroutes : moteur pgr (accès « A péage »)
-            const a63 = a63Tolls(routePts(j)); det = a63.det;
-            let other = null;
-            try {
-              const r = await fetch("https://data.geopf.fr/navigation/itineraire?" + new URLSearchParams({...base, resource: "bdtopo-pgr", getSteps: "true", waysAttributes: "acces_vehicule_leger"}));
-              const jp = await r.json(); if (r.ok && jp.distance > 0) other = otherTolls(jp);
-            } catch(e) {}
-            if (other != null) toll = a63.eur + other; else if (a63.eur) { toll = a63.eur; part = true; }
-          }
-          ROUTES[k] = {km: +j.distance, min: +j.duration, toll, tollDet: det, tollPart: part, notoll: !!t.notoll};
-        } catch(e) {        // secours : distance à vol d'oiseau × 1,3, à 70 km/h de moyenne
-          const d = km(t.lat, t.lon, spot.lat, spot.lon) * 1.3; ROUTES[k] = {km: d, min: d / 70 * 60, approx: true};
-        }
-        try { localStorage.setItem("sw-routes4", JSON.stringify(Object.fromEntries(Object.entries(ROUTES).filter(([, r]) => r.toll != null || r.approx)))); } catch(e) {}
-      }
-      document.querySelectorAll(`.s2trip[data-trip="${CSS.escape(spot.id)}"]`).forEach(el => el.innerHTML = tripLine(spot) || "");
-    }
-  })();
-  try { await routeBusy; } finally { routeBusy = null; }
-}
-function initTrip(){
-  const t = tripCfg(), on = $("tripon"), box = $("tripbox"), st = $("tripst"), q = $("tripaddr"), sug = $("tripsug");
-  on.checked = t.on; box.hidden = !t.on; q.value = t.label || ""; $("tripsize").value = t.size; $("tripnrj").value = t.nrj; $("tripar").checked = t.ar; $("tripnotoll").checked = !!t.notoll;
-  const showPrice = () => {
-    const c = tripCfg(), ref = refPrice(c.nrj), ev = isEV(c.nrj);
-    $("tripprix").value = (c.prix > 0 ? c.prix : ref).toFixed(3).replace(/0$/, ""); $("tripunit").textContent = ev ? "€/kWh" : "€/L";
-    const conso = ev ? CONSO_EV[c.size] : CONSO[c.size] * (NRJ_K[c.nrj] || 1);
-    const src = ev ? `tarif réglementé EDF option Base au ${TRV_DATE}`
-      : FUEL && FUEL[c.nrj] ? `moyenne nationale du ${new Date(FUEL.t).toLocaleDateString("fr-FR", {day: "numeric", month: "long"})} (prix-carburants.gouv.fr)` : "estimation";
-    $("tripref").textContent = `≈ ${String(Math.round(conso * 10) / 10).replace(".", ",")} ${ev ? "kWh" : "L"}/100 km · prix ${c.prix > 0 ? "personnalisé" : src}. Tu peux le modifier. Péages : tarifs voiture au ${TOLL_DATE} (barrières réelles sur l'A63, moyenne au km ailleurs).`;
-  };
-  const sum = () => { const c = tripCfg(); $("tripsum").textContent = !c.on ? "désactivé" : c.lat == null ? "adresse à indiquer" : `depuis ${c.label.split(" ").slice(-1)[0] === c.label ? c.label : c.label.replace(/^.*\d{5}\s*/, "") || c.label} · ${c.nrj === "eh" ? "électrique" : NRJ_NAME[c.nrj]}`; };
-  const status = () => { sum(); const c = tripCfg(); st.textContent = !c.on ? "" : c.lat == null ? "Indique ton adresse de départ (ou 📍 ta position)." : `Départ : ${c.label}. Coût affiché dans chaque créneau (énergie + péages estimés).`; };
-  const refresh = () => { status(); if (LAST) render(...LAST); };
-  status();
-  on.addEventListener("change", () => { tripSave({on: on.checked}); box.hidden = !on.checked; track("Coût du trajet", {actif: on.checked ? "oui" : "non"}); refresh(); if (on.checked && tripCfg().lat == null) q.focus(); });
-  $("tripsize").addEventListener("change", () => { tripSave({size: $("tripsize").value}); showPrice(); refresh(); });
-  $("tripnrj").addEventListener("change", () => { tripSave({nrj: $("tripnrj").value, prix: null}); showPrice(); refresh(); });
-  $("tripprix").addEventListener("change", () => { const v = parseFloat(String($("tripprix").value).replace(",", ".")); const ref = refPrice(tripCfg().nrj); tripSave({prix: v > 0 && Math.abs(v - ref) > 0.0005 ? v : null}); showPrice(); refresh(); });
-  showPrice();
-  fetch("data/carburants.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(j => { if (j && j.t) { FUEL = j; showPrice(); refresh(); } }).catch(() => {});
-  $("tripar").addEventListener("change", () => { tripSave({ar: $("tripar").checked}); refresh(); });
-  $("tripnotoll").addEventListener("change", () => { tripSave({notoll: $("tripnotoll").checked}); refresh(); });
-  const pick = (lat, lon, label) => { tripSave({lat, lon, label}); q.value = label; sug.hidden = true; sug.innerHTML = ""; refresh(); };
-  let tm = null, hits = [];
-  q.addEventListener("input", () => {
-    clearTimeout(tm); const v = q.value.trim(); if (v.length < 3) { sug.hidden = true; return; }
-    tm = setTimeout(async () => {
-      try {
-        const r = await fetch("https://data.geopf.fr/geocodage/search?" + new URLSearchParams({q: v, limit: 5, autocomplete: 1}));
-        hits = ((await r.json()).features || []).slice(0, 5);
-        sug.innerHTML = hits.map((f, i) => `<li><button type="button" data-i="${i}">${esc(f.properties.label)}</button></li>`).join("");
-        sug.hidden = !hits.length;
-      } catch(e) { sug.hidden = true; st.textContent = "Recherche d'adresse impossible pour l'instant."; }
-    }, 300);
-  });
-  sug.addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (!b) return; const f = hits[+b.dataset.i]; const [lon, lat] = f.geometry.coordinates; pick(lat, lon, f.properties.label); });
-  q.addEventListener("keydown", e => { if (e.key === "Enter" && hits.length && !sug.hidden) { e.preventDefault(); const f = hits[0]; const [lon, lat] = f.geometry.coordinates; pick(lat, lon, f.properties.label); } });
-  $("triploc").addEventListener("click", () => {
-    if (!navigator.geolocation) { st.textContent = "Localisation indisponible : tape ton adresse."; return; }
-    st.textContent = "Localisation…";
-    navigator.geolocation.getCurrentPosition(pp => pick(+pp.coords.latitude.toFixed(5), +pp.coords.longitude.toFixed(5), "ma position"),
-      () => { st.textContent = "Localisation refusée ou impossible : tape ton adresse."; }, {enableHighAccuracy: false, timeout: 10000, maximumAge: 600000});
-  });
-}
 function surfSlotHTML(spot, c){
   // Créneau surf, version allégée : en-tête (tête + horaire), la houle en grand avec son échelle, le vent sur une ligne,
   // la frise avec la marée, puis les actions en petits boutons. Le toucher ouvre la grande carte animée.
@@ -4117,7 +3889,7 @@ function surfSlotHTML(spot, c){
   const sub = [turnChip(c), windChange(c)].filter(Boolean).join("");
   const note = "Houle estimée au spot" + (c.coef === 1 ? "" : " (×" + String(c.coef).replace(".", ",") + ")");
   return `<div class="s2top">${headBadge(c)}<div class="s2t"><div class="time">${hhmm(c.start)} – ${hhmm(c.end)}</div><div class="s2meta">${c.len} h · <b class="cf">${CONF[c.conf]}</b></div></div><div class="s2wx">${c.wx ? `<svg class="s2wxi" viewBox="0 0 24 26" role="img" aria-label="${esc(c.wx.lbl)}"><title>${esc(c.wx.lbl)}</title>${ICONS[c.wx.k]}</svg>` : ""}${cold ? SNOW : ""}</div></div>
-    ${alert}${affluence(c.day)}${air || sst ? `<div class="s2temps">${air}${sst}</div>` : ""}${tripSlot(spot)}
+    ${alert}${affluence(c.day)}${air || sst ? `<div class="s2temps">${air}${sst}</div>` : ""}
     <div class="s2hero"><div class="s2h"><span class="hv" title="${note}">${hv}<i> m</i></span><span class="s2sw">${swArrow(c.sd)}houle ${dirName(c.sd)} · ${c.sp > 12 ? `<b class="s2long">${c.sp} s</b>` : c.sp + " s"}</span></div>${sizeScale(c)}</div>
     <div class="s2wind"><span class="s2wa">${arrow(c.dir)}</span><span>Vent ${dirName(c.dir)} <b>${bft}</b> <small>(${nds} nds)</small></span>${sideTag(c)}</div>
     ${sub ? `<div class="s2sub">${sub}</div>` : ""}
@@ -4183,7 +3955,6 @@ function render(all, fresh){
     }
     return `<div class="spot card"><div class="spothead">${mapThumb(spot)}<div><h2><span class="sname"><span class="ini">${esc(spot.name.charAt(0))}</span>${esc(spot.name.slice(1))}</span> <small>${slots ? slots.length : 0} créneau${slots && slots.length > 1 ? "x" : ""}</small></h2>${liveLine(spot)}${MODE === "surf" ? coefSel(spot) : ""}</div></div>${body}</div>`;
   }).join("") + post;
-  fillTrips();
 }
 
 async function check(){
