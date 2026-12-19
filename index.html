@@ -441,7 +441,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .seg3 span{display:block;text-align:center;font:800 13px Nunito,sans-serif;color:#fff;padding:5px 0;border-left:2px solid var(--blk)}
 .seg3 label:first-child span{border-left:0}
 .skyseg span{font-size:16px;line-height:19px;padding:4px 0}
-.calseg span{font-size:12px;letter-spacing:-.2px}
+.calseg label{flex:1 1 auto}.panel .seg3.calseg span{font-size:12px!important;letter-spacing:-.2px;white-space:nowrap;padding-left:3px!important;padding-right:3px!important}
+@media(min-width:601px){.panel .seg3.calseg span{font-size:11px!important;letter-spacing:-.3px;padding-left:2px!important;padding-right:2px!important}}
 .seg3 input:checked+span{background:var(--cyan);color:var(--blk)}
 .seg3 input:focus-visible+span{outline:3px solid var(--yel);outline-offset:-3px}
 .seanote{margin:6px 0 2px;font-size:11px;font-weight:800;color:var(--ink2);opacity:.85}
@@ -1323,7 +1324,7 @@ html[data-theme=night] .slot :is(.ta,.tw,.so-side,.so-off,.so-on,a){text-shadow:
         <div class="seg3 skyseg"><label title="Ensoleillé"><input type="checkbox" name="sky" value="sun" aria-label="Ensoleillé"><span>☀️</span></label><label title="Éclaircies"><input type="checkbox" name="sky" value="part" aria-label="Éclaircies"><span>⛅</span></label><label title="Couvert ou brouillard"><input type="checkbox" name="sky" value="cloud" aria-label="Couvert ou brouillard"><span>☁️</span></label><label title="Pluie, bruine ou neige"><input type="checkbox" name="sky" value="rain" aria-label="Pluie, bruine ou neige"><span>🌧️</span></label><label title="Orage"><input type="checkbox" name="sky" value="storm" aria-label="Orage"><span>⛈️</span></label></div>
       </div>
       <div class="ctl tidec" role="group" aria-label="Jours acceptés : semaine, week-end, vacances scolaires, jours fériés"><span class="tl0" title="Décochés : ces jours-là sont écartés (plus de monde à l'eau)">Périodes</span>
-        <div class="seg3 calseg"><label title="Du lundi au vendredi, hors jours fériés"><input type="checkbox" name="cal" value="sem"><span>Semaine</span></label><label title="Samedi, dimanche et jours fériés (jours de repos)"><input type="checkbox" name="cal" value="we"><span>Week-end</span></label><label title="Décochée : les jours de vacances scolaires (toutes zones) sont écartés"><input type="checkbox" name="cal" value="vac"><span>Vacances</span></label><label title="Décochée : les jours fériés sont écartés"><input type="checkbox" name="cal" value="fer"><span>Fériés</span></label></div>
+        <div class="seg3 calseg"><label title="Du lundi au vendredi, hors jours fériés"><input type="checkbox" name="cal" value="sem"><span>Semaine</span></label><label title="Samedi, dimanche et jours fériés (jours de repos)"><input type="checkbox" name="cal" value="we"><span>Week‑end</span></label><label title="Décochée : les jours de vacances scolaires (toutes zones) sont écartés"><input type="checkbox" name="cal" value="vac"><span>Vacances</span></label><label title="Décochée : les jours fériés sont écartés"><input type="checkbox" name="cal" value="fer"><span>Fériés</span></label></div>
       </div>
     </div>
     <div id="windsea">
@@ -3442,7 +3443,7 @@ function mapPhases(c){
 // ——— Casse-brique minimaliste (proposé quand aucun créneau n'est trouvé) ———
 // ——— Sauvegarde / chargement des réglages dans un fichier .json ———
 // Contient : spots favoris et ajoutés, critères de recherche, thème.
-// L'option « coût du trajet » a été retirée (ws-v173) : on efface ce qu'elle avait gardé sur l'appareil.
+// L'option « coût du trajet » a été retirée (ws-v174) : on efface ce qu'elle avait gardé sur l'appareil.
 try { ["sw-trip", "sw-routes", "sw-routes2", "sw-routes3", "sw-routes4"].forEach(k => localStorage.removeItem(k)); } catch(e) {}
 function initBackup(){
   const log = $("bkplog"), file = $("bkpfile"); if (!log) return;
