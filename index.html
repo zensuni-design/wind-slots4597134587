@@ -952,9 +952,9 @@ dialog.study{width:min(980px,96vw)}
 .panel .seg3 span{font:800 13px/1 Nunito,sans-serif;letter-spacing:0;text-transform:none;padding:7px 0 6px}
 .panel #status{font:700 13px/1.3 Nunito,sans-serif;letter-spacing:0}
 #status{margin-top:14px!important}
-.htop .pastl{position:static;white-space:nowrap}
-.pastl img{width:20px;height:20px;border-radius:50%;border:1.5px solid #000;background:#fff;margin:-3px 0 -3px -6px}
-@media(max-width:600px){.htop .pastl{padding:4px 9px 4px 6px!important;font-size:11.5px!important}.htop .pastl img{width:18px;height:18px;margin:-2px 0 -2px -2px}}
+#pastdet summary::after{content:"›";font-size:20px;line-height:1;transform:none!important}
+#pastdet summary span{display:inline-flex;align-items:center;gap:7px}
+#pastdet summary img{width:22px;height:22px;border-radius:50%;border:1.5px solid #000;background:#fff;align-self:center}
 #pastdlg{width:min(460px,94vw)}
 #pastdlg .ph{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 #pastdlg .ph img{flex:none;width:64px;height:64px;border-radius:50%;border:3px solid #000;background:#fff}
@@ -1292,7 +1292,7 @@ html[data-theme=night] .slot :is(.ta,.tw,.so-side,.so-off,.so-on,a){text-shadow:
 <header>
   <canvas id="hdrcv" aria-hidden="true"></canvas>
   <div class="hwrap">
-    <div class="htop"><a class="donb pastl" id="pastb" href="#" title="Houle, vent et marées des 3 derniers mois" aria-label="Quelles étaient les conditions ce jour-là ? Houle, vent et marées des 3 derniers mois"><img src="img/hist.webp?v=175" alt="" width="20" height="20"><span>Ce jour-là ?</span></a><label class="themesel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><select id="themesel" aria-label="Thème de l'appli"><option value="neon">Neon</option><option value="outback">Outback</option><option value="toxic">Toxic Tropic</option><option value="night">Night Drive</option></select></label><a class="donb instab" href="https://www.instagram.com/surfwindow33/" target="_blank" rel="noopener" aria-label="Surf Window sur Instagram (@surfwindow33) — pour nous contacter aussi" title="@surfwindow33 — écris-nous en message privé"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8A3.6 3.6 0 0 0 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6A3.6 3.6 0 0 0 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span class="dl">Instagram</span><span class="ds">Insta</span></a><a class="donb" id="donb" href="#" target="_blank" rel="noopener" hidden aria-label="Soutenir Surf Window sur Ko-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="dl">Soutenir</span><span class="ds">Soutenir</span></a></div>
+    <div class="htop"><label class="themesel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><select id="themesel" aria-label="Thème de l'appli"><option value="neon">Neon</option><option value="outback">Outback</option><option value="toxic">Toxic Tropic</option><option value="night">Night Drive</option></select></label><a class="donb instab" href="https://www.instagram.com/surfwindow33/" target="_blank" rel="noopener" aria-label="Surf Window sur Instagram (@surfwindow33) — pour nous contacter aussi" title="@surfwindow33 — écris-nous en message privé"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8A3.6 3.6 0 0 0 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6A3.6 3.6 0 0 0 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg><span class="dl">Instagram</span><span class="ds">Insta</span></a><a class="donb" id="donb" href="#" target="_blank" rel="noopener" hidden aria-label="Soutenir Surf Window sur Ko-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><span class="dl">Soutenir</span><span class="ds">Soutenir</span></a></div>
     <h1 class="logo"><b class="lw" id="lw">Surf</b> <span id="lword">Window</span></h1>
     <div class="lslots" id="lslots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <p class="tagline" id="tagline"><span class="mg">Wing, windsurf, kite :</span> trouve les créneaux où le vent souffle juste comme tu l'aimes, sur tes spots favoris.</p>
@@ -1370,6 +1370,7 @@ html[data-theme=night] .slot :is(.ta,.tw,.so-side,.so-off,.so-on,a){text-shadow:
     </div></div>
     <button id="go"><span>Chercher les créneaux</span></button>
     <div id="status" aria-live="polite"></div>
+    <details class="trip" id="pastdet"><summary id="pastb"><span><img src="img/hist.webp?v=175" alt="" width="22" height="22">Prévisions passées (3 derniers mois)</span><small>houle, vent, marées</small></summary></details>
     <details class="trip" id="bkpdet">
       <summary><span>💾 Sauvegarder mes réglages</span><small>fichier .json</small></summary>
       <div class="bkp">
@@ -3483,7 +3484,7 @@ function mapPhases(c){
 // ——— Casse-brique minimaliste (proposé quand aucun créneau n'est trouvé) ———
 // ——— Sauvegarde / chargement des réglages dans un fichier .json ———
 // Contient : spots favoris et ajoutés, critères de recherche, thème.
-// L'option « coût du trajet » a été retirée (ws-v177) : on efface ce qu'elle avait gardé sur l'appareil.
+// L'option « coût du trajet » a été retirée (ws-v178) : on efface ce qu'elle avait gardé sur l'appareil.
 try { ["sw-trip", "sw-routes", "sw-routes2", "sw-routes3", "sw-routes4"].forEach(k => localStorage.removeItem(k)); } catch(e) {}
 function initBackup(){
   const log = $("bkplog"), file = $("bkpfile"); if (!log) return;
