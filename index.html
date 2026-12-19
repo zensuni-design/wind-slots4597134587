@@ -440,6 +440,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .seg3 input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .seg3 span{display:block;text-align:center;font:800 13px Nunito,sans-serif;color:#fff;padding:5px 0;border-left:2px solid var(--blk)}
 .seg3 label:first-child span{border-left:0}
+.skyseg span{font-size:16px;line-height:19px;padding:4px 0}
+.calseg span{font-size:12px;letter-spacing:-.2px}
 .seg3 input:checked+span{background:var(--cyan);color:var(--blk)}
 .seg3 input:focus-visible+span{outline:3px solid var(--yel);outline-offset:-3px}
 .seanote{margin:6px 0 2px;font-size:11px;font-weight:800;color:var(--ink2);opacity:.85}
@@ -1317,6 +1319,12 @@ html[data-theme=night] .slot :is(.ta,.tw,.so-side,.so-off,.so-on,a){text-shadow:
       <div class="ctl tidec" role="group" aria-label="Marées acceptées, hors Méditerranée (plusieurs choix possibles)"><span class="tl0" title="Hors Méditerranée">Marée</span>
         <div class="seg3"><label title="Décochée : seule la pleine mer ± 1 h 30 est écartée"><input type="checkbox" name="stide" value="high"><span>Haute</span></label><label><input type="checkbox" name="stide" value="mid"><span>Mi</span></label><label><input type="checkbox" name="stide" value="low"><span>Basse</span></label></div>
       </div>
+      <div class="ctl tidec" role="group" aria-label="Météo acceptée (plusieurs choix possibles)"><span class="tl0" title="Une heure dont la météo est décochée est écartée">Météo</span>
+        <div class="seg3 skyseg"><label title="Ensoleillé"><input type="checkbox" name="sky" value="sun" aria-label="Ensoleillé"><span>☀️</span></label><label title="Éclaircies"><input type="checkbox" name="sky" value="part" aria-label="Éclaircies"><span>⛅</span></label><label title="Couvert ou brouillard"><input type="checkbox" name="sky" value="cloud" aria-label="Couvert ou brouillard"><span>☁️</span></label><label title="Pluie, bruine ou neige"><input type="checkbox" name="sky" value="rain" aria-label="Pluie, bruine ou neige"><span>🌧️</span></label><label title="Orage"><input type="checkbox" name="sky" value="storm" aria-label="Orage"><span>⛈️</span></label></div>
+      </div>
+      <div class="ctl tidec" role="group" aria-label="Jours acceptés : semaine, week-end, vacances scolaires, jours fériés"><span class="tl0" title="Décochés : ces jours-là sont écartés (plus de monde à l'eau)">Périodes</span>
+        <div class="seg3 calseg"><label title="Du lundi au vendredi, hors jours fériés"><input type="checkbox" name="cal" value="sem"><span>Semaine</span></label><label title="Samedi, dimanche et jours fériés (jours de repos)"><input type="checkbox" name="cal" value="we"><span>Week-end</span></label><label title="Décochée : les jours de vacances scolaires (toutes zones) sont écartés"><input type="checkbox" name="cal" value="vac"><span>Vacances</span></label><label title="Décochée : les jours fériés sont écartés"><input type="checkbox" name="cal" value="fer"><span>Fériés</span></label></div>
+      </div>
     </div>
     <div id="windsea">
     <p class="seanote">Pour les spots en mer uniquement (marée : hors Méditerranée) :</p>
@@ -1771,7 +1779,7 @@ const DEF_CUSTOM = [
   {id: "geo-nancy",     name: "Nancy",     region: "Mes lieux ajoutés", lat: 48.692, lon: 6.184}
 ];
 const DEF_FAVS = ["etang-de-leucate", "geo-perpignan", "la-torche", "geo-nancy"];
-const DEF = {wmin:12, wmax:25, gmax:30, dmin:2, days:4, wave:4.5, tide:"any", hmin:0.8, hmax:2.5, pmin:8, pmax:20, bft:4, offs:"off,side", stide:"any", mode:"surf"};
+const DEF = {wmin:12, wmax:25, gmax:30, dmin:2, days:4, wave:4.5, tide:"any", hmin:0.8, hmax:2.5, pmin:8, pmax:20, bft:4, offs:"off,side", stide:"any", sky:"any", cal:"any", mode:"surf"};
 const KEY = "creneaux-vent-v1";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1788,7 +1796,7 @@ const SHARED = (() => {
     const p = b64d(q.get(k)); if (!p || typeof p !== "object" || !Array.isArray(p.f) || !p.f.length) return null;
     const num = v => typeof v === "number" && isFinite(v), str = v => typeof v === "string" && /^[a-z,]{0,40}$/.test(v);
     const s = {};
-    for (const [key, v] of Object.entries(p.s || {})) if (key in {wmin:1,wmax:1,gmax:1,dmin:1,days:1,wave:1,hmin:1,hmax:1,pmin:1,pmax:1,bft:1} ? num(v) : key in {tide:1,stide:1,offs:1} && str(v)) s[key] = v;
+    for (const [key, v] of Object.entries(p.s || {})) if (key in {wmin:1,wmax:1,gmax:1,dmin:1,days:1,wave:1,hmin:1,hmax:1,pmin:1,pmax:1,bft:1} ? num(v) : key in {tide:1,stide:1,offs:1,sky:1,cal:1} && str(v)) s[key] = v;
     const f = p.f.filter(id => typeof id === "string" && id.length < 80).slice(0, 40);
     const x = (Array.isArray(p.x) ? p.x : []).filter(c => c && typeof c.id === "string" && typeof c.name === "string" && num(c.lat) && num(c.lon))
       .map(c => ({id: c.id.slice(0, 80), name: c.name.slice(0, 80), region: "Lieux partagés", lat: c.lat, lon: c.lon, ...(num(c.face) ? {face: c.face} : {})}));
@@ -1845,7 +1853,7 @@ function read(){ return {wmin:+$("wmin").value, wmax:+$("wmax").value, gmax:+$("
   wave:+$("wave").value, tide:tideRead("tide", ["high", "low"]),
   hmin:+$("hmin").value, hmax:+$("hmax").value, pmin:+$("pmin").value, pmax:+$("pmax").value, bft:+$("bft").value,
   offs:[...document.querySelectorAll("input[name=offs]:checked")].map(x => x.value).join(",") || "off,side",
-  stide:tideRead("stide", ["high", "mid", "low"])}; }
+  stide:tideRead("stide", ["high", "mid", "low"]), sky:tideRead("sky", SKY_ALL), cal:calRead()}; }
 const NOWAVE = 4.5; // curseur au maximum = pas de limite de vagues
 const TIDE = {any: "toutes", high: "haute", mid: "mi-marée", low: "basse"};
 // Marées acceptées : cases cumulables ; toutes cochées = "any" (pas de filtre). Anciennes valeurs reprises.
@@ -1854,6 +1862,22 @@ function tideRead(name, all){
   return !v.length || v.length === all.length ? "any" : v.join(",");
 }
 const tideSet = (v, all) => new Set(!v || v === "any" ? all : v.split(","));
+// Météo acceptée (heure par heure) : catégories des codes météo WMO ; toutes cochées = "any"
+const SKY_ALL = ["sun", "part", "cloud", "rain", "storm"];
+const SKY_LBL = {sun: "soleil", part: "éclaircies", cloud: "couvert", rain: "pluie", storm: "orage"};
+const skyCat = wc => wc == null ? null : wc === 0 ? "sun" : wc <= 2 ? "part" : wc === 3 || wc === 45 || wc === 48 ? "cloud" : wc >= 95 ? "storm" : "rain";
+// Jours acceptés : semaine (lun.–ven.), week-end, vacances scolaires (toutes zones), jours fériés ; tout coché = "any".
+// Un jour est retenu s'il passe chaque case : semaine ou week-end coché selon le jour (férié = jour de repos, comme le week-end), et pas en vacances / férié si décochés.
+const CAL_ALL = ["sem", "we", "vac", "fer"];
+function calRead(){
+  const v = [...document.querySelectorAll("input[name=cal]:checked")].map(x => x.value);
+  return v.length === CAL_ALL.length ? "any" : v.join(",");
+}
+const calSet = v => { const S = new Set(!v || v === "any" ? CAL_ALL : v === "none" ? [] : v.split(","));
+  if (!S.has("sem") && !S.has("we")) { S.add("sem"); S.add("we"); }   // anciens réglages (vac/fer seulement) : tous les jours de la semaine
+  return S; };
+const isVacDay = day => VACANCES.some(v => day >= v[0] && day <= v[1]);
+const isFerDay = day => !!feries(+day.slice(0, 4))[day];
 const tideTxt = v => v.split(",").map(k => TIDE[k]).join(" ou ");
 
 function pct(el){ return (el.value - el.min) / (el.max - el.min) * 100; }
@@ -1921,7 +1945,7 @@ function setMin(on){
   for (const el of $("pbody").querySelectorAll("input")) el.tabIndex = on ? -1 : 0;
   if (on) {
     const s = read();
-    if (MODE === "surf") $("psum").innerHTML = `<b>${s.hmax >= 2.5 ? "≥ " + fmt1(s.hmin) : fmt1(s.hmin) + "–" + fmt1(s.hmax)} m</b> · ${s.pmax >= 20 ? "≥ " + s.pmin : s.pmin + "–" + s.pmax} s · ≤ ${s.bft} Bft ${offsTxt(s.offs)} · ≥ ${s.dmin} h · ${s.days} j · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
+    if (MODE === "surf") $("psum").innerHTML = `<b>${s.hmax >= 2.5 ? "≥ " + fmt1(s.hmin) : fmt1(s.hmin) + "–" + fmt1(s.hmax)} m</b> · ${s.pmax >= 20 ? "≥ " + s.pmin : s.pmin + "–" + s.pmax} s · ≤ ${s.bft} Bft ${offsTxt(s.offs)} · ≥ ${s.dmin} h · ${s.days} j${s.sky && s.sky !== "any" ? " · " + s.sky.split(",").map(k => SKY_LBL[k]).join("/") : ""}${s.cal && s.cal !== "any" ? (C => (C.has("sem") && C.has("we") ? "" : C.has("we") ? " · week-end" : " · semaine") + (["vac", "fer"].some(k => !C.has(k)) ? " · sans " + ["vac", "fer"].filter(k => !C.has(k)).map(k => k === "vac" ? "vacances" : "fériés").join(" ni ") : ""))(calSet(s.cal)) : ""} · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
     else $("psum").innerHTML = `<b>${s.wmin}–${s.wmax} nds</b> · raf. ≤ ${s.gmax} · ≥ ${s.dmin} h · ${s.days} j${s.wave < NOWAVE ? " · vagues ≤ " + String(s.wave).replace(".", ",") + " m" : ""}${s.tide !== "any" ? " · marée " + tideTxt(s.tide) : ""} · ${favSpots().length} spot${favSpots().length > 1 ? "s" : ""}`;
   }
   save({min: on});
@@ -2032,13 +2056,19 @@ function init(){
     cb.checked = S.has(cb.value);
     cb.addEventListener("change", () => { if (!document.querySelector("input[name=offs]:checked")) cb.checked = true; save(read()); labels(false); });
   } }
-  for (const [name, val, all] of [["tide", s.tide, ["high", "low"]], ["stide", s.stide, ["high", "mid", "low"]]]) {
+  for (const [name, val, all] of [["tide", s.tide, ["high", "low"]], ["stide", s.stide, ["high", "mid", "low"]], ["sky", s.sky, SKY_ALL]]) {
     const S = tideSet(val, all);
     for (const cb of document.querySelectorAll(`input[name=${name}]`)) {
       cb.checked = S.has(cb.value);
       cb.addEventListener("change", () => { if (!document.querySelector(`input[name=${name}]:checked`)) cb.checked = true; save(read()); });
     }
   }
+  { const S = calSet(s.cal); for (const cb of document.querySelectorAll("input[name=cal]")) {   // ici, tout décocher est permis
+    cb.checked = S.has(cb.value);
+    cb.addEventListener("change", () => {   // garder au moins « Semaine » ou « Week-end »
+      if ((cb.value === "sem" || cb.value === "we") && !document.querySelector("input[name=cal][value=sem]:checked, input[name=cal][value=we]:checked")) cb.checked = true;
+      save(read()); });
+  } }
   labels(false);
   for (const k of ["wmin","wmax","gmax","dmin","days","wave","hmin","hmax","pmin","pmax","bft"]) $(k).addEventListener("input", () => {
     for (const [lo, hi] of [["wmin","wmax"],["hmin","hmax"],["pmin","pmax"]]) {
@@ -3412,7 +3442,7 @@ function mapPhases(c){
 // ——— Casse-brique minimaliste (proposé quand aucun créneau n'est trouvé) ———
 // ——— Sauvegarde / chargement des réglages dans un fichier .json ———
 // Contient : spots favoris et ajoutés, critères de recherche, thème.
-// L'option « coût du trajet » a été retirée (ws-v170) : on efface ce qu'elle avait gardé sur l'appareil.
+// L'option « coût du trajet » a été retirée (ws-v173) : on efface ce qu'elle avait gardé sur l'appareil.
 try { ["sw-trip", "sw-routes", "sw-routes2", "sw-routes3", "sw-routes4"].forEach(k => localStorage.removeItem(k)); } catch(e) {}
 function initBackup(){
   const log = $("bkplog"), file = $("bkpfile"); if (!log) return;
@@ -3657,7 +3687,11 @@ function findSurfSlots(data, s, sea, spot){
   const rises = dk("sunrise"), sets = dk("sunset");
   const sun = {}; d.time.forEach((day, i) => { if (rises[i] && sets[i]) sun[day] = [rises[i], sets[i]]; });
   const M = sea.h, pickM = (a, b, i) => (M[a] && M[a][i] != null) ? M[a][i] : (M[b] ? M[b][i] : null);
-  const offsOK = offsSet(s.offs), stideOK = tideSet(s.stide, ["high", "mid", "low"]);
+  const offsOK = offsSet(s.offs), stideOK = tideSet(s.stide, ["high", "mid", "low"]), skyOK = tideSet(s.sky, SKY_ALL), calOK = calSet(s.cal);
+  const dayOK = {};   // vacances scolaires / jours fériés écartés si décochés
+  // un jour férié compte comme un jour de repos : il suit la case « Week-end », même s'il tombe en semaine
+  const okDay = day => dayOK[day] ?? (dayOK[day] = (d => calOK.has(d === 0 || d === 6 || isFerDay(day) ? "we" : "sem"))(new Date(day + "T12:00").getDay())
+    && (calOK.has("vac") || !isVacDay(day)) && (calOK.has("fer") || !isFerDay(day)));
   // Marée haute décochée : on n'écarte que la pleine mer ± 1 h 30 (le reste de la marée haute est accepté)
   const pmX = M.sea_level_height_msl ? tideExtrema(M.sea_level_height_msl).filter(e => e.hi).map(e => e.x) : [];
   const nearPM = j => pmX.some(x => Math.abs(x - j) <= 1.5);
@@ -3675,11 +3709,12 @@ function findSurfSlots(data, s, sea, spot){
     const side = windSide(dir, face), bft = w == null ? null : toBft(w);
     const tide = med || j == null ? null : tideState(M, j);
     const daylight = rise && t >= rise.slice(0, 13) + ":00" && t <= addMin(set, -30);
-    const good = daylight && sh != null && sh >= s.hmin && (s.hmax >= 2.5 || sh <= s.hmax) && sp != null && sp >= s.pmin && (s.pmax >= 20 || sp <= s.pmax) && bft != null && bft <= s.bft
+    const wc = pick(h, "weather_code", i), sky = skyCat(wc);
+    const good = daylight && okDay(day) && (sky == null || skyOK.has(sky)) && sh != null && sh >= s.hmin && (s.hmax >= 2.5 || sh <= s.hmax) && sp != null && sp >= s.pmin && (s.pmax >= 20 || sp <= s.pmax) && bft != null && bft <= s.bft
       && (side == null || offsOK.has(side) || (side === "on" && bft <= 1))   // onshore très faible (≤ 1 Bft) : peu d'effet sur les vagues
       && (tide == null || stideOK.has(tide) || (tide === "high" && !stideOK.has("high") && (stideOK.has("mid") || stideOK.has("low")) && j != null && !nearPM(j)));
     const hr = {t, w, g, dir, sh, sp, sd, side, bft, tide,
-      tp: pick(h, "temperature_2m", i), wc: pick(h, "weather_code", i), at: pick(h, "apparent_temperature", i), cp: pick(h, "cape", i)};
+      tp: pick(h, "temperature_2m", i), wc, at: pick(h, "apparent_temperature", i), cp: pick(h, "cape", i)};
     if (good && cur && cur.day === day && cur.next === i) { cur.hours.push(hr); cur.next = i + 1; }
     else { close(); if (good) cur = {day, next: i + 1, hours: [hr]}; }
   });

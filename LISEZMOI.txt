@@ -34,7 +34,7 @@ Bon à savoir
 
 Mettre à jour l'appli plus tard
 - Remplace les fichiers dans le dépôt : la tâche se relance et remet le site en ligne.
-- Dans sw.js, change la ligne  const VERSION = "ws-v170";  (ws-v170…)
+- Dans sw.js, change la ligne  const VERSION = "ws-v173";  (ws-v173…)
   pour que les téléphones récupèrent la nouvelle version.
 - Ajouter ou modifier un spot dans index.html suffit : le script lit la liste directement dedans.
 
@@ -420,3 +420,6 @@ ws-v167 : Instagram — plus de carrousel : chaque publication (lundi et vendred
 ws-v168 : Instagram — le récap couvre les 7 prochains jours ; chaque ligne prend la couleur du créneau (taille des vagues) avec la tête dessinée dans une pastille ; étiquette de fiabilité blanche bordée de noir. Réglages de test possibles via la variable INSTA_RULES (JSON).
 ws-v169 : bouton « Instagram » (@surfwindow33) en haut, à côté de « Soutenir » (le contact passe par Instagram) ; tarif réglementé de l'électricité mis à jour automatiquement par le script (open data CRE, option Base 6 kVA → data/electricite.json) ; nouveau workflow « Rappel péages » qui ouvre chaque 3 février un ticket GitHub avec les tarifs de péage à vérifier.
 ws-v170 : option « Calculer le coût du trajet » retirée (réglage, ligne dans les créneaux, image et texte de partage, itinéraires IGN, péages, prix carburants et électricité) ; les données qu'elle gardait sur l'appareil sont effacées ; sauvegarde des réglages sans le trajet ; workflow « Rappel péages » supprimé ; le script ne récupère plus les prix des carburants ni de l'électricité.
+ws-v171 : nouveaux critères de recherche (tout coché par défaut) — Météo (soleil, éclaircies, couvert/brouillard, pluie/bruine/neige, orage ; heure par heure, une heure décochée coupe le créneau) et Périodes (vacances scolaires toutes zones, jours fériés ; décochés, ces jours sont écartés). Repris dans le résumé des critères, les liens de partage et la sauvegarde des réglages.
+ws-v172 : critère Périodes — ajout de « Semaine » (lun.–ven.) et « Week-end » (sam.–dim.), cochés par défaut, au moins un des deux ; ex. « Week-end » seul pour ne voir que les créneaux du samedi et du dimanche.
+ws-v173 : Périodes — un jour férié compte comme un jour de repos : il suit la case « Week-end » même s'il tombe en semaine (et reste écarté si « Fériés » est décochée).
