@@ -34,7 +34,7 @@ Bon à savoir
 
 Mettre à jour l'appli plus tard
 - Remplace les fichiers dans le dépôt : la tâche se relance et remet le site en ligne.
-- Dans sw.js, change la ligne  const VERSION = "ws-v179";  (ws-v179…)
+- Dans sw.js, change la ligne  const VERSION = "ws-v180";  (ws-v180…)
   pour que les téléphones récupèrent la nouvelle version.
 - Ajouter ou modifier un spot dans index.html suffit : le script lit la liste directement dedans.
 
@@ -429,3 +429,4 @@ ws-v176 : Nouvelle pastille « Ce jour-là ? » en haut (avec la tête du gars �
 ws-v177 : « Ce jour-là ? » — icône calendrier 📅 (un clic sur le champ date ouvre le calendrier) et liste des spots classée par région (mes spots en premier).
 ws-v178 : La pastille « Ce jour-là ? » du haut est remplacée par une ligne « Prévisions passées (3 derniers mois) » dans le panneau des réglages, au-dessus de « Sauvegarder mes réglages ».
 ws-v179 : 📻 « Écouter le bulletin » en haut des résultats : lecture à voix haute des créneaux façon bulletin météo marine (voix du navigateur, jingle en bips et léger souffle générés sur place), avec écran LCD vert et vumètre pendant la lecture.
+ws-v180 : La période minimale de la houle peut descendre à 4 s (au lieu de 5 s).

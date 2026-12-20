@@ -1336,8 +1336,8 @@ html[data-theme=night] .slot :is(.ta,.tw,.so-side,.so-off,.so-on,a){text-shadow:
       <div class="ctl swellc">
         <div class="lbl"><span title="Période de la houle : courte = houle molle, longue = houle puissante">Période</span><output id="o-pmin"></output></div>
         <div class="dual" id="pdual"><span class="fill"></span>
-          <input type="range" id="pmin" min="5" max="20" step="1" aria-label="Période minimale">
-          <input type="range" id="pmax" min="5" max="20" step="1" aria-label="Période maximale">
+          <input type="range" id="pmin" min="4" max="20" step="1" aria-label="Période minimale">
+          <input type="range" id="pmax" min="4" max="20" step="1" aria-label="Période maximale">
         </div>
       </div>
       <div class="ctl gustc"><div class="lbl"><label for="bft" title="Force maximale du vent (échelle de Beaufort)">Vent</label><output id="o-bft"></output></div><input type="range" id="bft" min="1" max="7" step="1"></div>
@@ -3498,7 +3498,7 @@ function mapPhases(c){
 // ——— Casse-brique minimaliste (proposé quand aucun créneau n'est trouvé) ———
 // ——— Sauvegarde / chargement des réglages dans un fichier .json ———
 // Contient : spots favoris et ajoutés, critères de recherche, thème.
-// L'option « coût du trajet » a été retirée (ws-v179) : on efface ce qu'elle avait gardé sur l'appareil.
+// L'option « coût du trajet » a été retirée (ws-v180) : on efface ce qu'elle avait gardé sur l'appareil.
 try { ["sw-trip", "sw-routes", "sw-routes2", "sw-routes3", "sw-routes4"].forEach(k => localStorage.removeItem(k)); } catch(e) {}
 function initBackup(){
   const log = $("bkplog"), file = $("bkpfile"); if (!log) return;
@@ -3609,7 +3609,7 @@ function diagnose(s){
   }, 0);
   const OFFS = {off: "Offshore", side: "+ sideshore", any: "Tous"}, TIDE = {any: "Toutes", high: "Haute", mid: "Mi", low: "Basse"};
   const C = MODE === "surf" ? [
-    {id: "pmin", lbl: "Période min.", fmt: v => `≥ ${v} s`, steps: rng(s.pmin - 1, 5, -1)},
+    {id: "pmin", lbl: "Période min.", fmt: v => `≥ ${v} s`, steps: rng(s.pmin - 1, 4, -1)},
     {id: "pmax", lbl: "Période max.", fmt: v => v >= 20 ? "sans limite" : `≤ ${v} s`, steps: rng((s.pmax ?? 20) + 1, 20, 1)},
     {id: "hmin", lbl: "Houle min.", fmt: v => `${fmt1(v)} m`, steps: rng(s.hmin - .1, .2, -.1)},
     {id: "hmax", lbl: "Houle max.", fmt: v => v >= 2.5 ? "sans limite" : `${fmt1(v)} m`, steps: rng(s.hmax + .1, 2.5, .1)},
