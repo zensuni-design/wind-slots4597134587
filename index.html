@@ -952,6 +952,20 @@ dialog.study{width:min(980px,96vw)}
 .panel .seg3 span{font:800 13px/1 Nunito,sans-serif;letter-spacing:0;text-transform:none;padding:7px 0 6px}
 .panel #status{font:700 13px/1.3 Nunito,sans-serif;letter-spacing:0}
 #status{margin-top:14px!important}
+.radio{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.radio button.rb{width:auto;min-height:0;margin:0;display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 10px;border:3px solid #000;border-radius:999px;background:var(--card);color:#fff;font:900 14px Nunito,sans-serif;box-shadow:4px 4px 0 var(--yel);text-transform:none;letter-spacing:0;cursor:pointer}
+.radio button.rb span{font-size:18px;line-height:1}
+.radio.on button.rb{box-shadow:4px 4px 0 var(--pink)}
+.radio small{font:700 12px Nunito,sans-serif;color:var(--muted)}
+.lcd{flex:1 1 100%;display:none;align-items:center;gap:10px;background:#0b1a0b;border:3px solid #000;border-radius:10px;padding:8px 12px;box-shadow:inset 0 0 0 2px #1d3a1d,4px 4px 0 var(--yel)}
+.radio.on .lcd{display:flex}
+.lcd .vu{display:flex;align-items:flex-end;gap:2px;height:22px;flex:none}
+.lcd .vu i{width:4px;height:30%;background:#7CFF6B;box-shadow:0 0 6px #7CFF6B}
+.radio.talk .vu i{animation:vu .5s ease-in-out infinite alternate}
+.lcd .vu i:nth-child(2){animation-delay:-.2s!important}.lcd .vu i:nth-child(3){animation-delay:-.4s!important;animation-duration:.37s!important}.lcd .vu i:nth-child(4){animation-delay:-.1s!important;animation-duration:.43s!important}.lcd .vu i:nth-child(5){animation-delay:-.3s!important;animation-duration:.61s!important}.lcd .vu i:nth-child(6){animation-delay:-.15s!important;animation-duration:.33s!important}
+@keyframes vu{from{height:15%}to{height:100%}}
+.lcd .tx{flex:1;min-width:0;overflow:hidden;font:400 17px/1.15 VT323,"Courier New",monospace;color:#7CFF6B;text-shadow:0 0 6px #7CFF6B;letter-spacing:.5px;text-transform:uppercase}
+@media(prefers-reduced-motion:reduce){.radio.talk .vu i{animation:none;height:70%}}
 #pastdet summary::after{content:"›";font-size:20px;line-height:1;transform:none!important}
 #pastdet summary span{display:inline-flex;align-items:center;gap:7px}
 #pastdet summary img{width:22px;height:22px;border-radius:50%;border:1.5px solid #000;background:#fff;align-self:center}
@@ -2122,7 +2136,7 @@ function init(){
     labels(true); save(read());
   });
   setMode(MODE, false);
-  initFace(); initCoef(); initCoefInfo(); initDanger(); initSfx(); initDiag(); initRegions(); initPresets(); initBackup(); initPast(); initStudy(); initLogoSlots();
+  initFace(); initCoef(); initCoefInfo(); initDanger(); initSfx(); initDiag(); initRegions(); initPresets(); initBackup(); initPast(); initRadio(); initStudy(); initLogoSlots();
   if (DON_URL) { $("donb").href = DON_URL; $("donb").hidden = false; }
   // Thème : mémorisé sur l'appareil (même en consultant un lien partagé)
   { const sel = $("themesel"), cur = document.documentElement.dataset.theme || "neon";
@@ -3484,7 +3498,7 @@ function mapPhases(c){
 // ——— Casse-brique minimaliste (proposé quand aucun créneau n'est trouvé) ———
 // ——— Sauvegarde / chargement des réglages dans un fichier .json ———
 // Contient : spots favoris et ajoutés, critères de recherche, thème.
-// L'option « coût du trajet » a été retirée (ws-v178) : on efface ce qu'elle avait gardé sur l'appareil.
+// L'option « coût du trajet » a été retirée (ws-v179) : on efface ce qu'elle avait gardé sur l'appareil.
 try { ["sw-trip", "sw-routes", "sw-routes2", "sw-routes3", "sw-routes4"].forEach(k => localStorage.removeItem(k)); } catch(e) {}
 function initBackup(){
   const log = $("bkplog"), file = $("bkpfile"); if (!log) return;
@@ -3781,6 +3795,89 @@ function pastHTML(spot, day, {m, w}){
     if (cells) wind = `<div class="row"><em>Vent</em><div>${cells}</div></div>`;
   }
   return `<div class="pres${k >= 4 ? " big" : ""}" style="background:var(--wz${k})"><h4>${esc(spot.name)} · ${nice}</h4>${swell}${wind}${tides}</div>`;
+}
+
+// ===== 📻 Bulletin parlé : lecture à voix haute des créneaux (voix de synthèse du navigateur, jingle et souffle générés en Web Audio) =====
+const RADIO_MAX = 4;
+const radioOK = () => "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+const radioHTML = () => radioOK() ? `<div class="radio" id="radio"><button class="rb" type="button" id="radiob"><span>📻</span><b>Écouter le bulletin</b></button><small id="radiosub">lecture à voix haute des créneaux</small><div class="lcd" aria-hidden="true"><span class="vu"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="tx" id="radiotx"></span></div></div>` : "";
+const DIRW = {N:"nord",NNE:"nord-nord-est",NE:"nord-est",ENE:"est-nord-est",E:"est",ESE:"est-sud-est",SE:"sud-est",SSE:"sud-sud-est",S:"sud",SSO:"sud-sud-ouest",SO:"sud-ouest",OSO:"ouest-sud-ouest",O:"ouest",ONO:"ouest-nord-ouest",NO:"nord-ouest",NNO:"nord-nord-ouest"};
+const sayDe = d => { const w = DIRW[dirName(d)] || dirName(d); return /^[eo]/.test(w) ? "d'" + w : "de " + w; };
+const sayH = h => { h = (h + 24) % 24; const H = Math.floor(h), M = Math.round((h - H) * 60); return H === 0 && !M ? "minuit" : `${H} heure${H > 1 ? "s" : ""}${M ? " " + M : ""}`; };
+const sayT = t => sayH(+t.slice(11, 13) + +t.slice(14, 16) / 60);
+const sayM = v => { const c = Math.round(v * 10) * 10; if (c < 100) return `${c} centimètres`; const m = Math.floor(c / 100), r = c % 100; return `${m === 1 ? "un" : m} mètre${m > 1 ? "s" : ""}${r ? " " + r : ""}`; };
+const NUMW = ["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze"];
+const sayDay = day => new Date(day + "T12:00:00Z").toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long", timeZone: "UTC"});
+function radioScript(){
+  const all = (LAST && LAST[0] || []).filter(r => r.slots && r.slots.length);
+  const list = all.flatMap(r => r.slots.map(c => ({spot: r.spot, c}))).sort((a, b) => a.c.start.localeCompare(b.c.start));
+  const now = new Date(), lines = [`Bulletin Surf Window, ${now.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"})}, ${sayH(now.getHours() + now.getMinutes() / 60)}.`];
+  if (!list.length) return lines.concat(["Aucun créneau sur vos spots pour la période. Mer calme dans le bulletin : prenez un livre.", "Fin du bulletin."]);
+  for (const {spot, c} of list.slice(0, RADIO_MAX)) {
+    const D = sayDay(c.day), L = [`${spot.name.replace(/\s+[–-]\s+/g, ", ")}.`, `${D.charAt(0).toUpperCase() + D.slice(1)}, de ${sayT(c.start)} à ${sayT(c.end)}.`];
+    if (MODE === "surf") {
+      const hv = fmt1(c.shlo) === fmt1(c.shhi) ? sayM(c.shhi) : `${sayM(c.shlo)} à ${sayM(c.shhi)}`;
+      L.push(`Houle${c.sd != null ? " " + sayDe(c.sd) : ""}, ${hv}${c.sp ? `, période ${c.sp} secondes` : ""}.`);
+      const f = c.bftlo === c.bfthi || c.bftlo == null ? `force ${NUMW[c.bfthi] ?? c.bfthi}` : `force ${NUMW[c.bftlo] ?? c.bftlo} à ${NUMW[c.bfthi] ?? c.bfthi}`;
+      L.push(`Vent ${sayDe(c.dir)}, ${f}${c.sideBest ? ", " + SIDE_LBL[c.sideBest].toLowerCase() : ""}.`);
+      const hr = t => +t.slice(11, 13) + +t.slice(14, 16) / 60, a = hr(c.start), b = hr(c.end) || 24;
+      const m = (c.sea && c.sea.tl || []).filter(x => x.k !== "MI" && x.h >= a && x.h <= b);
+      if (m.length) { const t = m.map(x => `${x.k === "PM" ? "pleine mer" : "basse mer"} à ${sayH(x.h)}`).join(", "); L.push(t.charAt(0).toUpperCase() + t.slice(1) + "."); }
+    } else L.push(`Vent ${sayDe(c.dir)}, ${c.wlo === c.whi ? c.wlo : c.wlo + " à " + c.whi} nœuds${c.gmax != null ? `, rafales ${c.gmax}` : ""}.`);
+    L.push(`Confiance : ${CONF[c.conf].toLowerCase()}.`);
+    lines.push(...L);
+  }
+  const rest = list.length - RADIO_MAX;
+  if (rest > 0) lines.push(`Et ${rest === 1 ? "un autre créneau" : rest + " autres créneaux"} à l'écran.`);
+  lines.push("Fin du bulletin. Bonne session.");
+  return lines;
+}
+let RADIO = null;
+function radioAudio(){
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)(), out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination);
+    // souffle de fond (bruit filtré, très bas)
+    const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1800; bp.Q.value = .6;
+    const ng = ac.createGain(); ng.gain.value = 0; src.connect(bp); bp.connect(ng); ng.connect(out); src.start();
+    const beep = (f, t, dur = .12) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .01); g.gain.setValueAtTime(.12, t + dur - .02); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .02); };
+    const jingle = up => { const t = ac.currentTime + .05, n = up ? [523, 659, 784, 1047] : [1047, 784, 659, 523]; n.forEach((f, i) => beep(f, t + i * .14)); return .14 * n.length + .1; };
+    return {jingle, hiss: on => ng.gain.setTargetAtTime(on ? .035 : 0, ac.currentTime, .15), close: () => { try { src.stop(); ac.close(); } catch(e) {} }};
+  } catch(e) { return null; }
+}
+function radioStop(){
+  if (!RADIO) return; const r = RADIO; RADIO = null;
+  try { speechSynthesis.cancel(); } catch(e) {}
+  r.timers.forEach(clearTimeout); r.audio && r.audio.close();
+  const el = $("radio"); if (el) { el.classList.remove("on", "talk"); $("radiob").innerHTML = `<span>📻</span><b>Écouter le bulletin</b>`; $("radiosub").textContent = "lecture à voix haute des créneaux"; }
+}
+function radioPlay(){
+  radioStop();
+  const lines = radioScript(), n = (LAST && LAST[0] || []).reduce((s, r) => s + (r.slots ? r.slots.length : 0), 0);
+  const el = $("radio"), tx = $("radiotx"), r = RADIO = {timers: [], audio: radioAudio()};
+  el.classList.add("on"); $("radiob").innerHTML = `<span>⏹</span><b>Arrêter</b>`;
+  $("radiosub").textContent = `Bulletin Surf Window · ${n} créneau${n > 1 ? "x" : ""}`;
+  tx.textContent = "▶ Réglage de la fréquence…";
+  const voices = speechSynthesis.getVoices(), v = voices.find(x => /^fr[-_]FR/i.test(x.lang) && /google|natural|premium|enhanced|amélie|thomas/i.test(x.name)) || voices.find(x => /^fr[-_]FR/i.test(x.lang)) || voices.find(x => /^fr/i.test(x.lang));
+  let i = 0;
+  const next = () => {
+    if (RADIO !== r) return;
+    if (i >= lines.length) { el.classList.remove("talk"); r.audio && r.audio.hiss(false); const d = r.audio ? r.audio.jingle(false) : 0; r.timers.push(setTimeout(() => RADIO === r && radioStop(), d * 1000 + 300)); return; }
+    const line = lines[i++], u = new SpeechSynthesisUtterance(line);
+    u.lang = "fr-FR"; if (v) u.voice = v; u.rate = 1.02; u.pitch = .95;
+    u.onstart = () => { if (RADIO !== r) return; el.classList.add("talk"); tx.textContent = "▶ " + line; };
+    u.onend = u.onerror = () => { if (RADIO !== r) return; el.classList.remove("talk"); r.timers.push(setTimeout(next, 250)); };
+    speechSynthesis.speak(u);
+  };
+  const d = r.audio ? r.audio.jingle(true) : 0;
+  r.timers.push(setTimeout(() => { r.audio && r.audio.hiss(true); next(); }, d * 1000));
+}
+function initRadio(){
+  if (!radioOK()) return;
+  try { speechSynthesis.getVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", () => {}); } catch(e) {}
+  $("results").addEventListener("click", e => { if (!e.target.closest("#radiob")) return; RADIO ? radioStop() : (radioPlay(), typeof track === "function" && track("Bulletin radio")); });
+  window.addEventListener("pagehide", radioStop);
 }
 // ================= MODE SURF =================
 // Houle (Open-Meteo Marine) : houle primaire si disponible, sinon hauteur/période des vagues
@@ -4089,6 +4186,7 @@ function bestMatch(slots, t, e){
   return best;
 }
 function render(all, fresh){
+  radioStop();
   LAST = [all, fresh];
   const home = location.pathname;
   let pre = "", post = "", single = false;
@@ -4107,7 +4205,7 @@ function render(all, fresh){
   const none = all.filter(r => !r.error && r.slots && !r.slots.length).map(r => r.spot.name);
   const foot = none.length ? `<p class="none">Aucun créneau pour : ${none.map(esc).join(", ")}.</p>` : "";
   if (!results.length) { $("results").innerHTML = pre + `<figure class="vide"><img src="img/vide.webp?v=${IMGV}" alt="Pas de créneau : l'écureuil attend les vagues" width="480" height="467"></figure><p class="intro">Pas de créneau <span>pour l'instant.</span></p><p class="none">${MODE === "surf" ? "Aucun spot favori n'a de houle et de vent dans tes critères" : "Aucun spot favori n'a de vent dans ta fourchette"} sur la période. Élargis la fourchette ou ajoute des jours.</p>${diagHTML(read())}` + post; return; }
-  $("results").innerHTML = pre + (single ? "" : overview(results) + wzLegend() + foot) + results.map(({spot, slots, error}) => {
+  $("results").innerHTML = pre + (single ? "" : radioHTML() + overview(results) + wzLegend() + foot) + results.map(({spot, slots, error}) => {
     let body;
     if (error) body = `<p class="empty err">Prévisions indisponibles (${esc(error)}).</p>`;
     else if (!slots.length) body = `<p class="empty">Aucun créneau dans ta fourchette.</p>`;

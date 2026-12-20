@@ -34,7 +34,7 @@ Bon à savoir
 
 Mettre à jour l'appli plus tard
 - Remplace les fichiers dans le dépôt : la tâche se relance et remet le site en ligne.
-- Dans sw.js, change la ligne  const VERSION = "ws-v178";  (ws-v178…)
+- Dans sw.js, change la ligne  const VERSION = "ws-v179";  (ws-v179…)
   pour que les téléphones récupèrent la nouvelle version.
 - Ajouter ou modifier un spot dans index.html suffit : le script lit la liste directement dedans.
 
@@ -428,3 +428,4 @@ ws-v175 : Le texte « Prévisions mises à jour… » ne déborde plus sur l’o
 ws-v176 : Nouvelle pastille « Ce jour-là ? » en haut (avec la tête du gars à la gourde) : houle, période, direction, vent à 9 h / 13 h / 17 h (force, sens offshore/sideshore/onshore) et heures des marées d’un spot pour un jour des 3 derniers mois (modèles Open-Meteo archivés).
 ws-v177 : « Ce jour-là ? » — icône calendrier 📅 (un clic sur le champ date ouvre le calendrier) et liste des spots classée par région (mes spots en premier).
 ws-v178 : La pastille « Ce jour-là ? » du haut est remplacée par une ligne « Prévisions passées (3 derniers mois) » dans le panneau des réglages, au-dessus de « Sauvegarder mes réglages ».
+ws-v179 : 📻 « Écouter le bulletin » en haut des résultats : lecture à voix haute des créneaux façon bulletin météo marine (voix du navigateur, jingle en bips et léger souffle générés sur place), avec écran LCD vert et vumètre pendant la lecture.
